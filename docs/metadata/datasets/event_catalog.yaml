@@ -1,0 +1,80 @@
+# THẺ DỮ LIỆU — Event catalog U1 (Gold): danh mục bằng chứng mưa/ngập, KHÔNG phải bảng nhãn.
+# Thẻ này không chứa trích đoạn bài báo. Văn bản bài báo không được phân phối lại (xem known_limits).
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-11-29"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "event_catalog"
+  title: "U1 event catalog — event_catalog.events (schema 1.2), event_days, review_overlay"   # evidence: src/events/build_event_catalog.py:608; REPORT_U1.md §22.5 (dòng 1427-1435)
+  provider: "Dự án (dẫn xuất từ Silver flood-evidence; bằng chứng gốc từ báo chí, tài liệu PDF, ảnh)"   # evidence: build_event_catalog.py:1-4,508 (evidence_type article | pdf | image)
+  # evidence (description): build_event_catalog.py:1-20,608-612; src/events/event_days.py:1-8
+  description: >
+    Một dòng cho mỗi bản ghi Silver flood-evidence (215 dòng): loại sự kiện, ngày/giờ đúng độ chính xác của văn bản,
+    vị trí khớp chính xác vào đơn vị hành chính theo thời kỳ, ô H3 và pixel mưa 0,1°, lượng mưa/độ sâu nêu trong
+    văn bản, trạng thái duyệt hiệu lực. Kèm event_days (45 ngày sự kiện cho replay/dashboard) và review_overlay
+    (214 dòng trạng thái duyệt).
+  role_in_product: "CONTEXT"   # bằng chứng để đối chiếu mưa, replay và dashboard; not_a_label_table = true; không dự báo ngập. evidence: build_event_catalog.py:609-610; CLAUDE.md §1
+  # evidence (why_this_source): REPORT_U1.md §4 (dòng 51), §5 (dòng 61); event_days.py:1-8
+  why_this_source: >
+    Dự án không có số liệu trạm/ngập chính thức; danh mục bằng chứng có nguồn kiểm chứng được dùng để đối chiếu
+    lượng mưa báo cáo với vệ tinh (U1.4), chọn ngày replay (U1.5) và hiển thị bằng chứng trên web, với câu chữ
+    "không có bằng chứng không có nghĩa là không ngập".
+  license: "Không có giấy phép chung: văn bản/ảnh gốc thuộc bản quyền của nguồn và KHÔNG được phân phối lại; lớp đơn vị hành chính dùng OSM (ODbL 1.0)"   # evidence: REPORT_U1.md §22.2 (dòng 1384-1390, quét bản quyền U1.1b điều kiện 5), dòng 1439; data/reference/hanoi_city_admin_osm_20261012.provenance.json
+  license_url: null   # todo: "Không có URL giấy phép chung; điều khoản từng nguồn chưa được tổng hợp trong repo"
+  citation: null      # todo: "Câu trích dẫn cho danh mục (dataset citation) chưa được quyết định trong repo"
+  attribution_on_web: "Mỗi bằng chứng hiện tên nguồn + đường dẫn (source_name, source_uri) và một trích dẫn ngắn; © OpenStreetMap contributors cho lớp hành chính"   # evidence: REPORT_U1.md:1439. todo: "Độ dài tối đa của 'trích dẫn ngắn' chưa được quy định trong repo"
+  known_limits:
+    - "Không phải bảng nhãn: không có bằng chứng ≠ không ngập; không có xác suất ngập."   # evidence: build_event_catalog.py:609-610; event_days.py:6
+    - "Bản snapshot R2 (system of record) có cột extracted_text (đoạn nguyên văn) và là bản riêng tư; văn bản bài báo không được phân phối lại công khai. REPORT_U1.md bản dev có 7 đoạn trùng văn bản gốc nên không được publish."   # evidence: REPORT_U1.md:1388,1439
+    - "Duyệt chủ yếu tự động + AI độc lập (U1-AI), chưa có duyệt thủ công: human_reviewed / human_rejected = 0 / 0; 6 bản ghi còn pending."   # evidence: REPORT_U1.md:1287-1296 (§20.4)
+    - "Vị trí: chỉ khớp tên chính xác, không fuzzy/geocoding; tỉ lệ resolved theo cấp: city 1,0, district 0,981, ward 0,986, street 0,708, feature 0,2."   # evidence: build_event_catalog.py:15-19; reports/u1/catalog_stats.json (resolved_share_by_level)
+    - "location_text: 100 bản ghi có từ do agent thêm (location_context_added), 16 không có đoạn nguyên văn."   # evidence: reports/u1/catalog_stats.json (location_verbatim); REPORT_U1.md:307
+    - "1 bản ghi Silver không qua validator hiện hành, 1 bản ghi bị thay thế (superseded, usable_for rỗng, review_effective null)."   # evidence: reports/u1/catalog_stats.json (silver_invalid, superseded); REPORT_U1.md:1437
+    - "Lượng mưa so sánh với IMERG/GSMaP (ước lượng vệ tinh), không phải trạm đo."   # evidence: CLAUDE.md §1; REPORT_U1.md §5
+
+technical:
+  format_raw: "Parquet (events, event_days, review_overlay) + schema.json + _manifest.json"   # evidence: REPORT_U1.md:1427-1435
+  variables:
+    - {name: "event_type", unit: "không đơn vị", meaning: "flood_observation | rainfall_observation | flood_impact | context (72 / 135 / 2 / 6)", missing_values: "không"}   # evidence: build_event_catalog.py:511; reports/u1/catalog_stats.json
+    - {name: "time_precision", unit: "không đơn vị", meaning: "timestamp | part_of_day | date | date_range | none (110 / 29 / 45 / 27 / 4)", missing_values: "none"}   # evidence: build_event_catalog.py:516; catalog_stats.json
+    - {name: "rainfall_mm", unit: "mm", meaning: "lượng mưa nêu trong văn bản (kèm rainfall_qualifier eq|gt|approx|max)", missing_values: "null"}   # evidence: build_event_catalog.py:530-531
+    - {name: "flood_depth_m", unit: "m", meaning: "độ sâu ngập đơn nêu trong văn bản", missing_values: "null"}   # evidence: build_event_catalog.py:534
+    - {name: "review_effective", unit: "không đơn vị", meaning: "auto_checked 134 | ai_reviewed 63 | duplicate 7 | pending 6 | ai_rejected 4 | human_reviewed 0 | human_rejected 0 | null 1 (bản ghi bị thay)", missing_values: "null cho dòng superseded"}   # evidence: build_event_catalog.py:546; catalog_stats.json; REPORT_U1.md:1287-1296
+  spatial:
+    grid: "đơn vị hành chính OSM theo thời kỳ (trước/sau 2025-07-01), H3 res 9 (h3_cells, chỉ cấp feature/street), pixel mưa 0,1° (rain_pixel_ids)"   # evidence: build_event_catalog.py:16-17,528-529
+    coverage_provider: "bằng chứng về Hà Nội từ các nguồn báo chí/tài liệu"   # evidence: build_event_catalog.py:1-4
+    coverage_project: "toàn thành phố Hà Nội; cấp vị trí: city 38, district 53, ward 71, street 48, feature 5; 195 dòng resolved"   # evidence: reports/u1/catalog_stats.json (by_level, resolved_total)
+  temporal:
+    resolution: "theo văn bản: timestamp / buổi / ngày / khoảng ngày; ngày địa phương Asia/Ho_Chi_Minh, giờ UTC chỉ khi văn bản có giờ"   # evidence: build_event_catalog.py:6-14,512-516
+    update_frequency: "theo đợt (snapshot); snapshot hiện hành 2026-11-27"   # evidence: REPORT_U1.md:1427
+    timestamp_meaning: "event_date_start/end = ngày địa phương; time_start_utc/time_end_utc (UTC) chỉ khi văn bản có giờ"   # evidence: build_event_catalog.py:512-515
+    history_project: "195/215 dòng nằm trong lịch sử khí tượng (01/05-31/10 năm 2023, 2024, 2025); phần còn lại là sự kiện lịch sử ngoài kỳ"   # evidence: catalog_stats.json (in_met_history); build_event_catalog.py:43. todo: "Ngày sự kiện sớm nhất/muộn nhất của catalog chưa được ghi trong báo cáo"
+  storage:
+    bronze: "data/bronze/flood_evidence/ (artifact + manifest; chỉ qua ingestion hiện có)"   # evidence: CLAUDE.md §8 (Approved for TASK_U1_EVENT_CATALOG)
+    silver: "data/silver/flood_evidence/records/ (215 bản ghi; không bao giờ sửa)"   # evidence: REPORT_U1.md:28; build_event_catalog.py:595
+    remote: "R2 lake/v1/gold/event_catalog/snapshot=2026-11-27/ : events.parquet (215 dòng), event_days.parquet (45), review_overlay.parquet (214), schema.json, _manifest.json; put-if-absent"   # evidence: REPORT_U1.md:1425-1435; DECISIONS.md D211
+  schema_silver: "Gold data/gold/event_catalog/schema.json (event_catalog.events v1.2, 41 trường: silver_record_id, evidence_id, evidence_type, source_name, source_uri, event_type, event_date_start/end, time_start/end_utc, time_precision, date_source, temporal_text, location_text, location_text_verbatim, location_context_added, location_level, geo_status, geo_reason, feature_id, feature_name, n_features, h3_cells, rain_pixel_ids, rainfall_mm, rainfall_qualifier, rainfall_duration_hours, rain_period_text, flood_depth_m, flood_depth_text, inundation_duration_hours, flood_cause, confidence, review_status, extraction_method, silver_valid, in_met_history, usable_for, extracted_text, superseded_by, review_effective)"   # evidence: build_event_catalog.py:505-547,607-612
+  config_file: "configs/event_catalog_overrides.yaml; configs/admin_aliases.yaml; configs/flood_indicator.yaml (chỉ đọc)"   # evidence: build_event_catalog.py:44-45; CLAUDE.md §8
+
+operational:
+  ingestion_code:
+    - "src/events/build_event_catalog.py (events.parquet + schema.json)"   # evidence: build_event_catalog.py:1-20
+    - "src/events/event_days.py (event_days.parquet)"   # evidence: event_days.py:1-9,105
+    - "src/events/auto_review.py, src/events/ai_review.py, src/events/apply_review.py (review_overlay.parquet, review_effective)"   # evidence: CLAUDE.md §8 (U1-R, U1-AI); DECISIONS.md D204-D206
+    - "src/events/extract_silver.py, ingest_inbox.py, admin_units.py, text_extract.py, rain_validation.py"   # evidence: REPORT_U1.md:1382 (§22.1)
+  schedule: "không có lịch; dựng lại thủ công, snapshot R2 theo ngày"   # evidence: REPORT_U1.md:1425
+  latency_measured: "không áp dụng"
+  availability_rule: "không dùng làm đặc trưng mô hình (not_a_label_table); không cần available_time"   # evidence: build_event_catalog.py:609
+  freshness_threshold: "không áp dụng"
+  provenance: "_manifest.json: schema_version 1.2, created_at 2026-11-27T12:13:44Z, source_commit 'uncommitted, branch feat/met-dataset', đếm review_effective; sha256 từng đối tượng (events e1f9b19f…, event_days d6064936…, review_overlay 0085007e…) khớp 5/5 khi tải lại"   # evidence: REPORT_U1.md:1427-1437; reports/u1/publish/_manifest.json; reports/u1/catalog_stats.json (events_sha256)
+  quality_checks:
+    - "Web (P5) chỉ đọc một bản xuất nhẹ riêng (tên nguồn, đường dẫn, trích dẫn ngắn) lọc review_effective ∈ {auto_checked, ai_reviewed, human_reviewed}; loại pending, duplicate, ai_rejected, human_rejected và null"   # evidence: REPORT_U1.md:1439
+    - "Thứ tự ưu tiên duyệt: human_rejected > human_reviewed > duplicate > AI (ai_reviewed / ai_rejected) > tự động"   # evidence: DECISIONS.md D206
+    - "extracted_text là chuỗi con nguyên văn của artifact Bronze (99/99 bản ghi mới đạt)"   # evidence: REPORT_U1.md:36
+    - "tests/test_event_catalog.py (24 passed, 2 skipped khi thiếu catalog), test_auto_review.py (29), test_ai_review.py (8), test_flood_indicator.py (36)"   # evidence: REPORT_U1.md:1412-1419 (§22.4)
+  decisions: ["D104", "D106", "D107", "D201", "D204", "D205", "D206", "D207", "D208", "D209", "D210", "D211", "D212"]   # evidence: DECISIONS.md dòng 153, 250-261; REPORT_U1.md §10

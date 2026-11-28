@@ -1,0 +1,70 @@
+# THẺ DỮ LIỆU — Silver nwp_conv (CAPE, lifted index GFS theo điểm và giờ, có mốc point-in-time).
+# Bronze tương ứng: openmeteo_conv.yaml.
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-11-29"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "nwp_conv"
+  title: "Silver nwp_conv — GFS CAPE / lifted index previous_day1 tại 81 điểm, theo giờ"   # evidence: src/ingestion/openmeteo_conv_backfill.py:12,93-112
+  provider: "Dự án (dẫn xuất từ Bronze openmeteo_conv; dữ liệu gốc Open-Meteo / NCEP GFS)"   # evidence: openmeteo_conv_backfill.py:10-15
+  # evidence (description): openmeteo_conv_backfill.py:93-133; configs/model_p4fg.yaml:54-61
+  description: >
+    Một dòng cho mỗi (điểm, giờ T) với cape, lifted_index và các mốc thời gian forecast_issue_time_utc,
+    available_time_utc. Là đầu vào của đặc trưng đối lưu P4G (nhóm G-a: cape/li tại điểm gần nhất và trung bình
+    lân cận; nhóm G-c: cape × đang mưa) trong bảng Gold table_v3_conv.
+  role_in_product: "FEATURE"   # đầu vào đặc trưng ứng viên; giữ hay bỏ do luật chọn P4G.5 (run p4fg đang chạy). evidence: configs/model_p4fg.yaml:58-65; DECISIONS.md D214
+  # evidence (why_this_source): DECISIONS.md D214; configs/model_p4fg.yaml:54-56
+  why_this_source: >
+    Tách phần phân tích JSON và quy tắc point-in-time khỏi bước dựng đặc trưng; mỗi dòng mang sẵn issue và
+    available time để kiểm G2 (không rò rỉ).
+  license: "Kế thừa nguồn: CC BY 4.0, Weather data by Open-Meteo.com"   # evidence: openmeteo_conv_backfill.py:36; openmeteo_feasibility.md:13
+  license_url: "https://open-meteo.com/en/terms"   # evidence: openmeteo_feasibility.md:13
+  citation: null   # todo: "Câu trích dẫn học thuật cho Open-Meteo / GFS chưa được ghi trong repo"
+  attribution_on_web: "Weather data by Open-Meteo.com"   # evidence: openmeteo_conv_backfill.py:36
+  known_limits:
+    - "Chỉ có 2024-05-01..2025-10-31; không có bản thời gian thực, nên chưa thể phục vụ trực tiếp đặc trưng đối lưu."   # evidence: REPORT_P4FG.md:237; configs/model_p4fg.yaml:3
+    - "Mùa 2023 không có (Open-Meteo previous_day1 chỉ từ 2024-02-15; biến đối lưu từ 2024-01-19)."   # evidence: DECISIONS.md D20; REPORT_P4FG.md:65
+    - "Chỉ GFS; không có CIN, TCWV."   # evidence: REPORT_P4FG.md:63-69
+    - "Đơn vị vật lý của cape và lifted_index chưa được ghi trong repo (xem todo ở variables)."
+
+technical:
+  format_raw: "Parquet (một tệp mỗi ngày UTC) + dq.json"   # evidence: openmeteo_conv_backfill.py:12,119-133,167-168
+  variables:
+    - {name: "cape", unit: null, meaning: "GFS CAPE, previous_day1", missing_values: "NaN (0 trên 549 ngày)"}   # evidence: openmeteo_conv_backfill.py:106-109; REPORT_P4FG.md:237. todo: "Đơn vị CAPE chưa có trong repo"
+    - {name: "lifted_index", unit: null, meaning: "GFS lifted index, previous_day1", missing_values: "NaN (0 trên 549 ngày)"}   # evidence: như trên. todo: "Đơn vị lifted index chưa có trong repo"
+  spatial:
+    grid: "81 điểm (pixel_id, lat, lon tại tâm pixel 0,1°) + om_grid_lat/om_grid_lon của ô GFS"   # evidence: openmeteo_conv_backfill.py:103-105
+    coverage_provider: "toàn cầu (GFS Global)"   # evidence: configs/realtime.yaml:57-60
+    coverage_project: "81 điểm bộ B: 47 pixel thành phố + 34 pixel đệm"   # evidence: configs/model_p4fg.yaml:52; DECISIONS.md D19
+  temporal:
+    resolution: "1 giờ; 24 giờ × 81 điểm = 1.944 dòng mỗi ngày"   # evidence: REPORT_P4FG.md:240
+    update_frequency: "không cập nhật (dựng một lần từ Bronze trong job nwpconv_backfill)"   # evidence: REPORT_P4FG.md:98
+    timestamp_meaning: "time_utc = nhãn T (giá trị tức thời), UTC; phân vùng date= theo ngày UTC của time_utc"   # evidence: openmeteo_conv_backfill.py:102,120
+    history_project: "2024-05-01..2025-10-31: 549/549 ngày, 1.067.256 dòng"   # evidence: REPORT_P4FG.md:237
+  storage:
+    bronze: "R2 lake/v1/bronze/openmeteo_conv/ (xem openmeteo_conv.yaml)"   # evidence: configs/model_p4fg.yaml:168
+    silver: "R2 lake/v1/silver/nwp_conv/date=YYYY-MM-DD/part.parquet + dq.json (1.098 đối tượng)"   # evidence: configs/model_p4fg.yaml:169; REPORT_P4FG.md:240
+    remote: "lake/v1/silver/nwp_conv/; Gold dẫn xuất: lake/v1/gold/met_training/table_v3_conv/ (conv cid 4e5f3ddb0727)"   # evidence: configs/model_p4fg.yaml:169-170; REPORT_P4FG.md:117
+  schema_silver: "pixel_id (int64), lat, lon, om_grid_lat, om_grid_lon, model (= gfs_global), time_utc, cape, lifted_index, forecast_issue_time_utc, available_time_utc, issue_time_rule, source_offset (= previous_day1), ingestion_time_utc; sắp theo (pixel_id, time_utc); chưa có tệp schema riêng"   # evidence: openmeteo_conv_backfill.py:103-116,120
+  config_file: "configs/model_p4fg.yaml (pre_registered.convective, conv_store; build_version p4fg-conv-1)"   # evidence: configs/model_p4fg.yaml:48-62,167-174
+
+operational:
+  ingestion_code:
+    - "src/ingestion/openmeteo_conv_backfill.py (parse, silver_day, run_block)"   # evidence: openmeteo_conv_backfill.py:93-170
+    - "src/models/p4fg.py (compute_conv_features: đặc trưng nwp_conv_gfs_* từ Silver, Gold table_v3_conv)"   # evidence: REPORT_P4FG.md:241; configs/model_p4fg.yaml:58-61
+  schedule: "không có lịch; job nwpconv_backfill chạy một lần (run 9900e8d4f8af)"   # evidence: REPORT_P4FG.md:232
+  latency_measured: "không áp dụng"
+  availability_rule: "forecast_issue_time = floor_6h(T) − 24 h; available_time = issue + 420 phút; đặc trưng chấp nhận khi issue ≤ prediction_time − 22 h VÀ available ≤ prediction_time; T = floor_1h(frame_start)"   # evidence: configs/model_p4fg.yaml:54-57; DECISIONS.md D214
+  freshness_threshold: "không áp dụng"
+  provenance: "dq.json mỗi ngày (source nwp_conv, date, rows, points, hours, duplicates, nan_share, available_before_time, dq_pass); ingestion_time_utc = request_utc của khối Bronze; ghi put-if-absent"   # evidence: openmeteo_conv_backfill.py:114,124-130,136-139
+  quality_checks:
+    - "dq_pass = rows > 0, duplicates 0, points 81, hours 24, available_before_time (available ≤ T); 549/549 ngày đạt"   # evidence: openmeteo_conv_backfill.py:124-130; REPORT_P4FG.md:237,240
+    - "ánh xạ issue/available kiểm trên 2024-09-01 và 2025-07-15: đúng mọi dòng, T − issue 24-29 h"   # evidence: REPORT_P4FG.md:241
+    - "G2 cột đối lưu trong smoke: 0 vi phạm, NaN 0 ở 5 cột (cape/li × near/m03, cape_x_rain); g2_violations_max 0"   # evidence: REPORT_P4FG.md:261; configs/model_p4fg.yaml:62
+    - "tests/test_nwpconv_backfill.py: test_block_roundtrip_resume_and_mapping (Bronze/Silver + ánh xạ issue/available)"   # evidence: tests/test_nwpconv_backfill.py:63
+  decisions: ["D214", "D217", "D218"]   # evidence: DECISIONS.md dòng 263, 266, 267

@@ -1,0 +1,72 @@
+# THẺ DỮ LIỆU — Open-Meteo, mưa dự báo NWP (GFS Global, ECMWF IFS 0,25°).
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-11-29"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "openmeteo"
+  title: "Open-Meteo Forecast API / Previous Runs API — precipitation (models gfs_global, ecmwf_ifs025)"   # evidence: src/ingestion/openmeteo_forecast_collector.py:6-8; configs/realtime.yaml:49-62
+  provider: "Open-Meteo (phân phối lại đầu ra NCEP GFS và ECMWF IFS)"   # evidence: configs/realtime.yaml:57-62
+  # evidence (description): openmeteo_forecast_collector.py:6-18; src/realtime/openmeteo_latest.py:1-20
+  description: >
+    Mưa dự báo theo giờ của mô hình số trị (NWP) tại 81 điểm. Lịch sử lấy từ Previous Runs API, biến
+    precipitation_previous_day1 (run cũ hơn giờ hiệu lực 18-24 h, nên không rò rỉ); thời gian thực lấy run
+    mới nhất từ Forecast API kèm thời điểm khởi tạo đọc từ metadata của Open-Meteo.
+  role_in_product: "FEATURE"   # đặc trưng NWP của bộ B (set B); không phải đáp án. evidence: DECISIONS.md D199; src/ingestion/openmeteo_conv_backfill.py:13 ("81 set-B points ... Open-Meteo Silver")
+  # evidence (why_this_source): docs/agent_runs/openmeteo_feasibility.md:11,55; REPORT_P2A.md:121
+  why_this_source: >
+    Nguồn NWP miễn phí duy nhất trong repo có thể khôi phục thời điểm phát hành (forecast_issue_time) cho quá
+    khứ bằng quy tắc đo được, nên giữ được tính point-in-time.
+  license: "CC BY 4.0 (dữ liệu); API miễn phí cho mục đích phi thương mại, < 10.000 lần gọi/ngày, 5.000/giờ, 600/phút, 300.000/tháng"   # evidence: docs/agent_runs/openmeteo_feasibility.md:13; configs/realtime.yaml:55
+  license_url: "https://open-meteo.com/en/terms"   # evidence: openmeteo_feasibility.md:13 ("open-meteo.com/en/terms, /en/pricing")
+  citation: null   # todo: "Câu trích dẫn học thuật cho Open-Meteo chưa được ghi trong repo (chỉ có dòng ghi nguồn)"
+  attribution_on_web: "Weather data by Open-Meteo.com"   # evidence: openmeteo_feasibility.md:13; configs/realtime.yaml:55
+  known_limits:
+    - "Là dự báo mô hình, không phải quan trắc; so với IMERG Final ở thành phố: r 0,17-0,24, CSI 0,5 0,21-0,27, CSI 7,6 ≤ 0,03."   # evidence: REPORT_P2B.md:125
+    - "previous_day1 chỉ có từ 2024-02-15 → lịch sử chỉ mùa 2024 và 2025 (mùa 2023 không có NWP)."   # evidence: DECISIONS.md D20 (dòng 29); D199
+    - "ECMWF IFS 0,25°: ánh xạ run không duy nhất sau nội suy theo giờ → issue time là cận trên bảo thủ floor_6h(V) − 18 h; giá trị 3 giờ chia đều cho từng giờ."   # evidence: openmeteo_feasibility.md:20,28
+    - "Quy tắc availability lịch sử (GFS 420 phút, ECMWF 530 phút) dựa trên 1,0 ngày run → NEEDS_REVIEW cho tới khi có ≥ 14 ngày."   # evidence: configs/openmeteo_availability.yaml:5-8,12-23; REPORT_P2B.md:191
+    - "Lưới mô hình (0,25°; GFS 0,11/0,13°) thô hơn pixel 0,1°; chỉ 81 điểm (47 pixel thành phố + 34 pixel đệm trên lưới con 0,5°), không phải 840 pixel."   # evidence: DECISIONS.md D19 (dòng 28); configs/realtime.yaml:63-65
+    - "ecmwf_ifs (HRES 9 km) không có previous_day1 trong Previous Runs."   # evidence: openmeteo_feasibility.md:21
+
+technical:
+  format_raw: "JSON (Previous Runs: phản hồi gốc lưu gzip; thời gian thực: Parquet theo run)"   # evidence: openmeteo_forecast_collector.py:28-30; openmeteo_latest.py:31
+  variables:
+    - {name: "precipitation_previous_day1 (lịch sử) / precipitation (thời gian thực)", unit: "mm (tổng của giờ trước nhãn V, tức mm/h trên (V − 1 h, V])", meaning: "mưa dự báo theo giờ", missing_values: "null trong JSON → NaN (precip_mm)"}   # evidence: openmeteo_forecast_collector.py:186-190; openmeteo_feasibility.md:30; openmeteo_latest.py:17-18
+  spatial:
+    grid: "81 điểm tại tâm pixel 0,1° (pixel_id, lat, lon, role city|buffer); Silver ghi thêm om_grid_lat/om_grid_lon của ô mô hình"   # evidence: configs/realtime.yaml:63-147; openmeteo_forecast_collector.py:188-189
+    coverage_provider: "toàn cầu (GFS Global, ECMWF IFS 0,25°)"   # evidence: configs/realtime.yaml:57-62
+    coverage_project: "47 pixel thành phố + 34 pixel đệm (lat_idx, lon_idx chia hết cho 5) trong miền Hà Nội + 1°"   # evidence: DECISIONS.md D19
+  temporal:
+    resolution: "1 giờ"   # evidence: openmeteo_forecast_collector.py:7, 191
+    update_frequency: "run 6 giờ một lần; collector thời gian thực chạy mỗi giờ (phút 20)"   # evidence: openmeteo_feasibility.md:19; .github/workflows/openmeteo.yml:12
+    timestamp_meaning: "nhãn giờ V = CUỐI khoảng một giờ (interval_end_utc), UTC; interval_start_utc = V − 1 h"   # evidence: openmeteo_forecast_collector.py:17,190-191
+    history_project: "mùa mưa 01/05-31/10/2024 và 2025 (8.832 giờ-mô hình/mùa, ≈ 715 k dòng Silver/mùa); thời gian thực từ 2026-11-15"   # evidence: REPORT_P2B.md:56-57,71; configs/openmeteo_availability.yaml:6
+  storage:
+    bronze: "data/bronze_regional/openmeteo/previous_runs/block_start=YYYY-MM-DD/response.json.gz + data/bronze_regional/openmeteo/manifest.jsonl"   # evidence: openmeteo_forecast_collector.py:28-29
+    silver: "data/silver/met/openmeteo/date=YYYY-MM-DD/part.parquet + dq.json"   # evidence: openmeteo_forecast_collector.py:30
+    remote: "R2 lake/v1/data/bronze_regional/openmeteo/ và lake/v1/data/silver/met/openmeteo/ (lịch sử); lake/v1/realtime/openmeteo/date=D/{model}_runYYYYMMDDTHHMM.parquet + manifest (liên tục)"   # evidence: src/lake/r2_sync.py:77-80; openmeteo_conv_backfill.py:55; openmeteo_latest.py:15,31
+  schema_silver: "pixel_id, model, om_grid_lat, om_grid_lon, interval_end_utc, interval_start_utc, precip_mm, forecast_issue_time_utc, available_time_utc, issue_time_rule, lead_end_min, source_offset (= previous_day1), ingestion_time_utc (+ lat, lon, is_city_pixel, is_core9_pixel từ bảng pixel); chưa có tệp schema riêng"   # evidence: openmeteo_forecast_collector.py:188-198,203
+  config_file: "configs/realtime.yaml (openmeteo, sources.openmeteo); configs/openmeteo_availability.yaml"   # evidence: realtime.yaml:23-29,49-147
+
+operational:
+  ingestion_code:
+    - "src/ingestion/openmeteo_forecast_collector.py (Previous Runs, lịch sử)"   # evidence: openmeteo_forecast_collector.py:1-30
+    - "src/realtime/openmeteo_latest.py (run mới nhất, GitHub Actions)"   # evidence: openmeteo_latest.py:1-31
+    - "src/quality/openmeteo_availability.py (quy tắc delay từ manifest thời gian thực)"   # evidence: REPORT_P2B.md:40,178
+    - "src/processing/met_silver_builder.py --source openmeteo (dựng lại Silver với quy tắc P2B.6)"   # evidence: met_silver_builder.py:12-13,333-350
+  schedule: "GitHub Actions mỗi giờ, phút 20"   # evidence: .github/workflows/openmeteo.yml:12
+  latency_measured: "p90 thời điểm có run − khởi tạo: GFS 386,6 phút (4 quan sát), ECMWF 494,1 phút (5 quan sát), manifest 2026-11-15..16; ECMWF IFS có mặt ≈ 7,3 h sau khởi tạo"   # evidence: configs/openmeteo_availability.yaml:12-23; DECISIONS.md D27
+  availability_rule: "Lịch sử: forecast_issue_time = floor_6h(V) − 24 h (GFS, chính xác 24/24 giờ) hoặc floor_6h(V) − 18 h (ECMWF, cận trên); available_time = issue + 420 phút (GFS) / 530 phút (ECMWF). Thời gian thực: available_time_utc = ingestion_time_utc"   # evidence: openmeteo_feasibility.md:19-28; configs/openmeteo_availability.yaml:11-23; openmeteo_latest.py:19
+  freshness_threshold: "720 phút, tính từ model_availability_time_utc (không tính từ issue time)"   # evidence: configs/realtime.yaml:23-29; DECISIONS.md D27
+  provenance: "Bronze giữ byte phản hồi gốc (gzip) + manifest.jsonl (request_utc, khối ngày); Silver khoá theo sha256 khối thô + hash quy tắc availability, builder_version p2b-1; thời gian thực ghi availability_source = metadata | rule_fallback"   # evidence: openmeteo_forecast_collector.py:28-29,180; DECISIONS.md D41; openmeteo_latest.py:22-29
+  quality_checks:
+    - "dq.json: số giờ mỗi mô hình, trùng (pixel_id, model, interval_start_utc), NaN theo mô hình, giá trị âm, max"   # evidence: openmeteo_forecast_collector.py:208-216
+    - "bronze_integrity: 8.832/8.832 giờ-mô hình mỗi mùa; 10 ngày MANIFEST_ISSUE vô hại (khối chồng, chênh 0,0)"   # evidence: REPORT_P2B.md:56-62; DECISIONS.md D53
+    - "hợp đồng thời gian: chỉ dùng previous_day1; previous_day0 bị cấm (rò rỉ); 0 dòng đổi trạng thái khả nhận ở h = 30/60 với delay hiện tại"   # evidence: openmeteo_forecast_collector.py:8-12; REPORT_P2B.md:192
+    - "tests/test_realtime.py: test_openmeteo_run_rows_and_idempotency, test_openmeteo_skips_run_that_changes_during_request, test_openmeteo_*_metadata_timeout_*, test_openmeteo_429_exits_4_without_retry; tests/test_p2b.py: test_openmeteo_rule_from_manifests, test_openmeteo_admissibility_bound"   # evidence: tests/test_realtime.py:323-493; tests/test_p2b.py:290,318
+  decisions: ["D19", "D20", "D27", "D41", "D53", "P2B.6 (configs/openmeteo_availability.yaml)", "P3B hotfix"]   # evidence: DECISIONS.md dòng 28, 29, 41, 61, 73; openmeteo_latest.py:22

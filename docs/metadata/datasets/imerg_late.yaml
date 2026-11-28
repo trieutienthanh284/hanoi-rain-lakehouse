@@ -1,0 +1,74 @@
+# THẺ DỮ LIỆU — IMERG Late (nhãn tạm thời).
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-11-29"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "imerg_late"
+  title: "GPM IMERG Late Run Half-Hourly V07 (GPM_3IMERGHHL)"   # evidence: configs/met_dataset.yaml:61-65
+  provider: "NASA GES DISC (cùng nhà cung cấp với imerg_final)"   # evidence: docs/metadata/datasets/imerg_final.yaml:10; src/ingestion/imerg_subset_collector.py (SHORT, CMR short name)
+  description: >
+    Bản chạy "Late" của IMERG: ước lượng mưa vệ tinh nửa giờ, phát hành khoảng 14 giờ sau khi cửa sổ
+    kết thúc, sớm hơn nhiều so với bản Final (khoảng 3,5 tháng). Dự án lấy đúng miền Hà Nội qua
+    OPeNDAP, cùng định dạng tệp ngày với imerg_final.
+  # evidence (description): docs/agent_runs/REPORT_P3A.md:92 (độ trễ 14,18-14,67 h); src/realtime/imerg_late_daily.py:1-17
+  role_in_product: "LABEL"   # nhãn TẠM (label_status = provisional), thay bằng Final khi có; không bao giờ là đặc trưng tại t. evidence: configs/met_dataset.yaml:65 (role provisional_label); ADD-004 §3 (dòng 29); configs/realtime.yaml:43
+  why_this_source: >
+    Phủ giai đoạn IMERG Final chưa có hoặc không còn (Final V07 kết thúc 2025-09-30): tháng 10/2025 và
+    thời gian thực / đánh giá hồi cứu 2026. So với Final trên 3 mùa: CSI(0,5; h60) 0,66-0,83, |rel bias| ≤ 0,13
+    → late_label_status = ACCEPTABLE.
+  # evidence (why_this_source): docs/agent_runs/REPORT_P2B.md:299-318 (§13.4); DECISIONS.md D92, D93, D215
+  license: "NASA Data & Information Policy — ghi theo thẻ imerg_final (cùng nhà cung cấp); repo chưa ghi riêng cho collection Late"   # evidence: docs/metadata/datasets/imerg_final.yaml:23
+  license_url: null   # todo: "Trang giấy phép/DOI riêng của GPM_3IMERGHHL chưa được ghi trong repo"
+  citation: null      # todo: "Câu trích dẫn/DOI chính thức của IMERG Late V07 (GPM_3IMERGHHL) chưa có trong repo"
+  attribution_on_web: null   # todo: "Dòng ghi nguồn cho IMERG Late chưa được quyết định trong repo (imerg_final dùng 'IMERG © NASA GES DISC (doi:...3B-HH/07)')"
+  known_limits:
+    - "Là ước lượng vệ tinh, không phải số đo trạm mưa."   # evidence: CLAUDE.md §1
+    - "Nhãn tạm: bị thay bằng IMERG Final khi Final phát hành; cột label_status = provisional."   # evidence: src/processing/met_silver_builder.py:187-189; DECISIONS.md D41
+    - "Bản lưu trữ lịch sử có thể đã được sản xuất lại (granule 2024-06-01 có ProductionDateTime 2024-06-06), nên Late lịch sử không dùng làm đặc trưng tại t."   # evidence: ADD-004_imerg_subset_provenance.md:29; REPORT_P2A.md:84
+    - "Kém Final ở ngưỡng cao: CSI 7,6 mm/h chỉ 0,38-0,66; lệch thấp −13 % ở thành phố mùa 2024."   # evidence: REPORT_P2B.md:305-316
+    - "Mùa 2023 gần như trùng Final (r 0,95) — có thể đã được tái xử lý; cần xem khi đánh giá theo mùa."   # evidence: REPORT_P2B.md:318-320
+    - "CMR không công bố checksum cho IMERG HHR; sha256 tệp gốc chỉ có ở ngày xác minh (ngày 1 mỗi tháng)."   # evidence: REPORT_P2A.md:84; ADD-004:12,17
+
+technical:
+  format_raw: "HDF5 toàn cầu; dự án chỉ lấy vùng Hà Nội qua OPeNDAP DAP4 (≈ 95 KB/granule thay vì ≈ 7,8 MB)"   # evidence: ADD-004:9,23
+  variables:
+    - {name: "precipitation", unit: "mm/h", meaning: "cường độ mưa trung bình 30 phút (Silver: rain_rate_mm_h)", missing_values: "giá trị = thuộc tính _FillValue của Grid/precipitation hoặc âm/không hữu hạn → NaN ở Silver"}   # evidence: src/processing/met_silver_builder.py:161-176
+    - {name: "precipitationQualityIndex", unit: "không đơn vị", meaning: "chỉ số chất lượng (Silver: precipitation_quality_index)", missing_values: "_FillValue hoặc < 0 → NaN"}   # evidence: met_silver_builder.py:180-183
+  spatial:
+    grid: "lưới đều 0,1 độ (tâm ô tại x,x5), chỉ số lưới toàn cầu src/lake/grid.py"   # evidence: configs/met_dataset.yaml:23-31
+    coverage_provider: "toàn cầu"   # evidence: ADD-002:40 (sản phẩm mưa lưới toàn cầu)
+    coverage_project: "khung thành phố Hà Nội + 1 độ mỗi phía: 30 x 28 = 840 ô, trong đó 47 ô thuộc thành phố"   # evidence: configs/met_dataset.yaml:29-32
+  temporal:
+    resolution: "cửa sổ 30 phút, 48 cửa sổ/ngày"   # evidence: configs/realtime.yaml:42
+    update_frequency: "hằng ngày (ngày D đủ 48 granule khoảng 14:40 UTC ngày D+1)"   # evidence: DECISIONS.md D29 (dòng 43)
+    timestamp_meaning: "mỗi cửa sổ có window_start_unix / window_end_unix (UTC); Silver ghi interval_start_utc / interval_end_utc"   # evidence: met_silver_builder.py:150-154,172-173
+    history_project: "mùa mưa 01/05-31/10 các năm 2023, 2024, 2025 (552 ngày, 26.496 granule); thu liên tục từ 2026-11-14"   # evidence: REPORT_P2B.md:266-268 (§13.1); REPORT_P3A.md:69
+  storage:
+    bronze: "data/bronze_regional/imerg_late/date=YYYY-MM-DD/imerg_late_YYYYMMDD.h5 + manifest.jsonl + verification.jsonl"   # evidence: ADD-004:9-10,18
+    silver: "data/silver/met/imerg_late/date=YYYY-MM-DD/part.parquet (+ dq.json)"   # evidence: met_silver_builder.py:53-70
+    remote: "R2 lake/v1/data/bronze_regional/imerg_late/ và lake/v1/data/silver/met/imerg_late/ (lịch sử, r2_sync ánh xạ theo đường dẫn repo); lake/v1/realtime/imerg_late/date=D/ (liên tục)"   # evidence: src/lake/r2_sync.py:77-80; DECISIONS.md D211; imerg_late_daily.py:16
+  schema_silver: "pixel_id, lat, lon, interval_start_utc, interval_end_utc, rain_rate_mm_h, precipitation_quality_index, source_file, is_city_pixel, is_core9_pixel, label_status (= provisional); chưa có tệp schema riêng"   # evidence: met_silver_builder.py:138,172-189
+  config_file: "configs/met_dataset.yaml (products.imerg_late); configs/realtime.yaml (sources.imerg_late, imerg_late)"   # evidence: met_dataset.yaml:61; realtime.yaml:30-43
+
+operational:
+  ingestion_code:
+    - "src/ingestion/imerg_subset_collector.py (OPeNDAP, chỉ vùng Hà Nội)"   # evidence: ADD-004 §1; REPORT_P2A.md:77
+    - "scripts/backfill/run_backfill.py --source imerg_late (lịch sử)"   # evidence: REPORT_P2A.md:77
+    - "src/realtime/imerg_late_daily.py (liên tục, GitHub Actions)"   # evidence: REPORT_P3A.md:38
+    - "src/processing/met_silver_builder.py --source imerg_late"   # evidence: met_silver_builder.py:6
+  schedule: "GitHub Actions hằng ngày 17:40 UTC; nhìn lại 7 ngày, tối đa 2 ngày/lần, chỉ ngày đủ 48 granule chưa có trên R2"   # evidence: .github/workflows/imerg_late.yml:12; configs/realtime.yaml:39-42; DECISIONS.md D29
+  latency_measured: "CMR production time − cuối cửa sổ = 14,18-14,67 h (trung vị 14,43 h), 48 granule ngày 2026-11-14, đo 2026-11-16"   # evidence: REPORT_P3A.md:92
+  availability_rule: "Không dùng làm đặc trưng nên không có available_time trong bảng đặc trưng (nhãn tạm); lịch sử bị cấm làm đặc trưng vì có thể đã sản xuất lại"   # evidence: ADD-004:29; REPORT_P2A.md:84
+  freshness_threshold: "2880 phút (48 h) tính từ window_end_utc"   # evidence: configs/realtime.yaml:30-33
+  provenance: "manifest mỗi granule: cmr_granule_ur, cmr_concept_id, cmr_revision_id, cmr_production_time, product_version, cmr_size, original_name/path, opendap_url (không token), subset_bytes/sha256, crop_file/crop_sha256, cửa sổ UTC; original_size/sha256 chỉ ở ngày xác minh"   # evidence: ADD-004:10-17
+  quality_checks:
+    - "đủ 48 cửa sổ/ngày; manifest không trùng/cắt cụt/chen (bronze_integrity: 552/552 ngày OK, 26.496 dòng valid)"   # evidence: REPORT_P2B.md:262-268
+    - "ngày 1 mỗi tháng: tải bản đầy đủ và so khớp chính xác (array_equal, kể cả time_bnds) với bản OPeNDAP"   # evidence: ADD-004:18
+    - "Silver dq: 100 % dq_pass, 0 trùng, 0 NaN trên 3 mùa"   # evidence: REPORT_P2B.md:274-280
+    - "tests/test_realtime.py: test_imerg_late_selects_newest_complete_missing_days, test_imerg_late_run_idempotent_and_provisional, test_imerg_regional_env_works_outside_repository; tests/test_p2b.py: test_rain_events_late_test_period_includes_october"   # evidence: tests/test_realtime.py:153,254,271; tests/test_p2b.py:453
+  decisions: ["ADD-002", "ADD-004", "D22", "D29", "D34", "D41", "D89", "D93", "D215"]   # evidence: DECISIONS.md dòng 31, 43, 48, 61, 133, 142, 264

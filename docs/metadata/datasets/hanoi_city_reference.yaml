@@ -1,0 +1,74 @@
+# THẺ DỮ LIỆU — Bộ tham chiếu không gian toàn thành phố Hà Nội (AOI, lưới mưa 0,1°, H3 res 9, đơn vị hành chính).
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-11-29"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "hanoi_city_reference"
+  title: "Hanoi city reference set: ranh giới ADM1, miền khí tượng 840 pixel, 47 pixel thành phố, vành 177 pixel, H3 res 9, tập con core9, đơn vị hành chính OSM"   # evidence: configs/met_dataset.yaml:5-45; DECISIONS.md D181
+  provider: "Dự án (dẫn xuất) từ geoBoundaries (ranh giới thành phố ADM1, ranh giới 9 quận ADM2) và OpenStreetMap (đơn vị hành chính phường/xã/quận)"   # evidence: data/reference/hanoi_city_boundary.provenance.json; data/reference/hanoi_city_admin_osm_20261012.provenance.json; docs/architecture/source_matrix.md:252-275
+  # evidence (description): ADD-001_aoi_hanoi_city.md:9-19; configs/met_dataset.yaml:5-45
+  description: >
+    AOI sản phẩm là toàn bộ thành phố Hà Nội (ADM1). Miền khí tượng = bbox thành phố + 1,0° mỗi phía, trên lưới
+    toàn cầu 0,1°: 30 x 28 = 840 pixel, 47 pixel giao thành phố. Vành đệm cho mô hình v2 = 177 pixel (lề mép miền
+    7 pixel). H3 res 9 chỉ là định danh hiển thị. 9 quận đô thị cũ (core9) giữ làm tập con so sánh.
+  role_in_product: "REFERENCE"   # evidence: template (lưới, ranh giới); ADD-001 §1
+  # evidence (why_this_source): ADD-001:9-12; DECISIONS.md D05, D181
+  why_this_source: >
+    Người dùng duyệt AOI toàn thành phố (2026-11-15); độ phân giải hazard giữ 0,1° của nguồn, H3 res 9 chỉ để
+    hiển thị; vùng đệm 1° phục vụ đặc trưng không gian và kiểm tra lệch vị trí.
+  license: "Ranh giới thành phố ADM1 (geoBoundaries gbOpen VNM-ADM1-63759600): Public Domain; ranh giới 9 quận ADM2 (geoBoundaries): CC BY 4.0 (nguồn gốc CC BY 3.0 IGO); đơn vị hành chính OSM: ODbL 1.0 (OpenStreetMap contributors)"   # evidence: hanoi_city_boundary.provenance.json ("license": "Public Domain"); source_matrix.md:262-263; hanoi_city_admin_osm_20261012.provenance.json ("licence")
+  license_url: null   # todo: "URL trang giấy phép (geoBoundaries / ODbL) chưa được ghi trong repo; chỉ có api_url/download_url của geoBoundaries trong provenance"
+  citation: null      # todo: "Câu trích dẫn geoBoundaries và OSM chưa được ghi trong repo"
+  attribution_on_web: "© OpenStreetMap contributors (ODbL 1.0) cho lớp đơn vị hành chính; geoBoundaries cho ranh giới thành phố"   # evidence: hanoi_city_admin_osm_20261012.provenance.json; ADD-001:16. todo: "Câu ghi nguồn chính thức trên web chưa được quyết định trong repo"
+  known_limits:
+    - "Ranh giới ADM1 là bản đơn giản hoá (năm đại diện 2008): diện tích trắc địa 3.214,7 km² so với số chính thức ~3.359 km²."   # evidence: ADD-001:16-17; configs/met_dataset.yaml:11
+    - "Ranh giới thành phố (ADM1) KHÔNG lấy từ OSM mà từ geoBoundaries; chỉ lớp đơn vị hành chính cấp 4/6 (U1) lấy từ OSM."   # evidence: configs/met_dataset.yaml:8-10; src/events/admin_units.py:1-7
+    - "Đơn vị OSM: snapshot 2026-10-12, có cả phường/xã sau cải cách 1/7/2025 và quận/huyện cũ; không phải ranh giới địa chính chính thức."   # evidence: hanoi_city_admin_osm_20261012.provenance.json ("limits"); DECISIONS.md D104
+    - "is_city_pixel = ô 0,1° có giao diện tích > 0 với đa giác thành phố (pixel biên có thể chỉ giao một phần; có city_overlap_fraction)."   # evidence: DECISIONS.md D05
+    - "Vành 177 pixel: 144 pixel bị cắt cụt ở mép miền (lề 7-9), ring_coverage nhỏ nhất 0,842, trung bình 0,961."   # evidence: DECISIONS.md D181; REPORT_P4D.md:491,942
+    - "H3 res 9 không phải độ phân giải hazard (hazard resolution != H3 risk resolution)."   # evidence: ADD-001:11; CLAUDE.md §2
+
+technical:
+  format_raw: "GeoJSON (ranh giới), Parquet (bảng pixel, H3, ánh xạ pixel-H3), JSON (tóm tắt miền, provenance), GeoPackage (đơn vị hành chính OSM)"   # evidence: src/lake/domain_builder.py:3-6; hanoi_city_admin_osm_20261012.provenance.json
+  variables:
+    - {name: "pixel_id, lat, lon, is_city_pixel, city_overlap_fraction, is_core9_pixel", unit: "độ (lat/lon tâm ô)", meaning: "bảng pixel 0,1° của miền (rain_pixels_hanoi_city.parquet)", missing_values: "không áp dụng"}   # evidence: DECISIONS.md D05; src/processing/met_silver_builder.py:143; configs/realtime.yaml:63-66
+    - {name: "h3_id, pixel_id, in_core9", unit: "H3 res 9", meaning: "ánh xạ ô H3 → pixel 0,1° (pixel_h3_map_hanoi_city.parquet)", missing_values: "không áp dụng"}   # evidence: met_silver_builder.py:446
+  spatial:
+    grid: "lưới toàn cầu 0,1° (src/lake/grid.py): lat_idx 1095-1124 (tâm 19,55-22,45), lon_idx 2843-2870 (tâm 104,35-107,05); H3 res 9: 27.918 ô thành phố, 1.481 ô core9"   # evidence: configs/met_dataset.yaml:23-37
+    coverage_provider: "geoBoundaries VNM ADM1/ADM2; OSM Việt Nam (vietnam-20261012.osm.pbf)"   # evidence: hanoi_city_boundary.provenance.json; hanoi_city_admin_osm_20261012.provenance.json
+    coverage_project: "thành phố lat 20,546-21,405 / lon 105,358-106,073; miền + 1°: lat 19,546-22,405 / lon 104,358-107,073; 840 pixel miền, 47 pixel thành phố, 5 pixel core9, vành 177 pixel (lề 7); 353 đơn vị OSM (272 cấp 6 hiện hành, 66 cấp 6 trước cải cách, 13 cấp 4)"   # evidence: configs/met_dataset.yaml:12-33; configs/model_v2.yaml:68-71; DECISIONS.md D104, D181
+  temporal:
+    resolution: "tĩnh"
+    update_frequency: "không định kỳ (dựng lại thủ công khi đổi nguồn ranh giới)"   # evidence: src/lake/domain_builder.py:8 (chạy tay)
+    timestamp_meaning: "ADM1 năm đại diện 2008, lấy ngày 2026-11-15; OSM snapshot 2026-10-12; ADM2 (core9) năm đại diện 2020"   # evidence: hanoi_city_boundary.provenance.json; hanoi_city_admin_osm_20261012.provenance.json; source_matrix.md:260
+    history_project: "không áp dụng; đơn vị OSM dùng theo thời kỳ (sự kiện trước 2025-07-01 → quận/huyện cũ, sau → phường/xã mới)"   # evidence: src/events/build_event_catalog.py:16-17,35
+  storage:
+    bronze: "nguồn: data/bronze/urban_vector/osm/raw/snapshot_date=2026-10-12/vietnam-20261012.osm.pbf (chỉ đọc); geoBoundaries tải qua API"   # evidence: hanoi_city_admin_osm_20261012.provenance.json ("source"); hanoi_city_boundary.provenance.json ("api_url")
+    silver: "data/reference/: hanoi_city_boundary.geojson, hanoi_city_h3_res9.parquet, rain_pixels_hanoi_city.parquet, pixel_h3_map_hanoi_city.parquet, hanoi_city_domain.json, hanoi_city_admin_osm_20261012.gpkg, hanoi_core_9_legacy_districts.geojson, hanoi_core_h3_res9.geojson (+ *.provenance.json)"   # evidence: configs/met_dataset.yaml:8-9,39-45; domain_builder.py:3-6
+    remote: "R2 lake/v1/data/reference/*hanoi_city* (r2_sync INCLUDE; ánh xạ theo đường dẫn repo)"   # evidence: src/lake/r2_sync.py:31-32,77-80
+  schema_silver: "xem variables; ranh giới và H3 là hình học, không có tệp schema riêng"
+  config_file: "configs/met_dataset.yaml (domain, paths); configs/model_v2.yaml (vành: rule largest_margin_min_pixels, min_margin_px 7); configs/admin_aliases.yaml (bí danh tên đơn vị)"   # evidence: met_dataset.yaml:5-49; model_v2.yaml:68-71; src/events/build_event_catalog.py:44
+
+operational:
+  ingestion_code:
+    - "src/lake/domain_builder.py (ranh giới ADM1, H3 res 9, bảng pixel, ánh xạ pixel-H3, tóm tắt miền)"   # evidence: domain_builder.py:1-8
+    - "src/lake/grid.py (chỉ số lưới 0,1°, pixel_id)"   # evidence: configs/met_dataset.yaml:23
+    - "scripts/build_h3_grid.py (H3 res 9 của 9 quận cũ, core9)"   # evidence: scripts/build_h3_grid.py:21-31
+    - "src/events/admin_units.py (đơn vị hành chính OSM, ODbL)"   # evidence: src/events/admin_units.py:1-10
+    - "src/gold/build_table_v2.py ring_pixels (vành 177 pixel, kiểm min_margin_px trong mã)"   # evidence: src/gold/build_table_v2.py:100; DECISIONS.md D181
+  schedule: "không có lịch (dựng thủ công)"
+  latency_measured: "không áp dụng"
+  availability_rule: "không áp dụng (dữ liệu tĩnh, không mang thời gian)"
+  freshness_threshold: "không áp dụng"
+  provenance: "provenance.json: geoBoundaries api_url/download_url (commit 9469f09), boundaryID, sha256 tệp ADM1 gốc và tệp lưu; OSM: sha256 tệp pbf nguồn và gpkg, bộ lọc, số đơn vị theo cấp × thời kỳ"   # evidence: hanoi_city_boundary.provenance.json; hanoi_city_admin_osm_20261012.provenance.json
+  quality_checks:
+    - "hanoi_city_domain.json: core9_centroids_inside_share 1,0; h3_core9_missing_from_city 0; rain_pixels_with_h3 = 47 = rain_pixels_city"   # evidence: data/reference/hanoi_city_domain.json
+    - "vành: min_margin_px phải đúng là lề lớn nhất cho ≥ 150 pixel, sai → ValueError, gate preflight lỗi"   # evidence: DECISIONS.md D181; src/models/p4d.py:282
+    - "Silver từ chối pixel ngoài bảng pixel tham chiếu (ValueError)"   # evidence: src/processing/met_silver_builder.py:142-147
+    - null   # todo: "Chưa có test riêng cho domain_builder / bảng pixel trong tests/ (chỉ kiểm gián tiếp qua test_regional_crop_silver.py, test_p4d_job.py)"
+  decisions: ["ADD-001", "D05", "D19", "D104", "D171 (bị thay)", "D172", "D181", "D194"]   # evidence: DECISIONS.md dòng 9, 28, 153, 221, 230, 243
