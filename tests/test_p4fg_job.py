@@ -79,7 +79,7 @@ def test_oracle_isolation():
 def test_r2_prefixes_exactly_approved(tmp_path):
     exp = {"p4fg": ("lake/v1/runs/p4fg/", "lake/v1/gold/met_training/table_v3"),
            "p4fg_smoke": ("lake/v1/runs/p4fg_smoke/", "lake/v1/gold/met_training/table_v3"),
-           "p4fg_final": ("lake/v1/runs/p4fg_final/", "lake/v1/serving/replay/pkg=2026-11/"),
+           "p4fg_final": ("lake/v1/runs/p4fg_final/", "lake/v1/serving/replay/pkg=2026-11b/"),   # S5
            "nwpconv_backfill": ("lake/v1/runs/nwpconv_backfill/", "lake/v1/bronze/openmeteo_conv/",
                                 "lake/v1/silver/nwp_conv/")}
     for job, pre in exp.items():
@@ -87,10 +87,16 @@ def test_r2_prefixes_exactly_approved(tmp_path):
         assert set(st.allowed) == set(pre)
         for bad in ("lake/v1/gold/met_training/table_v2/gid=x/a.parquet",
                     "lake/v1/gold/met_training/table_v2_nwp/gid=x/a.parquet", "lake/v1/models/v1/x.txt",
-                    "lake/v1/serving/replay/pkg=2026-12/x.json"):
+                    "lake/v1/serving/replay/pkg=2026-12/x.json",
+                    "lake/v1/serving/replay/pkg=2026-11/x.json",          # superseded package stays read-only (S5)
+                    "lake/v1/serving/replay/pkg=2026-11/yagi/replay.parquet"):
             with pytest.raises(Exception):
                 st.put(bad, b"x")
     assert FULL["conv_store"]["gold_prefix"].startswith("lake/v1/gold/met_training/table_v3")
+    from src.models import p4fg_replay as R
+    assert CT.EXTRA_PREFIXES["p4fg_final"] == (R.SERVING_PREFIX,)       # one package prefix in code and allow-list
+    st = CT.open_run_store(f"local:{tmp_path / 'p4fg_final_ok'}", "p4fg_final")
+    assert st.put("lake/v1/serving/replay/pkg=2026-11b/x.json", b"x") == "uploaded"
 
 
 def test_fetch_run_installs_only_candidate_models():

@@ -79,6 +79,80 @@ def test_rain_class_and_wettest_days():
     assert R.wettest_days(b) == ["2025-06-01", "2025-08-01", "2025-07-01"]     # tie -> earlier day first
 
 
+def test_rain_class_heavy_needs_the_25_alarm():
+    """S4.3 bug (S5 fix): a 7.6 alarm with the 2.5 alarm off must not give "heavy" (nested rule as
+    p4fg_gates.pooled). Fails on the pre-S5 rain_class, which set heavy from the 7.6 alarm alone."""
+    a05 = np.array([1, 0, 1, 1], bool)
+    a25 = np.array([0, 0, 1, 0], bool)
+    a76 = np.array([1, 1, 1, 0], bool)
+    out = R.rain_class(a05, a25, a76)
+    assert list(out) == ["light", "none", "heavy", "light"]
+    assert not ((out == "heavy") & ~a25).any()
+
+
+class _Ctx:
+    cfg = {"targets": {"primary_mm_h": 2.5, "secondary_mm_h": 7.6}}
+
+
+def _oof(p):
+    t0 = pd.Timestamp("2024-09-07 05:00", tz="UTC")
+    return pd.DataFrame({"pixel_id": np.arange(len(p), dtype="int64"), "t0": t0, "p_raw": np.asarray(p, "float64")})
+
+
+def test_model_preds_nests_heavy_in_the_same_fold_25_alarm(monkeypatch):
+    """LOSO OOF path (S4.3: p4fg_replay.model_preds set the 7.6 alarm without the 2.5 alarm)."""
+    p = {2.5: [0.9, 0.1, 0.9, 0.1], 7.6: [0.9, 0.9, 0.1, 0.1]}
+    ident = {"method": "platt", "a": 1.0, "b": 0.0}
+    monkeypatch.setattr(G, "fold_pred", lambda ctx, spec, s, L, thr: (_oof(p[thr]), {
+        "unit": f"u{thr}", "platt": ident, "cut": {"cut": 0.5}}))
+    o76 = R.model_preds(_Ctx(), {2024: "b15x500"}, 2024, 30, 7.6, False)
+    o25 = R.model_preds(_Ctx(), {2024: "b15x500"}, 2024, 30, 2.5, False)
+    assert list(o25["alarm"]) == [True, False, True, False]
+    assert list(o76["alarm"]) == [True, False, False, False]          # pixel 1: 7.6 on, 2.5 off -> no heavy alarm
+    np.testing.assert_allclose(o76["p_cal"], p[7.6])                  # probabilities unchanged
+
+
+def test_v1_preds_oof2024_nests_heavy(monkeypatch):
+    """v1 Yagi columns come from the P4B OOF (raw p >= v1 cut): the 7.6 alarm needs the v1 2.5 alarm."""
+    p = {"2p5": [0.9, 0.1, 0.9], "7p6": [0.9, 0.9, 0.1]}
+    idx = pd.DataFrame({"model": [f"B-lead60-thr{k}" for k in p], "cv_unit": [f"cv{k}" for k in p],
+                        "cut": [0.5, 0.5]})
+
+    def store_file(ctx, rel_in_run):
+        if rel_in_run.endswith("v1_models_oof.csv"):
+            return idx.copy()
+        return _oof(p[rel_in_run.rsplit("cv", 1)[1].split(".")[0]])
+    monkeypatch.setattr(G, "_p4b_store_file", store_file)
+    o = R.v1_preds(_Ctx(), "oof2024", 60, 7.6)
+    assert list(o["alarm"]) == [True, False, False]
+    assert list(R.v1_preds(_Ctx(), "oof2024", 60, 2.5)["alarm"]) == [True, False, True]
+
+
+def _replay(cls, a25, a76, disp, rule="model-only (P4G.4 not adopted)"):
+    return pd.DataFrame({"rain_class_m2_F30": cls, "alarm_m2_2p5_F30": a25, "alarm_m2_7p6_F30": a76,
+                         "display_heavy_F30": disp, "display_rule": rule})
+
+
+def test_heavy_invariant_check():
+    ok = _replay(["heavy", "moderate", "none"], [True, True, False], [True, False, False], [True, False, False])
+    assert R.heavy_nesting_violations(ok) == {}
+    R.assert_heavy_nested(ok)
+    bad = _replay(["heavy", "moderate", "heavy"], [True, True, False], [True, False, True], [True, False, True])
+    v = R.heavy_nesting_violations(bad)
+    assert v["rain_class_m2_F30"] == 1 and v["alarm_m2_7p6_F30"] == 1 and v["display_heavy_F30"] == 1
+    with pytest.raises(RuntimeError, match="nested heavy invariant"):
+        R.assert_heavy_nested(bad)
+    with pytest.raises(RuntimeError):                                  # class column without alarm columns
+        R.assert_heavy_nested(pd.DataFrame({"rain_class_v1_F0": ["heavy"]}))
+    union = _replay(["moderate"], [False], [False], [True], rule="union(model, persistence) F30/F60 (P4G.4 adopted)")
+    assert R.heavy_nesting_violations(union) == {}                     # union display may come from persistence
+
+
+def test_serving_prefix_is_pkg_2026_11b():
+    assert R.SERVING_PREFIX == "lake/v1/serving/replay/pkg=2026-11b/" and R.PACKAGE == "pkg=2026-11b"
+    assert "pkg=2026-11" in R.SUPERSEDED_PACKAGES
+
+
 def test_final_rounds_and_setting():
     assert R.final_rounds([{"median_rounds": 100}, {"median_rounds": 151}]) == 126   # 125.5 -> half up
     sel = {"model2_specs": {"2024": "ta", "2025": "ta"},

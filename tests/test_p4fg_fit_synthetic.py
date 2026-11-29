@@ -256,10 +256,10 @@ def test_full_and_final(world, capsys):
     m0 = json.loads(st2.get(mods[0]))
     assert m0["rounds"] >= 1 and "2025-10" not in m0["data_range_utc"][1][:7] and not [f for f in m0["features"]
                                                                                        if "oracle" in f]
-    srv = st2.list("lake/v1/serving/replay/pkg=2026-11/")
-    assert {f"lake/v1/serving/replay/pkg=2026-11/{e}/replay.parquet" for e in ("yagi", "wet0930", "wettest3",
+    srv = st2.list("lake/v1/serving/replay/pkg=2026-11b/")
+    assert {f"lake/v1/serving/replay/pkg=2026-11b/{e}/replay.parquet" for e in ("yagi", "wet0930", "wettest3",
                                                                               "matmo")} <= set(srv)
-    man = json.loads(st2.get("lake/v1/serving/replay/pkg=2026-11/_manifest.json"))
+    man = json.loads(st2.get("lake/v1/serving/replay/pkg=2026-11b/_manifest.json"))
     assert man["p4f0_verdict"] == "ok" and man["events"]["matmo"]["label_product"] == "imerg_late"
     iw = man["icon_windows"]                                           # D217-5 window shift recorded (S2, D218-2)
     assert iw["operational"]["window_shift_min"] == 30 and iw["operational"]["window_end"] == "t0 - 30 min"
@@ -268,7 +268,7 @@ def test_full_and_final(world, capsys):
     pc = _j("reports/p4fg_final/replay/publish_check.json")
     assert not pc["mismatch"] and len(pc["verified"]) == 9
     assert not list((PB.ROOT / "data/_scratch/p4fg/replay_verify").glob("*"))           # scratch files removed
-    rp = pd.read_parquet(io.BytesIO(st2.get("lake/v1/serving/replay/pkg=2026-11/yagi/replay.parquet")))
+    rp = pd.read_parquet(io.BytesIO(st2.get("lake/v1/serving/replay/pkg=2026-11b/yagi/replay.parquet")))
     assert {"t0_utc", "t0_local", "pixel_id", "lat", "lon", "is_city", "gsmap_gc_mmh", "gsmap_age_min", "label_mmh",
             "label_product", "p_v1_2p5_F0", "p_m2_7p6_F30", "oos_v1", "oos_m2", "rain_class_m2_F30",
             "display_heavy_F30", "display_rule", "a6h_mm", "icon", "icon_product", "a6h_mm_hindsight",
@@ -276,6 +276,16 @@ def test_full_and_final(world, capsys):
     assert (~rp["is_city"]).any() and rp.loc[~rp["is_city"], "p_v1_2p5_F0"].isna().all()
     assert rp.loc[~rp["is_city"], "p_m2_2p5_F0"].notna().any()
     assert set(rp["icon_product"]) == {"gsmap_now_gc"} and set(rp["icon_product_hindsight"]) == {"imerg_final"}
+    # S5: nested heavy invariant on every published event; alarm columns carried; superseded package untouched
+    assert man["package"] == "pkg=2026-11b" and "pkg=2026-11" in man["supersedes"] and "nested" in man["heavy_rule"]
+    assert not st2.list("lake/v1/serving/replay/pkg=2026-11/")
+    for e in ("yagi", "wet0930", "wettest3", "matmo"):
+        ev = pd.read_parquet(io.BytesIO(st2.get(f"lake/v1/serving/replay/pkg=2026-11b/{e}/replay.parquet")))
+        assert {"alarm_m2_2p5_F30", "alarm_m2_7p6_F30", "alarm_v1_2p5_F0"} <= set(ev.columns)
+        assert R.heavy_nesting_violations(ev) == {}
+        for c in [c for c in ev.columns if c.startswith("rain_class_")]:
+            nm, F = c[len("rain_class_"):].rsplit("_", 1)
+            assert not ((ev[c] == "heavy") & ~ev[f"alarm_{nm}_2p5_{F}"]).any()
     # D220: probability columns on the evaluated scale; p_raw_* for m1b/m2 only; scale per column in the manifest
     ps = man["events"]["yagi"]["prob_scale"]
     assert ps["p_v1_2p5_F0"] == "v1_serving_raw" and ps["p_m2_2p5_F0"] == "platt_fold"
@@ -286,7 +296,7 @@ def test_full_and_final(world, capsys):
     same = src_sel["resolved"]["model2"] == src_sel["resolved"]["model1b"]
     mm = json.loads(st2.get("lake/v1/runs/p4fg_final/fx/files/models/v2_candidate/"
                             f"{R.MODEL_DIRS['model1b' if same else 'model2']}/lead0_thr2p5/meta.json"))
-    rm = pd.read_parquet(io.BytesIO(st2.get("lake/v1/serving/replay/pkg=2026-11/matmo/replay.parquet")))
+    rm = pd.read_parquet(io.BytesIO(st2.get("lake/v1/serving/replay/pkg=2026-11b/matmo/replay.parquet")))
     ok = rm["p_raw_m2_2p5_F0"].notna()
     assert ok.any() and np.allclose(rm.loc[ok, "p_m2_2p5_F0"], PB.apply_calibrator(
         mm["platt"], rm.loc[ok, "p_raw_m2_2p5_F0"].to_numpy("float64")), atol=1e-5)

@@ -1,6 +1,7 @@
 """P4F.1 final fit + P4F.6 REPLAY package (job p4fg_final; smoke code paths in p4fg_smoke: finalfit-smoke,
 replay-smoke). Not a flood model; labels are IMERG (satellite estimate). v1 stays the official model; the REPLAY package
-is for the web demo only (lake/v1/serving/replay/pkg=2026-11/, put-if-absent), never live serving.
+is for the web demo only (lake/v1/serving/replay/pkg=2026-11b/, put-if-absent), never live serving. pkg=2026-11 is
+SUPERSEDED (S5, user decision 2026-11-29): its rain_class "heavy" was not nested in the 2.5 alarm on LOSO rows.
 
 p4fg_final reads the SELECTION.json of a finished p4fg run (source: configs/model_p4fg.yaml final_job.source_run_id,
 else lake/v1/runs/p4fg/latest.json) and REFUSES to run without it. REPLAY is not exported when the P4F.0 dt-check
@@ -33,7 +34,10 @@ from src.models import p4fg as FG_
 from src.models.p4fg import (B0, NOT_FLOOD, env, heavy, kstr, leads, out_dir, primary, rel, root, spec_def,
                              spec_name, thr_col, write_json)
 
-SERVING_PREFIX = "lake/v1/serving/replay/pkg=2026-11/"
+PACKAGE = "pkg=2026-11b"           # S5 (CLAUDE.md §8 P4FG S5): pkg=2026-11 is superseded and stays read-only
+SERVING_PREFIX = f"lake/v1/serving/replay/{PACKAGE}/"
+SUPERSEDED_PACKAGES = {"pkg=2026-11": "rain_class heavy / display_heavy not nested in the 2.5 alarm on LOSO rows "
+                                      "(S4.3); probabilities and S3 metrics unaffected"}
 MODEL_DIRS = {"model2": "model2", "model1b": "model1b"}
 FI_CFG = "configs/flood_indicator.yaml"
 EVENTS = ("yagi", "wet0930", "wettest3", "matmo")
@@ -232,14 +236,61 @@ def icon_columns(t0: pd.Series, pix: np.ndarray, gc_mm: pd.DataFrame, im_mm: pd.
 RAIN_CLASSES = ("none", "light", "moderate", "heavy")
 
 
+def nest_heavy(a76, a25) -> np.ndarray:
+    """Nested heavy rule (pre_registered heavy_rule nested, as p4fg_gates.pooled): the 7.6 alarm counts only where
+    the 2.5 alarm of the same model is on at the same row."""
+    return np.asarray(a76, bool) & np.asarray(a25, bool)
+
+
 def rain_class(a05, a25, a76) -> np.ndarray:
-    """Highest alarm (0.5 light, 2.5 moderate, 7.6 heavy: the 7.6 alarm is already nested with 2.5)."""
+    """Highest alarm (0.5 light, 2.5 moderate, 7.6 heavy). "heavy" needs the 2.5 alarm too (nested rule, S5 fix):
+    a 7.6 alarm without the 2.5 alarm gives "moderate" (or lower), never "heavy"."""
     out = np.full(len(a25), "none", dtype=object)
     if a05 is not None:
         out[np.asarray(a05, bool)] = "light"
     out[np.asarray(a25, bool)] = "moderate"
-    out[np.asarray(a76, bool)] = "heavy"
+    out[nest_heavy(a76, a25)] = "heavy"
     return out
+
+
+def alarm_col(name: str, thr: float, L: int) -> str:
+    return f"alarm_{name}_{kstr(thr)}_F{L}"
+
+
+def heavy_nesting_violations(df: pd.DataFrame, primary_thr: float = 2.5, heavy_thr: float = 7.6) -> dict:
+    """Invariant check of a REPLAY frame (S5): {column: rows} where a heavy class / heavy alarm / model-only
+    display_heavy is on while the 2.5 alarm of the same model and frame is off, where rain_class "heavy" and the 7.6
+    alarm disagree, or (-1) where a class column has no alarm columns to check against. Empty dict = invariant holds."""
+    bad = {}
+    for c in [c for c in df.columns if c.startswith("rain_class_")]:
+        name, F = c[len("rain_class_"):].rsplit("_", 1)
+        a25, a76 = alarm_col(name, primary_thr, int(F[1:])), alarm_col(name, heavy_thr, int(F[1:]))
+        if a25 not in df.columns or a76 not in df.columns:
+            bad[c] = -1
+            continue
+        on25, on76, hv = df[a25].to_numpy(bool), df[a76].to_numpy(bool), df[c].to_numpy() == "heavy"
+        for k, n in ((c, int((hv & ~on25).sum())), (a76, int((on76 & ~on25).sum())),
+                     (f"{c} != {a76}", int((hv != on76).sum()))):
+            if n:
+                bad[k] = n
+    model_only = "display_rule" in df.columns and len(df) > 0 and \
+        str(df["display_rule"].iloc[0]).startswith("model-only")
+    for c in [c for c in df.columns if c.startswith("display_heavy_F")]:
+        a25 = alarm_col("m2", primary_thr, int(c.rsplit("_F", 1)[1]))
+        if a25 not in df.columns:
+            bad[c] = -1
+        elif model_only:
+            n = int((df[c].to_numpy(bool) & ~df[a25].to_numpy(bool)).sum())
+            if n:
+                bad[c] = n
+    return bad
+
+
+def assert_heavy_nested(df: pd.DataFrame, what: str = "REPLAY") -> None:
+    """Raise when the nested heavy invariant is violated (called before any REPLAY file is written or published)."""
+    bad = heavy_nesting_violations(df)
+    if bad:
+        raise RuntimeError(f"{what}: nested heavy invariant violated (heavy while the 2.5 alarm is off): {bad}")
 
 
 def model_preds(ctx_src, specs_by_fold: dict, fold: int, L: int, thr: float, ring: bool) -> pd.DataFrame | None:
@@ -263,7 +314,18 @@ def model_preds(ctx_src, specs_by_fold: dict, fold: int, L: int, thr: float, rin
     j = pd.concat(parts, ignore_index=True)
     j["p_cal"] = PB.apply_calibrator(info["platt"], j["p_raw"].to_numpy("float64"))
     j["alarm"] = j["p_cal"].to_numpy() >= info["cut"]["cut"]
+    if thr == heavy(ctx_src.cfg):                     # nested (as p4fg_gates.pooled): same spec / fold 2.5 alarm
+        j["alarm"] = _and_alarm(j, model_preds(ctx_src, specs_by_fold, fold, L, primary(ctx_src.cfg), ring))
     return j
+
+
+def _and_alarm(j: pd.DataFrame, j2: pd.DataFrame | None) -> np.ndarray:
+    """alarm of j AND the alarm of j2 at the same (pixel_id, t0); rows without a 2.5 prediction get no alarm."""
+    if j2 is None:
+        return np.zeros(len(j), bool)
+    q = j[["pixel_id", "t0"]].merge(j2[["pixel_id", "t0", "alarm"]].drop_duplicates(["pixel_id", "t0"]),
+                                    on=["pixel_id", "t0"], how="left", validate="many_to_one")
+    return nest_heavy(j["alarm"].to_numpy(bool), q["alarm"].astype("boolean").fillna(False).to_numpy(bool))
 
 
 def v1_preds(ctx, kind: str, L: int, thr: float) -> pd.DataFrame:
@@ -280,7 +342,11 @@ def v1_preds(ctx, kind: str, L: int, thr: float) -> pd.DataFrame:
         o = G._p4b_store_file(ctx, f"reports/p4b/final/preds/{kind}_lead{L}_thr{kstr(thr)}.parquet")
         o = o.rename(columns={"p_v1": "p", "yhat_v1": "alarm"})
     o["t0"] = pd.to_datetime(o["t0"], utc=True).astype("datetime64[ns, UTC]")
-    return o[["pixel_id", "t0", "p", "alarm"]]
+    o = o[["pixel_id", "t0", "p", "alarm"]].reset_index(drop=True)
+    o["alarm"] = o["alarm"].astype(bool)
+    if thr == heavy(ctx.cfg):                         # nested with the v1 2.5 alarm (P4B final preds already are)
+        o["alarm"] = _and_alarm(o, v1_preds(ctx, kind, L, primary(ctx.cfg)))
+    return o
 
 
 def build_replay(ctx, event: str, days_local: list[str], plan: dict) -> pd.DataFrame:
@@ -342,7 +408,11 @@ def build_replay(ctx, event: str, days_local: list[str], plan: dict) -> pd.DataF
                 else:
                     j = key.merge(pr[["pixel_id", "t0", "p", "alarm"]], on=["pixel_id", "t0"], how="left")
                     out[f"p_{name}_{kstr(thr)}_F{L}"] = j["p"].to_numpy("float32")
-                al[thr] = j["alarm"].fillna(False).to_numpy(bool)
+                al[thr] = j["alarm"].astype("boolean").fillna(False).to_numpy(bool)
+            if primary(cfg) in al and heavy(cfg) in al:
+                al[heavy(cfg)] = nest_heavy(al[heavy(cfg)], al[primary(cfg)])
+            for thr, a in al.items():
+                out[alarm_col(name, thr, L)] = a
             if primary(cfg) in al and heavy(cfg) in al:
                 out[f"rain_class_{name}_F{L}"] = rain_class(al.get(0.5), al[primary(cfg)], al[heavy(cfg)])
                 if name == "m2":
@@ -671,6 +741,7 @@ def run_final_unit(unit, ctx) -> tuple[list[str], dict]:
         ev = unit.params["event"]
         days, plan = event_plan(ctx, sel, ev)
         df = build_replay(ctx, ev, days, plan)
+        assert_heavy_nested(df, f"REPLAY {ev}")
         d = root() / OUT_FINAL / "replay" / ev
         sha = write_replay(df, d)
         rec = {"event": ev, "days_local": days, "rows": int(len(df)), "sha256": sha,
@@ -691,10 +762,14 @@ def run_final_unit(unit, ctx) -> tuple[list[str], dict]:
                 if not (root() / OUT_FINAL / "replay" / e / n).is_file():
                     ctx.fetch_run_files(f"{OUT_FINAL}/replay/{e}/{n}")
                 files[f"{e}/{n}"] = root() / OUT_FINAL / "replay" / e / n
+            assert_heavy_nested(pd.read_parquet(files[f"{e}/replay.parquet"]), f"REPLAY publish {e}")
             evs[e] = {k: rec[k] for k in ("days_local", "rows", "sha256", "label_product", "oos", "display_rule",
                                           "prob_scale")}
         cols = ctx.read_json(f"{OUT_FINAL}/replay/{EVENTS[0]}/event.json")["columns"]
-        man = {"package": "pkg=2026-11", "events": evs, "column_dictionary": cols,
+        man = {"package": PACKAGE, "supersedes": SUPERSEDED_PACKAGES,
+               "heavy_rule": "nested: rain_class heavy, alarm_<model>_7p6_F<L> and model-only display_heavy need the "
+                             "2.5 alarm of the same model and row (S5)",
+               "events": evs, "column_dictionary": cols,
                "wettest_definition": ctx.cfg["pre_registered"]["replay"]["wettest_test_days"],
                "model_runs": {"p4fg": sel["source_run_id"], "p4fg_final": ctx.run_id},
                "model2": sel["model2"], "flood_indicator_sha256": fi_hash(),

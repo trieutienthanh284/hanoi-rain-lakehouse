@@ -1,0 +1,62 @@
+# THẺ DỮ LIỆU — ví dụ đã điền. Những chỗ ghi CHUA_XAC_MINH là phần bạn cần tra và điền.
+
+card_version: 1
+updated: "2026-11-16"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "gsmap_now"
+  title: "GSMaP NOW Hourly Rain Rate"
+  provider: "JAXA EORC"
+  description: >
+    Ước lượng cường độ mưa toàn cầu từ vệ tinh, phát gần thời gian thực.
+    Mỗi tệp là trung bình mưa trong 1 giờ, cập nhật 30 phút một lần.
+  role_in_product: "FEATURE"   # nguồn đầu vào chính của mô hình dự báo mưa; không dùng làm đáp án
+  why_this_source: >
+    Nguồn mưa miễn phí duy nhất của dự án có độ trễ vài phút, đủ nhanh để dự báo 30-60 phút tới.
+  license: "JAXA Terms of Use of Research Data — miễn phí cho nghiên cứu, giáo dục, cá nhân và cả thương mại; bản quyền sản phẩm thuộc JAXA"
+  license_url: "https://sharaku.eorc.jaxa.jp/GSMaP/registration.html"
+  citation: "GSMaP data by Japan Aerospace Exploration Agency (JAXA). Các bài báo mô tả GSMaP: xem User Guide (https://sharaku.eorc.jaxa.jp/GSMaP/guide.html)"
+  attribution_on_web: "GSMaP data by Japan Aerospace Exploration Agency (JAXA)"
+  known_limits:
+    - "Là ước lượng vệ tinh, không phải số đo trạm mưa."
+    - "Lệch thời gian hiệu dụng so với IMERG (khoảng 30-90 phút trên dữ liệu thử; chờ kết quả toàn lịch sử ở P2B)."
+    - "Phân bố cường độ khác IMERG, nhất là mưa to (P2B G3)."
+    - "Dùng chung cảm biến vi sóng với IMERG nên hai nguồn không độc lập hoàn toàn."
+    - "Tệp trong kho lưu trữ có thể đã được xử lý lại so với lúc phát thời gian thực (kiểm tra ở P4A.1)."
+
+technical:
+  format_raw: "NetCDF-4 (HDF5), tệp toàn cầu khoảng 4,4 MB"
+  variables:
+    - {name: "hourlyPrecipRate", unit: "mm/h", meaning: "cường độ mưa trung bình 1 giờ", missing_values: "-9999.9; -4; -8; -99"}
+    - {name: "hourlyPrecipRateGC", unit: "mm/h", meaning: "như trên, đã hiệu chỉnh theo trạm đo", missing_values: "-9999.9; -4; -8; -99"}
+  spatial:
+    grid: "lưới đều 0,1 độ (tâm ô tại x,x5)"
+    coverage_provider: "toàn cầu, hiệu lực 60S-60N"
+    coverage_project: "khung thành phố Hà Nội + 1 độ mỗi phía: 30 x 28 = 840 ô, trong đó 47 ô thuộc thành phố"
+  temporal:
+    resolution: "cửa sổ 1 giờ"
+    update_frequency: "30 phút"
+    timestamp_meaning: "tên tệp là thời điểm BẮT ĐẦU cửa sổ, giờ UTC (ADD-003)"
+    history_project: "mùa mưa 01/05-31/10 các năm 2023, 2024, 2025; thu liên tục từ 2026-11-15"
+  storage:
+    bronze: "data/bronze_regional/gsmap_now/date=YYYY-MM-DD/gsmap_now_YYYYMMDD.h5 (đã cắt vùng)"
+    silver: "data/silver/met/gsmap_now/date=YYYY-MM-DD/part.parquet"
+    remote: "R2 lake/v1/ (lịch sử) và lake/v1/realtime/gsmap_now/ (liên tục)"
+  schema_silver: "CHUA_CO — agent sẽ sinh tự động"
+  config_file: "configs/gsmap_now.yaml; configs/realtime.yaml"
+
+operational:
+  ingestion_code:
+    - "src/ingestion/gsmap_now_archive_collector.py (lịch sử)"
+    - "src/realtime/gsmap_now_realtime.py (liên tục)"
+    - "src/lake/build_bronze_regional.py; src/processing/met_silver_builder.py"
+  schedule: "GitHub Actions, phút 07 và 37 mỗi giờ"
+  latency_measured: "JAXA công bố khoảng 1,2 phút sau khi cửa sổ kết thúc (45 mẫu, 2026-11-16)"
+  availability_rule: "available_time = max(MDTM trên máy chủ, thời điểm kết thúc cửa sổ) (ADD-003)"
+  freshness_threshold: "120 phút"
+  provenance: "manifest ghi tên tệp gốc, kích thước, sha256 tệp gốc, MDTM, thời điểm thu, sha256 tệp đã cắt"
+  quality_checks:
+    - "đủ 48 cửa sổ/ngày; không trùng; giá trị không âm; sha256 khớp manifest"
+  decisions: ["ADD-002", "ADD-003"]

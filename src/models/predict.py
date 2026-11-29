@@ -326,9 +326,52 @@ class V2Version:
     models: dict = field(repr=False)         # (lead, thr) -> dict(booster, platt, cut, features, meta)
 
 
-def load_v2_candidate(model: str = "model2", root: Path | None = None, booster_loader=None) -> V2Version:
+SELECTION_NAMES = ("selection_source.json", "SELECTION.json")
+SELECTION_MIRROR = "reports/p4fg_final/cloud/{run_id}/files/reports/p4fg_final/selection_source.json"
+
+
+def _selection_candidates(base: Path, default_root: bool) -> list[Path]:
+    """Where the p4fg_final selection record can be: next to the packaged models, then (repo tree only) the local
+    report of p4fg_final and the fetch_run mirror of the run that produced the installed models."""
+    out = [base / n for n in SELECTION_NAMES]
+    if default_root:
+        out.append(ROOT / "reports" / "p4fg_final" / "selection_source.json")
+        rids = set()
+        for m in sorted(base.glob("*/lead*_thr*/meta.json")):
+            try:
+                rids.add(str(json.loads(m.read_text(encoding="utf-8"))["run_id"]))
+            except (OSError, ValueError, KeyError):
+                continue
+        out += [ROOT / SELECTION_MIRROR.format(run_id=r) for r in sorted(rids)]
+    return out
+
+
+def resolve_v2_default(root: Path | None = None) -> str:
+    """Directory name of the selected v2 candidate (Model 2 of SELECTION): "model1b" when Model 2 = Model 1-B, else
+    "model2". Fails with a clear message when no selection record is found or the selected model is not installed;
+    it never guesses from the directories present."""
+    base = Path(root or V2_DIR)
+    for p in _selection_candidates(base, root is None):
+        if p.is_file():
+            sel = json.loads(p.read_text(encoding="utf-8"))
+            m2 = sel.get("model2")
+            if not m2:
+                raise ValueError(f"v2 candidate selection without a model2 field: {p}")
+            model = "model1b" if m2 == "Model1-B" else "model2"
+            if not (base / model).is_dir():
+                raise FileNotFoundError(f"selection {p} names {m2!r} -> {model!r}, but {base / model} is not "
+                                        "installed (fetch the p4fg_final run with fetch_run)")
+            return model
+    raise FileNotFoundError(f"no v2 candidate selection record ({', '.join(SELECTION_NAMES)}) next to {base} or in "
+                            "the p4fg_final reports: pass model='model1b' or model='model2' explicitly")
+
+
+def load_v2_candidate(model: str | None = None, root: Path | None = None, booster_loader=None) -> V2Version:
     """Load the packaged final fits of one v2 candidate (models/v2_candidate/<model>/lead<L>_thr<t>/: model.txt,
-    meta.json). Every directory must agree with its meta.json and come from one run. v1 stays the official model."""
+    meta.json). Every directory must agree with its meta.json and come from one run. v1 stays the official model.
+    model=None (default) resolves to the selected candidate (resolve_v2_default: Model 2 = Model 1-B -> "model1b")."""
+    if model is None:
+        model = resolve_v2_default(root)
     if model not in V2_MODELS:
         raise ValueError(f"unknown v2 candidate {model!r} ({V2_MODELS})")
     base = Path(root or V2_DIR) / model

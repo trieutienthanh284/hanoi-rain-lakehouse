@@ -63,6 +63,24 @@ def test_refusals(tmp_path):
         P.load_v2_candidate("model2", root=tmp_path / "b")
 
 
+def test_default_resolves_to_the_selected_model(tmp_path):
+    """S5: load_v2_candidate() without a model reads the selection record (Model 2 = Model 1-B -> model1b)."""
+    _pack(tmp_path, model="model1b")
+    with pytest.raises(FileNotFoundError, match="selection"):
+        P.load_v2_candidate(root=tmp_path)                       # no selection record: clear failure, no guess
+    (tmp_path / "selection_source.json").write_text(json.dumps({"model2": "Model1-B"}), encoding="utf-8")
+    assert P.resolve_v2_default(tmp_path) == "model1b"
+    mv = P.load_v2_candidate(root=tmp_path)
+    assert mv.model == "model1b" and mv.name == "v2_candidate/model1b"
+    (tmp_path / "selection_source.json").write_text(json.dumps({"model2": "conv_g_a"}), encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="not"):
+        P.load_v2_candidate(root=tmp_path)                       # selected model2 is not installed
+    (tmp_path / "selection_source.json").write_text(json.dumps({"source_run_id": "x"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="model2"):
+        P.resolve_v2_default(tmp_path)
+    assert P.load_v2_candidate("model1b", root=tmp_path).model == "model1b"   # explicit choice still works
+
+
 def test_v1_default_unchanged():
     assert P.load.__doc__ and "v2_candidate" in P.load.__doc__
     with pytest.raises(ValueError):

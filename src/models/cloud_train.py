@@ -62,7 +62,7 @@ CONV_JOBS = ("nwpconv_backfill",)     # P4G.1 convective backfill (src/ingestion
 # extra R2 write prefixes per job (CLAUDE.md §8, approval P4F/P4G 2026-11-27); every key stays put-if-absent
 EXTRA_PREFIXES = {"p4fg_smoke": ("lake/v1/gold/met_training/table_v3",),
                   "p4fg": ("lake/v1/gold/met_training/table_v3",),
-                  "p4fg_final": ("lake/v1/serving/replay/pkg=2026-11/",),
+                  "p4fg_final": ("lake/v1/serving/replay/pkg=2026-11b/",),   # S5: pkg=2026-11 superseded, read-only
                   "nwpconv_backfill": ("lake/v1/bronze/openmeteo_conv/", "lake/v1/silver/nwp_conv/")}
 SUMMARY_TITLE = {"p4a6": "PILOT v0", "p4a7": "PILOT v0", "p4b": "v1 (P4B)", "p4b_smoke": "v1 smoke (P4B, 2024 only)",
                  "p4b_post": "P4B post-final (no training, no test re-scoring)",
@@ -1421,7 +1421,7 @@ def main_p4fg(a, t_start: float) -> int:
 
 def main_p4fg_final(a, t_start: float) -> int:
     """p4fg_final: refuses without the SELECTION.json of a finished (non-smoke) p4fg run; final fits, Model 2 LOSO at
-    0.5 (when Model 2 != Model 1-B), REPLAY events, publish to lake/v1/serving/replay/pkg=2026-11/ (put-if-absent,
+    0.5 (when Model 2 != Model 1-B), REPLAY events, publish to lake/v1/serving/replay/pkg=2026-11b/ (put-if-absent,
     re-download check). Work units of part i/n round robin."""
     import functools
     from src.models import p4fg as FG
