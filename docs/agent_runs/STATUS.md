@@ -1,3 +1,29 @@
+# STATUS — Session 3 khối A: dọn dẹp a1–a3 (2026-11-30; trước đó: P4FG S6 — ĐÓNG)
+
+**Trạng thái (2026-11-30, S3 a1–a3, D229–D232): PASS với các điểm NEEDS_REVIEW nhỏ (xem REPORT_S3_CLEANUP).** Báo cáo: `docs/agent_runs/REPORT_S3_CLEANUP.md`; bằng chứng: `reports/s3_cleanup/`.
+- Kiểm khối: phê duyệt §8 có ở CLAUDE.md:108. D222 đạt ở đầu khối (HEAD `dfeffc4b…`, index rỗng); kết quả kiểm cuối khối ghi trong REPORT_S3_CLEANUP.
+- a1 (D231): quy tắc availability Open-Meteo **FINAL**, giá trị không đổi: GFS 420, ECMWF 530 phút. Dữ liệu: 114 manifest R2 (chỉ đọc, 0 upload), 15 ngày run mỗi mô hình. Delay nằm dưới cận rò rỉ 1350/990 phút, nên đặc trưng lịch sử không rò rỉ; nwp_conv không bị ảnh hưởng. Silver/Gold không dựng lại. Đã cập nhật thẻ `openmeteo.yaml`.
+- a2: điền 11/18 trường todo của 6 thẻ (và 3 trường điền một phần); còn 7 todo. 6 thẻ parse được, khoá khớp template; `gsmap_now.yaml` parse được và có `business.license`.
+- a3: sửa dòng 2,5/7,6 trong BẢN TỔNG HỢP của REPORT_P4FG (1 dòng). Thêm D229 (quyết định người dùng 2026-11-29), D230 (backfill Himawari không có trần phút runner), D231, D232. Sync STATUS/DECISIONS/6 thẻ sang `D:\hanoi-rain-lakehouse-public` (chỉ copy, người dùng tự chạy git).
+
+Điểm tiếp tục: người dùng chạy các lệnh git in trong REPORT_S3_CLEANUP để commit/push cây công khai; sau đó là khối a5 (checkpoint) hoặc mở task P4H (cần dòng phê duyệt §8 mới).
+
+---
+
+# STATUS — P4F/P4G (2026-11-30, S6 — P4FG ĐÓNG; trước đó: S5)
+
+**Trạng thái (2026-11-30, S6, D228): P4F/P4G — ĐÓNG, PASS. VERIFY p4fg_final `0d1494a0c6bd` (#64, run id 46241351429, sha công khai `4ff9619a…`): OK; 9/9 `model.txt` giống byte với `d1c94335a7fd` (Platt/cut ≤ 1,5e-13). REPLAY `pkg=2026-11b` HIỆN HÀNH: 9 đối tượng, sha = manifest = mirror, vi phạm lồng 0 / 355 104 (gói cũ 245 + v1 35), icon / A6h / A24h / nhãn / xác suất giống gói cũ; `pkg=2026-11` SUPERSEDED, sha không đổi. Bảng accuracy đã viết (`reports/p4fg/accuracy_table.csv`, khớp chính xác bảng S3).** REPORT_P4FG §S6 + BẢN TỔNG HỢP; bằng chứng `reports/p4fg/s6_check.json`.
+- Kiểm khối: phê duyệt §8 dòng 98/100/104/106; D222 đạt đầu và cuối khối (HEAD `dfeffc4b…`, index rỗng); hash `fbc7ec89…` không đổi; cây công khai `4ff9619a…` sạch; run id công khai = dev.
+- #64 = 106,6 phút: 9 final fit tuần tự 99,8 phút (mỗi fit có inner CV cho Platt/cut), overhead 3,4; chậm hơn #63 21 % do runner (cùng byte đầu ra). #63: Actions chưa có số (≈ 90 phút ước từ R2).
+- `load_v2_candidate()` → `model1b` (run `0d1494a0c6bd`); `load_v2_candidate("model1b")` 9 mô hình.
+- MODEL_CARD: run id, REPLAY → `pkg=2026-11b`, bảng accuracy rút gọn. Chưa sync công khai (S6 không có phê duyệt sync; STATUS/DECISIONS công khai cũ hơn dev).
+- Quyết định người dùng 2026-11-29 (ghi trong BẢN TỔNG HỢP): giữ GC 110/220/270; gỡ luật "vòng mô hình cuối"; vòng tiếp P4H Himawari-9 (B13 + B08, 2024–2025, bộ B; chỉ thông tin mới; chọn đăng ký trước so với Model 1-B; mô hình tới 2026-12-20); demo người hướng dẫn = REPLAY cả mùa 2025 (`pkg=2026-12`, cuối P4H).
+- RSS cục bộ ≤ 0,262 GB.
+
+Điểm tiếp tục: người dùng mở task P4H (cần dòng phê duyệt §8 mới); nếu muốn đưa STATUS/DECISIONS bản S6 lên cây công khai thì cần phê duyệt sync.
+
+---
+
 # STATUS — P4F/P4G vòng mô hình cuối (2026-11-29, S5; trước đó: S4)
 
 **Trạng thái (2026-11-29, S5, D224–D227): P4F/P4G — DỪNG, PASS. FIX: luật lồng heavy OK (test fail trên mã cũ, pass trên mã mới). Run id mới của p4fg_final: `0d1494a0c6bd` (nguồn p4fg `b78c32e05627`, Model 2 = Model 1-B). Gói REPLAY mới `lake/v1/serving/replay/pkg=2026-11b/` (chưa publish, R2 hiện 0 đối tượng); `pkg=2026-11` SUPERSEDED, chỉ đọc.** REPORT_P4FG §S5.

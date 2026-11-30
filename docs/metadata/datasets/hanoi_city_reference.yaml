@@ -3,7 +3,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-29"
+updated: "2026-11-30"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -22,9 +22,9 @@ business:
     Người dùng duyệt AOI toàn thành phố (2026-11-15); độ phân giải hazard giữ 0,1° của nguồn, H3 res 9 chỉ để
     hiển thị; vùng đệm 1° phục vụ đặc trưng không gian và kiểm tra lệch vị trí.
   license: "Ranh giới thành phố ADM1 (geoBoundaries gbOpen VNM-ADM1-63759600): Public Domain; ranh giới 9 quận ADM2 (geoBoundaries): CC BY 4.0 (nguồn gốc CC BY 3.0 IGO); đơn vị hành chính OSM: ODbL 1.0 (OpenStreetMap contributors)"   # evidence: hanoi_city_boundary.provenance.json ("license": "Public Domain"); source_matrix.md:262-263; hanoi_city_admin_osm_20261012.provenance.json ("licence")
-  license_url: null   # todo: "URL trang giấy phép (geoBoundaries / ODbL) chưa được ghi trong repo; chỉ có api_url/download_url của geoBoundaries trong provenance"
-  citation: null      # todo: "Câu trích dẫn geoBoundaries và OSM chưa được ghi trong repo"
-  attribution_on_web: "© OpenStreetMap contributors (ODbL 1.0) cho lớp đơn vị hành chính; geoBoundaries cho ranh giới thành phố"   # evidence: hanoi_city_admin_osm_20261012.provenance.json; ADD-001:16. todo: "Câu ghi nguồn chính thức trên web chưa được quyết định trong repo"
+  license_url: "https://www.openstreetmap.org/copyright"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30 (lớp đơn vị hành chính OSM, ODbL 1.0). todo: "URL giấy phép geoBoundaries (ADM1 Public Domain, ADM2 CC BY 4.0) chưa được cung cấp"
+  citation: "Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLOS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30; lớp OSM ghi nguồn bằng attribution_on_web
+  attribution_on_web: "© OpenStreetMap contributors (lớp đơn vị hành chính OSM); geoBoundaries cho ranh giới thành phố"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30 (câu OSM); hanoi_city_admin_osm_20261012.provenance.json; ADD-001:16. todo: "Câu ghi nguồn web cho geoBoundaries chưa được cung cấp"
   known_limits:
     - "Ranh giới ADM1 là bản đơn giản hoá (năm đại diện 2008): diện tích trắc địa 3.214,7 km² so với số chính thức ~3.359 km²."   # evidence: ADD-001:16-17; configs/met_dataset.yaml:11
     - "Ranh giới thành phố (ADM1) KHÔNG lấy từ OSM mà từ geoBoundaries; chỉ lớp đơn vị hành chính cấp 4/6 (U1) lấy từ OSM."   # evidence: configs/met_dataset.yaml:8-10; src/events/admin_units.py:1-7

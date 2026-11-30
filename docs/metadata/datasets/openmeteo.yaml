@@ -3,7 +3,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-29"
+updated: "2026-11-30"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -23,13 +23,13 @@ business:
     khứ bằng quy tắc đo được, nên giữ được tính point-in-time.
   license: "CC BY 4.0 (dữ liệu); API miễn phí cho mục đích phi thương mại, < 10.000 lần gọi/ngày, 5.000/giờ, 600/phút, 300.000/tháng"   # evidence: docs/agent_runs/openmeteo_feasibility.md:13; configs/realtime.yaml:55
   license_url: "https://open-meteo.com/en/terms"   # evidence: openmeteo_feasibility.md:13 ("open-meteo.com/en/terms, /en/pricing")
-  citation: null   # todo: "Câu trích dẫn học thuật cho Open-Meteo chưa được ghi trong repo (chỉ có dòng ghi nguồn)"
+  citation: "Zippenfenig, P. (2023). Open-Meteo.com Weather API. Zenodo. doi:10.5281/zenodo.7970649"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
   attribution_on_web: "Weather data by Open-Meteo.com"   # evidence: openmeteo_feasibility.md:13; configs/realtime.yaml:55
   known_limits:
     - "Là dự báo mô hình, không phải quan trắc; so với IMERG Final ở thành phố: r 0,17-0,24, CSI 0,5 0,21-0,27, CSI 7,6 ≤ 0,03."   # evidence: REPORT_P2B.md:125
     - "previous_day1 chỉ có từ 2024-02-15 → lịch sử chỉ mùa 2024 và 2025 (mùa 2023 không có NWP)."   # evidence: DECISIONS.md D20 (dòng 29); D199
     - "ECMWF IFS 0,25°: ánh xạ run không duy nhất sau nội suy theo giờ → issue time là cận trên bảo thủ floor_6h(V) − 18 h; giá trị 3 giờ chia đều cho từng giờ."   # evidence: openmeteo_feasibility.md:20,28
-    - "Quy tắc availability lịch sử (GFS 420 phút, ECMWF 530 phút) dựa trên 1,0 ngày run → NEEDS_REVIEW cho tới khi có ≥ 14 ngày."   # evidence: configs/openmeteo_availability.yaml:5-8,12-23; REPORT_P2B.md:191
+    - "Quy tắc availability lịch sử GFS 420 phút, ECMWF 530 phút: FINAL (2026-11-30) trên 114 manifest, 15 ngày run mỗi mô hình (2026-11-15T18Z..2026-11-30T00Z). Quy tắc = p90 + 30 phút nên không phủ mọi run: 3/57 run ECMWF trễ hơn 530 phút (max 570,6); với previous_day1 điều này không gây rò rỉ vì mọi dòng được nhận có t − issue ≥ 990 phút (ECMWF) / 1350 phút (GFS)."   # evidence: configs/openmeteo_availability.yaml:3-8,11-23; reports/s3_cleanup/a1_delay_distribution.csv; REPORT_P2B_PART1.md:88; tests/test_p2b.py:318-330; docs/agent_runs/REPORT_S3_CLEANUP.md §A1
     - "Lưới mô hình (0,25°; GFS 0,11/0,13°) thô hơn pixel 0,1°; chỉ 81 điểm (47 pixel thành phố + 34 pixel đệm trên lưới con 0,5°), không phải 840 pixel."   # evidence: DECISIONS.md D19 (dòng 28); configs/realtime.yaml:63-65
     - "ecmwf_ifs (HRES 9 km) không có previous_day1 trong Previous Runs."   # evidence: openmeteo_feasibility.md:21
 
@@ -60,8 +60,8 @@ operational:
     - "src/quality/openmeteo_availability.py (quy tắc delay từ manifest thời gian thực)"   # evidence: REPORT_P2B.md:40,178
     - "src/processing/met_silver_builder.py --source openmeteo (dựng lại Silver với quy tắc P2B.6)"   # evidence: met_silver_builder.py:12-13,333-350
   schedule: "GitHub Actions mỗi giờ, phút 20"   # evidence: .github/workflows/openmeteo.yml:12
-  latency_measured: "p90 thời điểm có run − khởi tạo: GFS 386,6 phút (4 quan sát), ECMWF 494,1 phút (5 quan sát), manifest 2026-11-15..16; ECMWF IFS có mặt ≈ 7,3 h sau khởi tạo"   # evidence: configs/openmeteo_availability.yaml:12-23; DECISIONS.md D27
-  availability_rule: "Lịch sử: forecast_issue_time = floor_6h(V) − 24 h (GFS, chính xác 24/24 giờ) hoặc floor_6h(V) − 18 h (ECMWF, cận trên); available_time = issue + 420 phút (GFS) / 530 phút (ECMWF). Thời gian thực: available_time_utc = ingestion_time_utc"   # evidence: openmeteo_feasibility.md:19-28; configs/openmeteo_availability.yaml:11-23; openmeteo_latest.py:19
+  latency_measured: "model_availability − issue (phút), 57 run/mô hình, manifest 2026-11-15T18Z..2026-11-30T00Z: GFS median 325,8 / p90 362,2 / p95 376,3 / max 420,0 (thành phần chi phối ncep_gfs025 p90 381,0); ECMWF median 461,2 / p90 496,3 / p95 531,3 / max 570,6"   # evidence: reports/s3_cleanup/a1_delay_distribution.csv; reports/s3_cleanup/openmeteo_availability/openmeteo_availability_summary.json; configs/openmeteo_availability.yaml:11-23
+  availability_rule: "Lịch sử: forecast_issue_time = floor_6h(V) − 24 h (GFS, chính xác 24/24 giờ) hoặc floor_6h(V) − 18 h (ECMWF, cận trên); available_time = issue + 420 phút (GFS) / 530 phút (ECMWF), status FINAL 2026-11-30 (≥ 14 ngày run mỗi mô hình). Thời gian thực: available_time_utc = ingestion_time_utc"   # evidence: openmeteo_feasibility.md:19-28; configs/openmeteo_availability.yaml:8,11-23; openmeteo_latest.py:19
   freshness_threshold: "720 phút, tính từ model_availability_time_utc (không tính từ issue time)"   # evidence: configs/realtime.yaml:23-29; DECISIONS.md D27
   provenance: "Bronze giữ byte phản hồi gốc (gzip) + manifest.jsonl (request_utc, khối ngày); Silver khoá theo sha256 khối thô + hash quy tắc availability, builder_version p2b-1; thời gian thực ghi availability_source = metadata | rule_fallback"   # evidence: openmeteo_forecast_collector.py:28-29,180; DECISIONS.md D41; openmeteo_latest.py:22-29
   quality_checks:

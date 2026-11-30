@@ -4,7 +4,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-29"
+updated: "2026-11-30"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -25,7 +25,7 @@ business:
     lượng mưa báo cáo với vệ tinh (U1.4), chọn ngày replay (U1.5) và hiển thị bằng chứng trên web, với câu chữ
     "không có bằng chứng không có nghĩa là không ngập".
   license: "Không có giấy phép chung: văn bản/ảnh gốc thuộc bản quyền của nguồn và KHÔNG được phân phối lại; lớp đơn vị hành chính dùng OSM (ODbL 1.0)"   # evidence: REPORT_U1.md §22.2 (dòng 1384-1390, quét bản quyền U1.1b điều kiện 5), dòng 1439; data/reference/hanoi_city_admin_osm_20261012.provenance.json
-  license_url: null   # todo: "Không có URL giấy phép chung; điều khoản từng nguồn chưa được tổng hợp trong repo"
+  license_url: "https://www.openstreetmap.org/copyright"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30; chỉ áp dụng cho lớp đơn vị hành chính OSM (ODbL 1.0). todo: "Không có URL giấy phép chung cho danh mục; điều khoản từng nguồn chưa được tổng hợp trong repo"
   citation: null      # todo: "Câu trích dẫn cho danh mục (dataset citation) chưa được quyết định trong repo"
   attribution_on_web: "Mỗi bằng chứng hiện tên nguồn + đường dẫn (source_name, source_uri) và một trích dẫn ngắn; © OpenStreetMap contributors cho lớp hành chính"   # evidence: REPORT_U1.md:1439. todo: "Độ dài tối đa của 'trích dẫn ngắn' chưa được quy định trong repo"
   known_limits:

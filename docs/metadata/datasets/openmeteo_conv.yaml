@@ -4,7 +4,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-29"
+updated: "2026-11-30"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -25,7 +25,7 @@ business:
     previous_day1 đã kiểm ở P2A.2.
   license: "CC BY 4.0 (dữ liệu); API miễn phí cho mục đích phi thương mại, có giới hạn ngày/giờ/phút/tháng"   # evidence: openmeteo_conv_backfill.py:5-6,36; docs/agent_runs/openmeteo_feasibility.md:13
   license_url: "https://open-meteo.com/en/terms"   # evidence: openmeteo_feasibility.md:13 (trang terms không được tải lại ở P4G, D216-6: REPORT_P4FG.md:70)
-  citation: null   # todo: "Câu trích dẫn học thuật cho Open-Meteo / GFS chưa được ghi trong repo"
+  citation: "Zippenfenig, P. (2023). Open-Meteo.com Weather API. Zenodo. doi:10.5281/zenodo.7970649"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
   attribution_on_web: "Weather data by Open-Meteo.com"   # evidence: openmeteo_conv_backfill.py:5,36
   known_limits:
     - "Chỉ GFS; không có CIN, TCWV (nhóm G-b bị bỏ) và không có biến đối lưu ECMWF."   # evidence: REPORT_P4FG.md:63-69; configs/model_p4fg.yaml:51,60
@@ -36,8 +36,8 @@ business:
 technical:
   format_raw: "JSON (gzip) từ Previous Runs API, timeformat unixtime, timezone GMT; kèm request.json là manifest khối"   # evidence: openmeteo_conv_backfill.py:11,64-68; REPORT_P4FG.md:239
   variables:
-    - {name: "cape_previous_day1", unit: null, meaning: "CAPE của GFS, run cũ hơn giờ T khoảng 24 h", missing_values: "null → NaN (đo được: 0 NaN trên 549 ngày)"}   # evidence: openmeteo_conv_backfill.py:106-109; REPORT_P4FG.md:237. todo: "Đơn vị CAPE (theo Open-Meteo) chưa được ghi trong repo"
-    - {name: "lifted_index_previous_day1", unit: null, meaning: "chỉ số nâng (lifted index) của GFS", missing_values: "null → NaN (đo được: 0 NaN)"}   # evidence: như trên. todo: "Đơn vị lifted index chưa được ghi trong repo"
+    - {name: "cape_previous_day1", unit: "J/kg", meaning: "CAPE của GFS, run cũ hơn giờ T khoảng 24 h", missing_values: "null → NaN (đo được: 0 NaN trên 549 ngày)"}   # evidence: openmeteo_conv_backfill.py:106-109; REPORT_P4FG.md:237; unit: đơn vị theo GFS GRIB2: CAPE (J/kg), LFTX (K); repo không có bản phản hồi Open-Meteo cục bộ chứa hourly_units (đã tìm data/_scratch/p4fg/conv_probe_log.jsonl, reports/nwpconv_backfill/: không có trường units)
+    - {name: "lifted_index_previous_day1", unit: "K (hiệu nhiệt độ)", meaning: "chỉ số nâng (lifted index) của GFS", missing_values: "null → NaN (đo được: 0 NaN)"}   # evidence: như trên; unit: đơn vị theo GFS GRIB2: CAPE (J/kg), LFTX (K); repo không có bản phản hồi Open-Meteo cục bộ chứa hourly_units (đã tìm data/_scratch/p4fg/conv_probe_log.jsonl, reports/nwpconv_backfill/: không có trường units)
   spatial:
     grid: "81 điểm bộ B tại tâm pixel 0,1° (đọc từ Silver Open-Meteo trên R2, ngày 2024-05-01); om_grid_lat/om_grid_lon của ô mô hình được ghi ở Silver"   # evidence: openmeteo_conv_backfill.py:13,53-61,104-105
     coverage_provider: "toàn cầu (GFS Global)"   # evidence: configs/realtime.yaml:57-60

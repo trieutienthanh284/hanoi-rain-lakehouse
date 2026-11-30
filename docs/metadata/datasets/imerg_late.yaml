@@ -3,7 +3,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-29"
+updated: "2026-11-30"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -23,9 +23,10 @@ business:
     → late_label_status = ACCEPTABLE.
   # evidence (why_this_source): docs/agent_runs/REPORT_P2B.md:299-318 (§13.4); DECISIONS.md D92, D93, D215
   license: "NASA Data & Information Policy — ghi theo thẻ imerg_final (cùng nhà cung cấp); repo chưa ghi riêng cho collection Late"   # evidence: docs/metadata/datasets/imerg_final.yaml:23
-  license_url: null   # todo: "Trang giấy phép/DOI riêng của GPM_3IMERGHHL chưa được ghi trong repo"
-  citation: null      # todo: "Câu trích dẫn/DOI chính thức của IMERG Late V07 (GPM_3IMERGHHL) chưa có trong repo"
-  attribution_on_web: null   # todo: "Dòng ghi nguồn cho IMERG Late chưa được quyết định trong repo (imerg_final dùng 'IMERG © NASA GES DISC (doi:...3B-HH/07)')"
+  license_url: "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
+  citation: "Huffman, G.J., et al. GPM IMERG Late Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07, Greenbelt, MD, Goddard Earth Sciences Data and Information Services Center (GES DISC), DOI 10.5067/GPM/IMERG/3B-HH-L/07"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
+  # verify: DOI string pending user confirmation from Earthdata 'Copy Citation'
+  attribution_on_web: "Rain estimates: NASA GPM IMERG (GES DISC)"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
   known_limits:
     - "Là ước lượng vệ tinh, không phải số đo trạm mưa."   # evidence: CLAUDE.md §1
     - "Nhãn tạm: bị thay bằng IMERG Final khi Final phát hành; cột label_status = provisional."   # evidence: src/processing/met_silver_builder.py:187-189; DECISIONS.md D41
