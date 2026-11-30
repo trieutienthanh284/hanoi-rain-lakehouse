@@ -1,3 +1,42 @@
+# STATUS — P4H H1 đăng ký trước (2026-11-30; trước đó: P4H H0b)
+
+**Trạng thái (2026-11-30, P4H H1, D243 + D244): PASS (3 NEEDS_REVIEW không chặn) — DỪNG sau H1, chờ hub duyệt và người dùng commit/push cây công khai.** Báo cáo: REPORT_P4H §H1 (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h1_pixels.json`, `h1_prereg.json`, `h1_r2_recalc.json`, `h1_scan.json`, `h1_runids_*.json`, `h1_sync_*.txt`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:122; HEAD `fc10d9bd…` và index rỗng ở đầu khối; cây công khai sạch, HEAD = origin/main = `96feef8`.
+- `configs/model_p4h.yaml`: khối `pre_registered` sha256 **`c991d8673b8977d00da9da4205edb1557facf8fce56a4ab7a61b100cc9bfa134`** (2026-11-30T12:59:42Z; cách băm của `src/models/p4fg.py:90-91`; tải lại khớp).
+- Tập pixel Silver = **224** (47 thành phố + 177 vành; 90 pixel vành hiển thị nằm trong 177 — 314 của D241-4 là tổng, không phải hợp).
+- 27 đặc trưng Himawari: H-a 16 (gồm `him_age_min`), H-b 7, H-c 4; B0 = Model 1-B (99 đặc trưng, khớp fit JSON của `b78c32e05627`); quy tắc chọn = P4G.5.
+- R2 tính lại cho thiết kế H1: 8,55 GB (7,98–9,30), ước lượng.
+- NEEDS_REVIEW (D244): ba giá trị agent thêm vào khối đăng ký trước — lần quét cần đủ 8 object; lần quét trước của H-b cũng phải có available_time ≤ pt; cửa sổ nhìn lại 60 phút.
+- Run id (dev = public, không đổi trước/sau sync): `p4fg_smoke` `2949c17e1723`, `p4fg` `62d8a811ac58`, `p4fg_final` `0d1494a0c6bd`.
+
+Điểm tiếp tục: hub duyệt §H1; người dùng chạy lệnh git (PowerShell) trong REPORT_P4H §H1 để commit + push 4 tệp trên cây công khai; H2 (mã backfill + smoke) cần dòng phê duyệt §8 mới.
+
+---
+
+# STATUS — P4H H0b ISatSS mini-probe (2026-11-30; trước đó: P4H H0)
+
+**Trạng thái (2026-11-30, P4H H0b, D241 + D242): PASS (2 NEEDS_REVIEW) — DỪNG chờ người dùng + hub duyệt.** Báo cáo: REPORT_P4H §H0b (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h0b_probe.json`, `h0b_requests.jsonl`, `h0b_request_plan.json`, `h0b_nc_header.json`, `h0b_cleanup.txt`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:120; HEAD `fc10d9bd…` và index rỗng ở đầu lẫn cuối khối; cây công khai sạch, HEAD = origin/main = `96feef8` (commit khối D″). D241 ghi 7 câu trả lời của người dùng cho §H0.10.
+- 12/12 request, 2/2 lượt tải (đã xoá sau khi ghi sha256), 0 lỗi; peak RSS 0,065 GB. Không R2, không cài gói, không lệnh git ghi.
+- ISatSS: 8 tile/lần quét (C13 + C08 × T016/T017/T026/T027), 2,31 MB/lần quét (tải 114 GB so với 402 GB của FLDK), BT (K) sẵn, đọc bằng h5py, latency max 14,1 phút, lịch sử 2024–2025 đầy đủ ở mức tháng, sự cố 2025-10-12..31 giống L1b.
+- Kế hoạch R2 từ 6,21 GB: Bronze đầy đủ 10,1–10,6 GB (vượt 10 GB); Bronze chỉ manifest + ảnh cắt 8,42 GB (7,92–9,09); Class A ≈ 3 848.
+- Khuyến nghị: ISatSS (FLDK dự phòng) + Bronze phương án B. NEEDS_REVIEW: có thể lệch 1 pixel so với HSD; không có `_FillValue`.
+
+Điểm tiếp tục: người dùng + hub chọn sản phẩm, phương án Bronze, thay D241-7 (so chéo ISatSS↔FLDK), quy tắc pixel lỗi, có lưu bảng phụ Gold hay không; H1 cần dòng phê duyệt §8 mới.
+
+---
+
+# STATUS — P4H H0 probe (2026-11-30; trước đó: Session 3 khối D″)
+
+**Trạng thái (2026-11-30, P4H H0, D240): PASS — DỪNG chờ người dùng + hub duyệt.** Báo cáo: REPORT_P4H §H0 (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h0_probe.json`, `h0_requests.jsonl`, `h0_request_plan.json`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:118; HEAD `fc10d9bd…` và index rỗng ở đầu lẫn cuối khối. CLAUDE.md "Current task file" → `TASK_P4H_HIMAWARI.md`.
+- 29/30 request, 4/4 lượt tải (đã xoá sau khi ghi sha256), 0 lỗi; peak RSS 0,082 GB. Không R2, không cài gói, không lệnh git ghi.
+- Khuyến nghị: `AHI-L1b-FLDK` B13 + B08 (2 km), segment S03 + S04; `available_time = key_time + 20 phút`. Himawari-9 thiếu trong bucket từ 2025-10-11 15:40 đến 2025-11-25.
+
+Điểm tiếp tục: người dùng + hub duyệt §H0 và trả lời 7 câu hỏi mở (§H0.10); H1 (đăng ký trước) cần thảo luận thiết kế và dòng phê duyệt §8 mới.
+
+---
+
 # STATUS — Session 3 khối D″ (2026-11-30; trước đó: khối D′)
 
 **Trạng thái (2026-11-30, S3 khối D″, D239): PASS (1 NEEDS_REVIEW: D239-a, slug trong source_uri).** Báo cáo: REPORT_S3_CLEANUP §D″; bằng chứng: `reports/s3_cleanup/dpp1_facts.json`, `dpp2_event_catalog.diff`, `dpp3_validate.txt`, `dpp4_*`.

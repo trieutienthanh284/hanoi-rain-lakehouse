@@ -1,0 +1,256 @@
+# Phase 4H — Himawari-9 infrared round (docs/agent_runs/TASK_P4H_HIMAWARI.md). Not a flood model; labels are IMERG
+# (satellite estimate), not rain gauges. v1 stays the official model until the pre-registered 2026 evaluation (D215);
+# Model 1-B (b15x500) is the current best challenger. Nothing here goes to live serving (the demo uses REPLAY, H6).
+#
+# PRE-REGISTERED (step H1, user design 2026-11-30, DECISIONS D243/D244): every value under `pre_registered` is fixed
+# BEFORE any P4H training code or result exists. Hash = sha256 of json.dumps(pre_registered, sort_keys=True).encode()
+# after yaml.safe_load — the same method as src/models/p4fg.py:90-91 (prereg_sha, used by load_cfg for PREREG_SHA).
+# The hash is written to DECISIONS D244 and published to the public repo before results exist (D229 b).
+# A pre-registered value that needs to change after a result exists: STOP and ask (task file stop conditions).
+# All dates and times are quoted strings so that json.dumps of the loaded block is well defined.
+version: "v2-p4h"
+
+pre_registered:
+  source:                             # base run and data identity (DECISIONS D229, TASK P4H "Fixed context")
+    base_run: {job: p4fg, run_id: b78c32e05627}       # REPORT_P4FG §S2d / S3.1 (verify ok)
+    base_spec: b15x500                # Model 1-B = Model 2 (SELECTION.json of b78c32e05627: no P4G step accepted)
+    gold_id: a4a6329bcf13             # Gold table_v2 (REPORT_P4E §4.3)
+    nwp_id: e72f7fd94ad0              # set-B NWP columns (REPORT_P4E §4.3)
+    parity:                           # B0 must match the P4FG B0 on the same 35 items as REPORT_P4FG §S2d.2
+      reference: "B0 b15x500 of p4fg b78c32e05627 (itself MATCH 35/35 vs P4E Model 1-B ae8fd71879ba)"
+      required: "35/35 MATCH, else STOP"
+      items:
+        - features_count
+        - features_names_and_order
+        - features_no_conv_no_oracle_no_himawari
+        - lgb_learning_rate
+        - lgb_num_leaves
+        - lgb_min_data_in_leaf
+        - lgb_feature_fraction
+        - lgb_bagging_fraction
+        - lgb_bagging_freq
+        - lgb_lambda_l2
+        - lgb_objective
+        - lgb_metric
+        - lgb_seed
+        - lgb_deterministic
+        - lgb_force_row_wise
+        - lgb_num_threads
+        - lgb_params_full_dict
+        - n_max_early_stopping_buffer
+        - median_rounds_rule
+        - inner_cv_block_full_run
+        - calibration
+        - cut_rule_per_threshold
+        - nested_7p6_rule
+        - training_pixels_city_ring_margin
+        - evaluation_pixels
+        - folds_loso
+        - months_set_b_nwp_from
+        - labels_imerg_final_2025_10_late_side_only
+        - frames
+        - thresholds
+        - b0_fit_plan_18
+        - gold_gid
+        - nwp_nid
+        - class_weighting_sampling_none
+        - bootstrap_unit_reps_ci_seed
+
+  base_model:                         # B0 = Model 1-B exactly (fit JSON fit-b15x500-* of b78c32e05627, 18 identical)
+    spec: b15x500
+    n_features: 99
+    features: [gc_k0, gc_k1, gc_k2, gc_k3, gc_k4, gc_k5, gc_k6, raw_k0, raw_k1, raw_k2, raw_k3, raw_k4, raw_k5, raw_k6,
+               gc_d01, gc_d02, gc_max_k06, gc_mean_k06, gc_min_since_wet, raw_capped, gsmap_n_missing, gsmap_age_min,
+               nb_r1_mean_k0, nb_r1_max_k0, nb_r1_wet_k0, nb_r2_mean_k0, nb_r2_max_k0, nb_r2_wet_k0, nb_r5_mean_k0,
+               nb_r5_max_k0, nb_r5_wet_k0, nb_r1_mean_k2, nb_r1_max_k2, nb_r1_wet_k2, nb_r2_mean_k2, nb_r2_max_k2,
+               nb_r2_wet_k2, nb_r5_mean_k2, nb_r5_max_k2, nb_r5_wet_k2, nb_r5_mean_change, ring_N_mean_k0,
+               ring_N_wet_k0, ring_E_mean_k0, ring_E_wet_k0, ring_S_mean_k0, ring_S_wet_k0, ring_W_mean_k0,
+               ring_W_wet_k0, ring_N_mean_k2, ring_N_wet_k2, ring_E_mean_k2, ring_E_wet_k2, ring_S_mean_k2,
+               ring_S_wet_k2, ring_W_mean_k2, ring_W_wet_k2, motion_u, motion_v, motion_corr, motion_valid,
+               motion_q_u, motion_q_v, motion_q_valid, adv_rate_F0, adv_max_r1_F0, adv_rate_F30, adv_max_r1_F30,
+               adv_rate_F60, adv_max_r1_F60, upwind_mean, upwind_wet, extent_wet0p5_k0, extent_wet0p5_d20,
+               extent_wet2p5_k0, extent_wet2p5_d20, cal_hour_sin, cal_hour_cos, lat, lon, dist_to_city_center_km,
+               is_city, ring_coverage, nwp_gfs_near_hm1, nwp_gfs_near_h0, nwp_gfs_near_hp1, nwp_gfs_near_sum3,
+               nwp_gfs_m03_hm1, nwp_gfs_m03_h0, nwp_gfs_m03_hp1, nwp_gfs_m03_sum3, nwp_ecmwf_near_hm1,
+               nwp_ecmwf_near_h0, nwp_ecmwf_near_hp1, nwp_ecmwf_near_sum3, nwp_ecmwf_m03_hm1, nwp_ecmwf_m03_h0,
+               nwp_ecmwf_m03_hp1, nwp_ecmwf_m03_sum3]
+    lightgbm: {objective: binary, metric: binary_logloss, learning_rate: 0.06, num_leaves: 15, min_data_in_leaf: 500,
+               feature_fraction: 0.7, bagging_fraction: 0.8, bagging_freq: 1, lambda_l2: 1, seed: 42,
+               deterministic: true, force_row_wise: true, num_threads: 4, verbose: -1}
+    max_rounds: 1500
+    early_stopping_rounds: 75
+    inner_cv: {block: calendar_month, buffer_days: 1}
+    median_rounds_rule: "max(int(median(inner best iterations)), 1) (p4e.cv_fit)"
+    probabilities: platt_crossfit_as_p4e   # p_raw stored; Platt fitted on the inner OOF (cross-fit)
+    cut_rules: {"0.5": max_csi, "2.5": max_csi, "7.6": freq_bias_1.5}   # chosen on the recalibrated inner OOF
+    heavy_rule: nested                # 7.6 alarm = own 7.6 cut AND the same model's 2.5 alarm of the same fold
+    weighting: none
+    sampling: none
+
+  data:
+    folds: [2024, 2025]               # LOSO
+    months: ["2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10",
+             "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10"]
+    secondary_month: "2025-10"        # IMERG Late labels: reported apart, never used for selection
+    frames_min: [0, 30, 60]
+    thresholds_mm_h: [0.5, 2.5, 7.6]
+    primary_threshold: 2.5
+    heavy_threshold: 7.6
+    evaluation_pixels: city_47        # never cut, never downsampled, never weighted
+    training_pixels: city_47_plus_ring_177
+    labels: imerg_final_v07
+    prediction_time: "t0 + 10 min (frames.issue_offset_min, configs/model_v2.yaml:13)"
+
+  himawari_source:                    # user decision 2026-11-30 (D243-1), H0b probe (reports/p4h/h0b_probe.json)
+    bucket: noaa-himawari9            # NOAA Open Data on AWS, anonymous HTTPS
+    product: AHI-L2-FLDK-ISatSS       # NOAA ISatSS Sectorized_CMI (brightness temperature, kelvin), 2 km
+    variable: Sectorized_CMI
+    bands: {b13: {channel: C13, wavelength_um: 10.4}, b08: {channel: C08, wavelength_um: 6.2}}
+    resolution_km: 2
+    tiles: [T016, T017, T026, T027]   # offsets of T017/T026 verified from headers in the H2 smoke (all 4 headers read)
+    objects_per_scan: 8               # 2 bands x 4 tiles
+    scan_cadence_min: 10
+    key_time: "scan start s-time of the object name (= HHMM scan folder)"
+    fallback: AHI-L1b-FLDK            # fallback only (own HSD parser from H0)
+    scan_usable: "a scan is used only if all 8 objects (C13 and C08, 4 tiles each) are present and readable; else the
+      scan counts as missing"
+    invalid_value_rule: "int16 == -32768, or BT = int16 * scale_factor + add_offset outside [150, 350] K -> NaN"
+    bt_range_k: [150, 350]
+    int16_invalid: -32768
+    scale_offset: "scale_factor / add_offset read from each file's Sectorized_CMI attributes and recorded in the
+      manifest (never hard-coded)"
+    dq_daily: [scans_expected, scans_present, nan_count_b13, nan_count_b08]
+    cross_check_smoke:                # H2 smoke, before the full backfill
+      against: "AHI-L1b-FLDK with the own HSD parser of H0"
+      scans: 6
+      shifts_px: [-1, 0, 1]           # row and column shifts of the ISatSS 2 km grid against FLDK
+      pass: "at the best shift p99 |dBT| <= 0.5 K AND the best shift is the same for every scan; else STOP"
+      p99_abs_dbt_max_k: 0.5
+      headers_read: [T016, T017, T026, T027]
+
+  availability:                       # D241-1
+    available_time: "max(key_time + 20 min, latest S3 LastModified of the objects used for that scan)"
+    floor_min: 20
+    scan_rule: "scan used at prediction_time pt = latest scan with available_time <= pt"
+    validation_on_h2_manifest: "STOP before Gold if > 1 % of used objects have latency (LastModified - key_time)
+      > 20 min or any object > 30 min"
+    latency_share_over_20_min_max: 0.01
+    latency_any_object_max_min: 30
+    g2_violations_max: 0              # time contract G2 on every partition
+
+  aggregation:
+    pixel_to_cell: "a 2 km pixel belongs to the 0.1 deg cell that contains its centre; lat/lon of the centre from the
+      tile geolocation (x/y coordinates + geostationary fixedgrid_projection of the file)"
+    grid: "0.1 deg grid of src/gold/features.py:28-41 (lat_idx_min 1095, lon_idx_min 2843, 30 x 28 cells)"
+    windows:
+      cell: "the 2 km pixels of the cell"
+      n3x3: "the 2 km pixels of the 3 x 3 block of 0.1 deg cells centred on the cell, clipped to the 30 x 28 domain"
+      n5x5: "the 2 km pixels of the 5 x 5 block of 0.1 deg cells centred on the cell, clipped to the 30 x 28 domain"
+    min_valid_share: 0.5              # a window statistic is NaN if < 50 % of its 2 km pixels are valid
+    valid_pixel: "valid in every band the statistic uses (wv_ir: C08 and C13 both valid)"
+    percentile: "p10 = numpy.percentile(valid BT, 10), linear interpolation"
+    fraction: "frac_lt<T> = (number of valid pixels with BT13 < T K) / (number of valid pixels)"
+
+  features:                           # 27 Himawari columns (cap 35); B0 columns unchanged
+    n_total: 27
+    cap: 35
+    groups:
+      h_a: [him_b13_min, him_b13_mean, him_b13_p10, him_frac_lt235, him_frac_lt220,
+            him_b13_min_n3x3, him_b13_mean_n3x3, him_b13_p10_n3x3, him_frac_lt235_n3x3, him_frac_lt220_n3x3,
+            him_b13_min_n5x5, him_b13_mean_n5x5, him_b13_p10_n5x5, him_frac_lt235_n5x5, him_frac_lt220_n5x5,
+            him_age_min]
+      h_b: [him_d_b13_min_10, him_d_b13_min_20, him_d_b13_min_30,
+            him_d_b13_mean_10, him_d_b13_mean_20, him_d_b13_mean_30,
+            him_d_frac_lt235_30]
+      h_c: [him_b08_mean, him_wv_ir_max, him_wv_ir_min, him_wv_ir_max_n3x3]
+    definitions:
+      b13_min: "min BT13 (K) over the window"
+      b13_mean: "mean BT13 (K) over the window"
+      b13_p10: "10th percentile BT13 (K) over the window"
+      frac_lt235: "share of window pixels with BT13 < 235 K"
+      frac_lt220: "share of window pixels with BT13 < 220 K"
+      him_age_min: "minutes from the used scan's key_time to prediction_time pt; NaN if no scan is admissible within
+        the lookback"
+      d_feature_D: "cell value of the used scan minus the cell value of the earlier scan, D in {10, 20, 30} min"
+      earlier_scan: "scan with key_time in [t_scan - D - 5 min, t_scan - D + 5 min] (closest to t_scan - D; tie ->
+        earlier key_time) AND available_time <= pt; else NaN"
+      b08_mean: "mean BT08 (K) over the cell"
+      wv_ir: "per 2 km pixel BT08 - BT13 (K); wv_ir_max / wv_ir_min = max / min over the cell; wv_ir_max_n3x3 = max
+        over n3x3"
+    scan_lookback_min: 60             # only scans with key_time >= pt - 60 min are admissible; else all NaN
+    nan_policy: "NaN is passed to LightGBM as missing (no imputation); a missing or unusable scan never falls back to
+      another product"
+    frame_dependence: "Himawari columns depend on (pixel_id, t0) only (pt = t0 + 10 min for every frame)"
+
+  outage:                             # D241-2
+    period: ["2025-10-12", "2025-10-31"]   # UTC days
+    rule: "all Himawari features NaN"
+    h6: "P4H model column empty for those rows with reason himawari_outage; v1 / Model 1-B columns unaffected"
+    himawari8: not_used
+
+  selection:                          # identical to P4G.5 (configs/model_p4fg.yaml:64-74)
+    order: [h_a, h_b, h_c]
+    rule: "each candidate = current model + the step's group; current starts at Model 1-B (b15x500) and is replaced
+      only when a step is accepted"
+    accept_all:
+      pooled_logloss_2p5_ci90_upper_lt: 0.0           # (candidate - current), day sums pooled over F0+F30+F60
+      every_frame_logloss_2p5_ci90_upper_max: 0.0005
+      every_frame_csi_2p5_ci90_lower_min: -0.005
+      every_frame_pod_7p6_diff_min: -0.02             # point estimates, pooled OOF (nested 7.6 alarm)
+      every_frame_csi_7p6_diff_min: -0.01
+    bootstrap: {block: local_day, resamples: 1000, ci_level: 0.90, seed: 42}
+    hyperparameters: never_retuned
+    model_if_none_accepted: b15x500
+    selection_months: "2024-05..10 and 2025-05..09 (IMERG Final); 2025-10 never"
+
+  report_only:                        # computed and reported, never used for selection
+    - "H-all = Model 1-B + all 27 Himawari features"
+    - "7.6 mm/h CSI / POD / FSS and the oracle gap for every step"
+    - "P4E shadow gate (D189 definition, configs/model_p4e.yaml:112-121) of the final current model vs v1 (B)"
+
+  never_used_for_selection: [event tables, Matmo, any 2026 data, P4B.6 results, REPLAY]
+
+  final_fit:                          # H5, only if a step is accepted
+    condition: at_least_one_step_accepted
+    rounds: "median of the LOSO fits' median_rounds for the same model, frame and threshold (round half up)"
+    data: [["2024-05-01", "2024-10-31"], ["2025-05-01", "2025-09-30"]]   # IMERG Final; 2025-10 excluded
+    calibration_and_cut: "Platt + cut from the inner CV on the final data"
+    runner_estimate: "includes the inner CV"
+
+  eval_2026:
+    if_step_accepted: "write configs/eval_2026_p4h_preregistered.yaml (hash-locked, published) BEFORE any 2026 data
+      is read"
+    d215: unchanged
+
+  storage:
+    bronze: "option B (D243-2): manifest only (original key, size, ETag, LastModified, sha256) + cropped 2 km images
+      only for the smoke days and the 4 REPLAY events; precedent ADD-004"
+    silver: "per-scan 0.1 deg statistics for the 224-pixel union (47 city + 177 training ring; the 90 display-ring
+      pixels are inside the 177), parquet per day under lake/v1/silver/himawari/"
+    silver_pixels: 224
+    gold: "side table under lake/v1/gold/met_training/table_v4_him* keyed by (pixel_id, t0, lead_min = frame), joined
+      at load like table_v3_conv; carries the used scan's key_time and available_time for G2"
+    r2_writes: put_if_absent
+
+  guards:
+    time_box: "2026-12-20"            # D229 c
+    stop_conditions: "TASK_P4H_HIMAWARI.md 'Report and stop conditions'"
+
+# ------------------------------------------------------------------------------------------- not pre-registered
+# Non-binding fields: descriptions, placeholders and planning estimates. They may change without a new hash.
+description: >-
+  P4H adds Himawari-9 infrared features (cloud-top temperature, cooling rate, water vapour minus window) to Model 1-B
+  and tests them with the P4G.5 acceptance rule. Labels are IMERG (satellite), not gauges; no flood probability.
+smoke:
+  dates: []                           # placeholder: H2 smoke days are chosen in H2 (2 days) and recorded there
+display_names:
+  m1b: "Model 1-B"
+  h_a: "+ Himawari đỉnh mây (H-a)"
+  h_b: "+ Himawari tốc độ lạnh đi (H-b)"
+  h_c: "+ Himawari hơi nước (H-c)"
+  h_all: "Model 1-B + toàn bộ Himawari (chỉ báo cáo)"
+r2_estimate_gb:                       # planning only (H0b r2_plan, option B); re-measured before H2
+  h0b_mid: 8.42
+  h0b_high: 9.09
+  note: "H0b assumed 314 Silver pixels, 11 Silver and 24 Gold columns; H1 has 224 pixels, 19 Silver statistics and
+    27 Gold columns (recomputed in reports/p4h/h1_r2_recalc.json)"
