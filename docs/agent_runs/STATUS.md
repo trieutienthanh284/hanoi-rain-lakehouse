@@ -1,3 +1,29 @@
+# STATUS — Session 3 khối C′ (2026-11-30; trước đó: khối C)
+
+**Trạng thái (2026-11-30, S3 khối C′, phương án 1a, D236): PASS.** Báo cáo: REPORT_S3_CLEANUP §C′; bằng chứng `reports/s3_cleanup/cp*`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:114; HEAD = `fc10d9bd…` và index rỗng ở đầu lẫn cuối khối.
+- C′1/C′2: `psutil==7.2.2` (trùng `.venv` dev và `docs/agent_runs/env.txt:79`) thêm thành dòng cuối của `requirements-ci.txt` công khai.
+- C′3 (cây công khai, chỉ stdlib + requirements-ci mới + module cục bộ): rss_gate 4, p4fg_rules 18, p4fg_job 16, nwpconv_backfill 5 passed; 0 failed, 0 skipped; tổng 10,81 s.
+- C′4: thêm 4 tệp vào dòng pytest `.github/workflows/tests.yml:34` công khai (11 tệp; YAML parse được). `test_predict_v2_candidate.py` chỉ ở `train.yml`.
+- C′5: sync DECISIONS/STATUS sang cây công khai; run id không đổi (2949c17e1723 / 62d8a811ac58 / 0d1494a0c6bd, dev = public).
+
+Điểm tiếp tục: người dùng chạy các lệnh git in ở REPORT_S3_CLEANUP §C′5 (cây công khai: 4 tệp), rồi xem lần chạy `tests.yml` trên GitHub Actions.
+
+---
+
+# STATUS — Session 3 khối C (2026-11-30; trước đó: khối B)
+
+**Trạng thái (2026-11-30, S3 khối C): STOP ở C2 (FAIL 2/5) — `tests.yml` công khai KHÔNG sửa.** Báo cáo: REPORT_S3_CLEANUP §C; bằng chứng `reports/s3_cleanup/c1_deps.json`, `c2_*.json`, `c_runids_*.json`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:112. Baseline mới D233: CKPT `fc10d9bd…` (cha `dfeffc4b…`, 122 files changed, 0 đường dẫn cấm); HEAD = CKPT và index rỗng ở cả đầu lẫn cuối khối.
+- C0: D233 (baseline, ACCEPTED), D234 (quyết định người dùng: thêm 5 test; repo Flood-Lakehouse vẫn công khai, không push feat/met-dataset; không dùng git bundle, chấp nhận rủi ro chỉ có trên ổ D), D235 (quyết định riêng của agent).
+- C1/C2: khi chỉ có gói CI thì rules 18, job 16, nwpconv 5 passed. `test_rss_gate.py` 3 passed + 1 failed (psutil); `test_predict_v2_candidate.py` lỗi collect (lightgbm, `tests/test_predict_v2_candidate.py:5`).
+- C3/C4: không sửa, không sync. Run id không đổi (2949c17e1723 / 62d8a811ac58 / 0d1494a0c6bd, dev = public). Cây công khai sạch (HEAD `7db2d58f…`).
+- NEEDS_REVIEW: 11 tệp JSON bằng chứng nằm trong `reports/s3_cleanup/`, ngoài danh sách ghi của khối C.
+
+Điểm tiếp tục: người dùng chọn phương án ở REPORT_S3_CLEANUP §C5 (đề xuất 1a: thêm `psutil==7.2.2` vào requirements-ci.txt + 4 tệp). Phương án 1/1a/2 cần dòng phê duyệt §8 mới.
+
+---
+
 # STATUS — Session 3 khối B (2026-11-30; trước đó: khối A a1–a3)
 
 **Trạng thái (2026-11-30, S3 khối B): PASS.** Báo cáo: REPORT_S3_CLEANUP §B; bằng chứng: `reports/s3_cleanup/`.
