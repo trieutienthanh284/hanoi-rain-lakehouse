@@ -1,11 +1,11 @@
 # P2B.6 rule (agent-written; see DECISIONS.md)
 version: 1
-written_utc: '2026-11-17T04:32:41.887839+00:00'
-source: 9 realtime manifests on R2 (lake/v1/realtime/openmeteo/manifest/), read-only
-run_span_days: 1.0
+written_utc: '2026-11-30T06:28:48.829502+00:00'
+source: 114 realtime manifests on R2 (lake/v1/realtime/openmeteo/manifest/), read-only
+run_span_days: 14.25
 first_issue_utc: '2026-11-15T18:00:00+00:00'
-last_issue_utc: '2026-11-16T18:00:00+00:00'
-status: NEEDS_REVIEW (run span 1.0 d < 14 d)
+last_issue_utc: '2026-11-30T00:00:00+00:00'
+status: FINAL
 applies_to: 'historical Open-Meteo previous_day1 Silver: available_time = forecast_issue_time
   + delay'
 models:
@@ -13,11 +13,11 @@ models:
     delay_min: 420
     basis: max(documented delay, max p90 over model and its components + 30 min),
       rounded up to 10 min
-    n_observations: 4
-    observed_p90_min: 386.6
+    n_observations: 57
+    observed_p90_min: 381.0
   ecmwf_ifs025:
     delay_min: 530
     basis: max(documented delay, max p90 over model and its components + 30 min),
       rounded up to 10 min
-    n_observations: 5
-    observed_p90_min: 494.1
+    n_observations: 57
+    observed_p90_min: 496.3

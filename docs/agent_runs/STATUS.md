@@ -1,3 +1,16 @@
+# STATUS — Session 3 khối B (2026-11-30; trước đó: khối A a1–a3)
+
+**Trạng thái (2026-11-30, S3 khối B): PASS.** Báo cáo: REPORT_S3_CLEANUP §B; bằng chứng: `reports/s3_cleanup/`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:110; D222 đạt lúc bắt đầu khối (HEAD `dfeffc4b…`, index rỗng). Khối A đã được người dùng commit lên cây công khai (`721c2dd9…`).
+- B1: còn 7 todo, chưa sửa trường nào. Session 2 báo 24 todo vì đếm cả 6 dòng chú thích quy ước ở đầu thẻ; 24 = 18 trường + 6 dòng chú thích.
+- B2: D229 viết lại: ba rào chắn áp dụng cho mọi vòng mô hình từ P4H. `openmeteo.yaml` đổi `license_url` → `/en/license` (giữ `/en/terms` trong chú thích) và thêm chú thích availability. Quy tắc 530 = ceil(p90 496,3 + 30) và chỉ xấp xỉ p95. Giá trị quy tắc không đổi.
+- B3: sync `configs/openmeteo_availability.yaml`, `openmeteo.yaml`, DECISIONS, STATUS sang cây công khai. Giá trị delay giống bản công khai. Run id không đổi (xem REPORT §B3).
+- B4: đánh giá mức sẵn sàng checkpoint của repo dev (chỉ dùng git đọc) ở REPORT §B4.
+
+Điểm tiếp tục: người dùng chạy các lệnh git in ở REPORT §B3 (cây công khai) và §B4 (checkpoint dev, nếu READY), rồi ghi nhận baseline D222 mới.
+
+---
+
 # STATUS — Session 3 khối A: dọn dẹp a1–a3 (2026-11-30; trước đó: P4FG S6 — ĐÓNG)
 
 **Trạng thái (2026-11-30, S3 a1–a3, D229–D232): PASS với các điểm NEEDS_REVIEW nhỏ (xem REPORT_S3_CLEANUP).** Báo cáo: `docs/agent_runs/REPORT_S3_CLEANUP.md`; bằng chứng: `reports/s3_cleanup/`.
