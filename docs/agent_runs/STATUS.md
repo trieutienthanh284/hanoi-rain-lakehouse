@@ -1,3 +1,31 @@
+# STATUS — Session 3 khối D″ (2026-11-30; trước đó: khối D′)
+
+**Trạng thái (2026-11-30, S3 khối D″, D239): PASS (1 NEEDS_REVIEW: D239-a, slug trong source_uri).** Báo cáo: REPORT_S3_CLEANUP §D″; bằng chứng: `reports/s3_cleanup/dpp1_facts.json`, `dpp2_event_catalog.diff`, `dpp3_validate.txt`, `dpp4_*`.
+- event_catalog: dòng 2 (câu trích đoạn nội bộ), :28 license_url (CC BY 4.0 + ODbL + OSM), :30 quy tắc ≤ 15 từ cho đầu ra công khai, :57 (trước là :56) phạm vi đánh giá 2023-06-24 → 2025-10-14 + 16 dòng lịch sử 1991-06-11 → 2013-08-08, known_limits +1 mục ràng buộc P5. D″1: không có cột tiêu đề bài báo → nhóm license không đổi. Todo còn lại: hanoi_city_reference:25.
+- Sync sang cây công khai: 3 thẻ (event_catalog, hanoi_city_reference, imerg_late) + DECISIONS + STATUS. run_id_for không đổi, dev = public. Không truy cập mạng/R2, không chạy lệnh git ghi. HEAD `fc10d9bd…`, index rỗng ở đầu và cuối khối.
+
+Điểm tiếp tục: người dùng chạy các lệnh git công khai ở REPORT_S3_CLEANUP §D″ (add 5 tệp, commit, push); P5 cần dòng phê duyệt riêng cho prefix R2 của bảng "Bản tin (U1)" công khai.
+
+---
+
+# STATUS — Session 3 khối D′ (2026-11-30; trước đó: khối D)
+
+**Trạng thái (2026-11-30, S3 khối D′, D238): PASS (1 NEEDS_REVIEW: D238-1).** Báo cáo: REPORT_S3_CLEANUP §D′; bằng chứng: `reports/s3_cleanup/dp1_facts.json`, `dp2_*.diff`, `dp3_validate.txt`.
+- Đã điền: event_catalog:27 license (A-bảo thủ), :29 citation; hanoi_city_reference:27, :73; imerg_late:25. Todo còn lại: event_catalog:28, :30, :56; hanoi_city_reference:25.
+- Không sync, không truy cập mạng/R2, không chạy lệnh git ghi. HEAD `fc10d9bd…`, index rỗng ở đầu và cuối khối; peak RSS 0,105 GB.
+
+Điểm tiếp tục: người dùng quyết định dòng 30 (độ dài trích dẫn), dòng 56 (phạm vi ngày) và câu ở dòng 2 của event_catalog, rồi cho phép sync 3 thẻ + DECISIONS + STATUS.
+
+---
+
+# STATUS — Session 3 khối D (2026-11-30; trước đó: khối C′)
+
+**Trạng thái (2026-11-30, S3 khối D, D237): STOP ở D1 — NEEDS_REVIEW.** 10 cột catalog trộn nguồn gốc (OSM/geoBoundaries/dự án/nguyên văn báo), nên không nêu rõ được cách chia của phương án A theo cột. Không sửa thẻ, không sync. Báo cáo: REPORT_S3_CLEANUP §D; bằng chứng `reports/s3_cleanup/d1_origin.json`.
+
+Điểm tiếp tục: người dùng chọn B / A′ / A-bảo thủ (REPORT_S3_CLEANUP §D, bản tổng hợp) và cho biết có chạy riêng D3 + D4 hay không.
+
+---
+
 # STATUS — Session 3 khối C′ (2026-11-30; trước đó: khối C)
 
 **Trạng thái (2026-11-30, S3 khối C′, phương án 1a, D236): PASS.** Báo cáo: REPORT_S3_CLEANUP §C′; bằng chứng `reports/s3_cleanup/cp*`.

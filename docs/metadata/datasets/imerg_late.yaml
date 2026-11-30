@@ -22,7 +22,7 @@ business:
     thời gian thực / đánh giá hồi cứu 2026. So với Final trên 3 mùa: CSI(0,5; h60) 0,66-0,83, |rel bias| ≤ 0,13
     → late_label_status = ACCEPTABLE.
   # evidence (why_this_source): docs/agent_runs/REPORT_P2B.md:299-318 (§13.4); DECISIONS.md D92, D93, D215
-  license: "NASA Data & Information Policy — ghi theo thẻ imerg_final (cùng nhà cung cấp); repo chưa ghi riêng cho collection Late"   # evidence: docs/metadata/datasets/imerg_final.yaml:23
+  license: "NASA EOSDIS open data, shared without restriction; citation strongly requested"   # evidence: câu chữ trang sản phẩm, quyết định người dùng DECISIONS.md D237(ii); trước đây theo imerg_final.yaml:23
   license_url: "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
   citation: "Huffman, G.J., et al. GPM IMERG Late Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07, Greenbelt, MD, Goddard Earth Sciences Data and Information Services Center (GES DISC), DOI 10.5067/GPM/IMERG/3B-HH-L/07"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30
   # verify: DOI string pending user confirmation from Earthdata 'Copy Citation'
