@@ -1,3 +1,15 @@
+# STATUS — P4H H2-S duyệt smoke Himawari (2026-11-30; trước đó: P4H H2b)
+
+**Trạng thái (2026-11-30, P4H H2-S, D248): PASS (4 NEEDS_REVIEW không chặn) — READY FOR BACKFILL: YES — DỪNG sau duyệt.** Báo cáo: REPORT_P4H §H2-S (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h2s_*`, mirror `reports/p4h/cloud/himawari_smoke/81bb7fe3a686/`.
+- Smoke `81bb7fe3a686` (GitHub `train` #65, 9 phút 14 s, `github_sha` 73a711ed = HEAD công khai): verify 26 object, 4/4 marker, 0 lỗi; cách ly PASS (0 object ở `silver/himawari/`, `bronze/himawari9/`); `lake/v1/` 5,3259 GB.
+- Offset tile = H0b; so chéo ISatSS↔FLDK 12/12 độ dịch (0,0), p99 ≤ 0,123 K; latency 2 264 object max 19,38 phút, 0 > 20 → PASS; available_time tính lại 283/283 khớp.
+- dq: 2024-07-15 141/142 (thiếu 0240, 1300, 1440), 2025-09-30 142/142; NaN 0; Silver = quét × 224, tập pixel = H1.
+- Thời gian 3,34 phút/ngày → backfill ≈ 1 175 phút runner; **n = 6**, dispatch cả 6 song song (≈ 140–217 phút/part).
+
+Điểm tiếp tục: hub duyệt §H2-S; người dùng chạy lệnh git (PowerShell) ở BẢN TỔNG HỢP §H2-S cho 3 tệp công khai, rồi dispatch `himawari_backfill` `1/6` … `6/6` (RUNBOOK #2–#7). Sau backfill: agent cần dòng phê duyệt đọc R2 để verify run `3029cbd7c290`.
+
+---
+
 # STATUS — P4H H2b sửa nhỏ trước push (2026-11-30; trước đó: P4H H2)
 
 **Trạng thái (2026-11-30, P4H H2b, D247): PASS — DỪNG sau H2b: mã sẵn sàng để người dùng commit/push cây công khai rồi dispatch `himawari_smoke` 1/1.** Báo cáo: REPORT_P4H §H2b (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h2b_*`.

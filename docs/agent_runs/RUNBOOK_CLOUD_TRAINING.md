@@ -281,9 +281,17 @@ Entry point riêng `python -m src.models.himawari_job` (bước **Himawari backf
 | # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
 |---|---|---|---|
 | 0 | lệnh git trong REPORT_P4H §H2b.6 | trước tiên | — |
-| 1 | `himawari_smoke` / `1/1` / `false` / `false` (run `81bb7fe3a686`, sid `9a3d4e3b1cb9`) | sau push | ≈ 12–20 phút (giả định, xem REPORT_P4H §H2.7) |
-| 2.. | `himawari_backfill` / `i/n` / `false` / `false`, i = 1..n (run `3029cbd7c290`, sid `9a3d4e3b1cb9`) | **CHỈ sau khi #1 xanh VÀ hub đã duyệt smoke** | n và số phút lấy từ `timing.recommended_parts` / `projected_minutes_full_backfill` của smoke; dự kiến trước smoke 6–12 part × ≤ 300 phút (D230: không trần tổng) |
-| — | (agent) `python -m src.models.fetch_run --job himawari_smoke --run-id 81bb7fe3a686 --verify` | sau #1 | chỉ đọc R2; mirror vào `reports/p4h/cloud/himawari_smoke/81bb7fe3a686/` (gồm bản Silver/ảnh cắt 2 ngày của smoke) |
+| 1 | `himawari_smoke` / `1/1` / `false` / `false` (run `81bb7fe3a686`, sid `9a3d4e3b1cb9`) | sau push | **ĐÃ CHẠY** 2026-11-30: GitHub `train` #65, success, 9 phút 14 s; agent đã xác minh (REPORT_P4H §H2-S, D248) |
+| 2 | `himawari_backfill` / `1/6` / `false` / `false` (run `3029cbd7c290`, sid `9a3d4e3b1cb9`; ngày 2024-05-01 … 2024-06-30) | **chỉ dispatch sau khi #65 đã được hub duyệt** | ≈ 214 phút |
+| 3 | `himawari_backfill` / `2/6` / `false` / `false` (2024-07-01 … 2024-08-30) | như #2 | ≈ 214 phút |
+| 4 | `himawari_backfill` / `3/6` / `false` / `false` (2024-08-31 … 2024-10-31) | như #2 | ≈ 217 phút |
+| 5 | `himawari_backfill` / `4/6` / `false` / `false` (2025-05-01 … 2025-06-30) | như #2 | ≈ 197 phút |
+| 6 | `himawari_backfill` / `5/6` / `false` / `false` (2025-07-01 … 2025-08-30) | như #2 | ≈ 197 phút |
+| 7 | `himawari_backfill` / `6/6` / `false` / `false` (2025-08-31 … 2025-10-31; 20 ngày sự cố rẻ) | như #2 | ≈ 140 phút (+1–2 phút `final` nếu xong cuối) |
+| — | (agent) `python scripts/p4fg/fetch_gated.py --job himawari_smoke --run-id 81bb7fe3a686 --verify` | sau #1 | **ĐÃ LÀM** (H2-S): 26 object, 4/4 marker, 0 lỗi; mirror `reports/p4h/cloud/himawari_smoke/81bb7fe3a686/` |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job himawari_backfill --run-id 3029cbd7c290 --verify` | sau mỗi part và sau part cuối | giám sát latency theo part (Σ `lat_n_gt20`, max `lat_max` trong marker ngày); kiểm `done.json` / `STOP_LATENCY.json` của `final-sid9a3d4e3b1cb9` |
+
+**Backfill (D248):** n = **6** cố định cho run `3029cbd7c290`; dispatch cả 6 form cùng lúc (không ràng buộc thứ tự; `parts.json` khoá n = 6 bằng put có điều kiện, form với n khác bị từ chối exit 2). Tổng ≈ 1 175 phút runner, tường ≈ 3,6–3,7 giờ (dự phóng từ 2 ngày smoke, 3,34 phút/ngày). Luật latency toàn cục chạy ở đơn vị `final-sid9a3d4e3b1cb9` (part hoàn tất ngày cuối cùng còn thiếu chạy nó): đạt → `done.json`, vi phạm → `STOP_LATENCY.json` (exit 5; không dựng Gold). Part hết 300 phút: exit 0, `time_budget_reached` → dispatch lại đúng part đó. Job bị giết giữa ngày (350 phút): claim của ngày đó hết hạn sau 120 phút → dispatch lại part đó sau ≥ 120 phút.
 
 Run id và sid đổi nếu mã đổi; khi đó agent cập nhật các dòng trên. Job backfill tự từ chối (exit 2) nếu `lake/v1/runs/himawari_smoke/latest.json` không trỏ tới một run có `done.json` với `layout_pass`, `crosscheck_pass`, `latency_pass` = true và cùng `sid`. Mọi part của một run phải dùng cùng n (`parts.json`).
 
