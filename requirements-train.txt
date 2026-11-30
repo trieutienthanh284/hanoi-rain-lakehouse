@@ -37,3 +37,5 @@ pytest==9.2.0
 pluggy==1.7.0
 iniconfig==2.3.1
 Pygments==2.21.0
+# P4H H2 jobs himawari_smoke / himawari_backfill (ISatSS netCDF4 tiles read with h5py); pinned to the dev .venv
+h5py==3.16.0

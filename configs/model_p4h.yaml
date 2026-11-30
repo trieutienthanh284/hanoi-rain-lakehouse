@@ -242,7 +242,11 @@ description: >-
   P4H adds Himawari-9 infrared features (cloud-top temperature, cooling rate, water vapour minus window) to Model 1-B
   and tests them with the P4G.5 acceptance rule. Labels are IMERG (satellite), not gauges; no flood probability.
 smoke:
-  dates: []                           # placeholder: H2 smoke days are chosen in H2 (2 days) and recorded there
+  dates: ["2024-07-15", "2025-09-30"]   # H2 smoke days, user 2026-11-30 (DECISIONS D245); code: himawari_backfill.SMOKE_DAYS
+himawari_job:                         # H2 cloud jobs himawari_smoke / himawari_backfill (src/models/himawari_job.py)
+  min_interval_s: 0.05                # polite pacing: minimum gap between request starts (one requests.Session)
+  claim_stale_minutes: 120            # a day claim older than this without marker may be taken over (dead runner)
+  part_budget_minutes: 300            # --max-minutes of every part (no new day after this; D230: no total cap)
 display_names:
   m1b: "Model 1-B"
   h_a: "+ Himawari đỉnh mây (H-a)"

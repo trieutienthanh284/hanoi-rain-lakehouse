@@ -14,6 +14,10 @@
   marker's sha256, no mirrored file may be unlisted, and summary.json / done.json are reported; exit 1 otherwise
   (race-fix check, REPORT_P4B §3.5).
 * p4e jobs (D196): the cloud figures (files/reports/p4e/figs/) are also copied to reports/p4e/figs/<job>_<run_id>/.
+* P4H jobs himawari_smoke / himawari_backfill (src/models/himawari_job.py): mirror only, to
+  reports/p4h/cloud/<job>/<run_id>/ (run prefix = summaries, dq / day records, markers; the official Bronze / Silver
+  of the backfill are never under a run prefix; the smoke keeps its own 2-day copies under <run_id>/lake/, D247,
+  a few MB per day of crops).
 """
 from __future__ import annotations
 
@@ -30,9 +34,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.models import cloud_train as CT  # noqa: E402
+from src.models import himawari_job as HJ  # noqa: E402
 from src.realtime import common as C  # noqa: E402
 
-MIRROR_ONLY_JOBS = ("p4b_smoke", "p4b_post", "p4d", "p4d_smoke", "p4e_smoke", "p4fg_smoke", "p4fg", "nwpconv_backfill")   # outputs stay in the mirror; never installed (D101)
+MIRROR_ONLY_JOBS = ("p4b_smoke", "p4b_post", "p4d", "p4d_smoke", "p4e_smoke", "p4fg_smoke", "p4fg", "nwpconv_backfill",
+                    *HJ.JOBS)   # outputs stay in the mirror; never installed (D101)
 INSTALL_PREFIXES = ("models/", "data/gold/met_training/pilot_v0/preds/", "reports/p4a/runs/")
 # P4F/P4G: p4fg_final installs only the v2 candidate models (models/v1/ and everything else stay untouched)
 JOB_INSTALL_PREFIXES = {"p4fg_final": ("models/v2_candidate/",)}
@@ -40,6 +46,16 @@ JOB_INSTALL_PREFIXES = {"p4fg_final": ("models/v2_candidate/",)}
 
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def mirror_dir(dest: Path, job: str, run_id: str) -> Path:
+    if job in HJ.JOBS:
+        return dest / "reports" / "p4h" / "cloud" / job / run_id
+    return dest / "reports" / job / "cloud" / run_id
+
+
+def open_store_for(spec: str, job: str):
+    return HJ.open_job_store(spec, job) if job in HJ.JOBS else CT.open_run_store(spec, job)
 
 
 def resolve_run_id(store, job: str, run_id: str) -> str:
@@ -53,7 +69,7 @@ def fetch(store, job: str, run_id: str, dest: Path) -> dict:
     keys = store.list(pre)
     if not keys:
         raise SystemExit(f"no objects under {pre}")
-    mirror = dest / "reports" / job / "cloud" / run_id
+    mirror = mirror_dir(dest, job, run_id)
     log = {"job": job, "run_id": run_id, "objects": len(keys), "bytes": sum(keys.values()), "installed": [],
            "identical": 0, "archived": []}
     for key in sorted(keys):
@@ -142,13 +158,13 @@ def copy_figs(dest: Path, job: str, run_id: str, phase: str = "p4e") -> list[str
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--job", required=True, choices=CT.JOBS)
+    ap.add_argument("--job", required=True, choices=CT.JOBS + HJ.JOBS)
     ap.add_argument("--run-id", default="latest")
     ap.add_argument("--store", default="r2")
     ap.add_argument("--dest-root", default=None, help="tests only: install below this directory instead of the repo")
     ap.add_argument("--verify", action="store_true", help="after the fetch: check every marker output (sha256)")
     a = ap.parse_args(argv)
-    store = CT.open_run_store(a.store, a.job)          # reads only; puts would be restricted to runs/<job>/
+    store = open_store_for(a.store, a.job)             # reads only; puts would be restricted to the job's prefixes
     run_id = resolve_run_id(store, a.job, a.run_id)
     log = fetch(store, a.job, run_id, Path(a.dest_root) if a.dest_root else ROOT)
     C.log("fetched", job=a.job, run_id=run_id, objects=log["objects"], bytes=log["bytes"],
@@ -159,7 +175,7 @@ def main(argv=None) -> int:
         C.log("figs_copied", job=a.job, run_id=run_id, files=len(figs))
     if a.verify:
         dest = Path(a.dest_root) if a.dest_root else ROOT
-        v = verify(dest / "reports" / a.job / "cloud" / run_id, a.job, run_id)
+        v = verify(mirror_dir(dest, a.job, run_id), a.job, run_id)
         C.log("verified", job=a.job, run_id=run_id, ok=v["ok"], markers=v["markers"], outputs=v["outputs"],
               sha_mismatch=len(v["sha_mismatch"]), missing=len(v["missing"]), unlisted=len(v["unlisted"]),
               summary_json=v["summary_json"], done_json=v["done_json"], compare_done_json=v["compare_done_json"],

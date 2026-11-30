@@ -1,3 +1,30 @@
+# STATUS — P4H H2b sửa nhỏ trước push (2026-11-30; trước đó: P4H H2)
+
+**Trạng thái (2026-11-30, P4H H2b, D247): PASS — DỪNG sau H2b: mã sẵn sàng để người dùng commit/push cây công khai rồi dispatch `himawari_smoke` 1/1.** Báo cáo: REPORT_P4H §H2b (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h2b_*`.
+- Hub: D246-d ACCEPTED; D246-g thay bằng: smoke chỉ ghi dưới `lake/v1/runs/himawari_smoke/<run>/`; chỉ backfill ghi đường chính thức có phiên bản `sid=<sid>` và tính lại 2 ngày smoke.
+- sid = 12 hex đầu sha256({PREREG_SHA_P4H, schema `him-silver-v1`} + mã `himawari_backfill.py`, `himawari_isatss.py`, `himawari_s3.py`) = **`9a3d4e3b1cb9`**.
+- Đường mới: `lake/v1/silver/himawari/sid=9a3d4e3b1cb9/date=…/part.parquet` (+ `dq.json`); `lake/v1/bronze/himawari9/sid=9a3d4e3b1cb9/{manifest,crops}/date=…/`.
+- Test (dev, từng tệp): himawari_isatss 11, himawari_hsd 10, himawari_job 14, cloud_train 28, p4fg_job 16, p4fg_rules 18, p4b_job 26, p4b_race 17, p4d_job 28, p4e_figs 4, nwpconv_backfill 5 — PASS; public xem REPORT_P4H §H2b.
+- Run id: P4FG không đổi `2949c17e1723` / `62d8a811ac58` / `0d1494a0c6bd`; `himawari_smoke` `81bb7fe3a686`, `himawari_backfill` `3029cbd7c290`.
+
+Điểm tiếp tục: hub duyệt §H2b; người dùng chạy lệnh git (PowerShell) ở REPORT_P4H §H2b.6 rồi dispatch `himawari_smoke` / `1/1`; backfill CHỈ sau smoke xanh + duyệt.
+
+---
+
+# STATUS — P4H H2 mã backfill Himawari (2026-11-30; trước đó: P4H H1)
+
+**Trạng thái (2026-11-30, P4H H2, D245 + D246): PASS (2 NEEDS_REVIEW không chặn) — DỪNG sau H2: mã sẵn sàng để người dùng commit/push cây công khai rồi dispatch `himawari_smoke` 1/1 (agent không dispatch, không tải dữ liệu thật).** Báo cáo: REPORT_P4H §H2 (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h2_*`.
+- Kiểm khối: phê duyệt §8 ở CLAUDE.md:124; HEAD `fc10d9bd…` + index rỗng (đầu và cuối); cây công khai sạch, HEAD = origin/main = `2d70f940…`; hash `pre_registered` của bản public = `c991d867…` (khớp).
+- R2 đo (chỉ liệt kê kích thước): toàn bucket **6,207 GB / 20 281 object** (khớp dashboard 6,21 GB / 20,28k); `lake/v1/` 5,309 GB (runs 2,587; gold 1,572; data/… 1,108; khác < 0,03); ngoài `lake/v1/` 0,898 GB. Ước lượng sau P4H (phương án B, 224 px): **8,02 / 8,59 / 9,34 GB** (thấp/giữa/cao) < 10 GB.
+- Mã mới: `src/models/p4h.py` (guard hash), `src/ingestion/himawari_isatss.py` (reader, geos dạng đóng, ô 0,1°, 19 thống kê), `himawari_s3.py` (S3 ẩn danh, thử lại, STOP), `himawari_hsd.py` (parser HSD chuyển từ H0 + so chéo), `himawari_backfill.py` (ngày, ngoài vùng sự cố, latency, timing), `src/models/himawari_job.py` (job); sửa `fetch_run.py`, `train.yml`, `requirements-train.txt` (+ `h5py==3.16.0`), RUNBOOK §P4H; `cloud_train.py` KHÔNG đổi.
+- Test (một tệp một lần, RAM trống ≥ 0,5 GB, RSS đỉnh ≤ 0,212 GB): mới `test_himawari_isatss` 11, `test_himawari_hsd` 10, `test_himawari_job` 12 — PASS; cũ `test_cloud_train` 28, `test_p4fg_job` 16, `test_p4fg_rules` 18, `test_p4b_job` 26, `test_p4b_race` 17, `test_p4d_job` 28, `test_p4e_figs` 4, `test_nwpconv_backfill` 5 — PASS.
+- Run id P4FG không đổi (dev = public): `2949c17e1723` / `62d8a811ac58` / `0d1494a0c6bd`. Himawari: `himawari_smoke` `6ae9000af8ea`, `himawari_backfill` `1c5be7259c62`.
+- NEEDS_REVIEW (D246): (d) giữ thêm 5 ngày UTC liền trước ngày sự kiện (ngày địa phương); (g) ngày smoke ghi vào khoá Silver cố định — nếu smoke lộ lỗi làm đổi byte Silver thì cần hub quyết.
+
+Điểm tiếp tục: hub duyệt §H2; người dùng chạy lệnh git (PowerShell) ở REPORT_P4H §H2.8 rồi dispatch `himawari_smoke` / `1/1`; agent fetch + verify smoke (cần dòng phê duyệt mới); backfill đầy đủ CHỈ sau khi smoke xanh và được duyệt.
+
+---
+
 # STATUS — P4H H1 đăng ký trước (2026-11-30; trước đó: P4H H0b)
 
 **Trạng thái (2026-11-30, P4H H1, D243 + D244): PASS (3 NEEDS_REVIEW không chặn) — DỪNG sau H1, chờ hub duyệt và người dùng commit/push cây công khai.** Báo cáo: REPORT_P4H §H1 (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h1_pixels.json`, `h1_prereg.json`, `h1_r2_recalc.json`, `h1_scan.json`, `h1_runids_*.json`, `h1_sync_*.txt`.
