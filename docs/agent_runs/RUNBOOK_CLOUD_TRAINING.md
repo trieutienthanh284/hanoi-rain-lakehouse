@@ -298,3 +298,35 @@ Run id và sid đổi nếu mã đổi; khi đó agent cập nhật các dòng t
 Dòng log cần thấy: `plan` (`days_in_part`, `sid 9a3d4e3b1cb9`, `silver`/`bronze` = đường dẫn ghi, `keep_days 15`); `pixels` (`city 47`, `ring 177`, `union 224`, sha khớp H1); mỗi `day_done` (`status ok`, `scans_usable` ≈ 141–142, `lat_n_gt20 0`, `http_errors 0`); `end` (`exit 0`). Smoke: `preflight.json` có offset 4 tile đúng H0b và `crosscheck.pass true` (độ dịch tốt nhất ghi ở `done.json.best_shift_dr_dc`).
 
 Mã thoát và việc phải làm: **2** từ chối (đọc lý do trong log); **4** `STOP_HTTP-<attempt>.json` (5 lỗi HTTP liên tiếp: chờ, báo agent, rồi dispatch lại cùng part); **5** `STOP_LATENCY.json` (luật latency đăng ký trước bị vi phạm: **không** dựng Gold, báo hub); **6** `STOP_LAYOUT.json` / `STOP_CROSSCHECK.json` (smoke: dừng, báo hub); **7** `STOP_DAYCONFLICT-<ngày>.json` (dq cùng sid nhưng mã Silver khác — chỉ xảy ra nếu quy tắc sid bị vượt qua; không bao giờ ghi đè: báo hub).
+
+### P4H bước H3 — Gold Himawari + mô hình (job `p4h_smoke`, `p4h`; entry `src/models/p4h_job.py`, D250)
+
+> **ĐÃ THAY THẾ bởi §P4H bước H3b ở cuối tệp (2026-12-02, sửa đổi giao thức 1, D253):** run id `b5d126d3aaf1` / `fb99382c321a` và hid `bb56e469b579` dưới đây không còn hợp lệ (mã đã đổi; chưa từng dispatch). Không dispatch theo các dòng #8–#10 của bảng này.
+
+| # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
+|---|---|---|---|
+| 8 | `p4h_smoke` / `1/1` / `false` / **`true`** (run `b5d126d3aaf1`, hid `bb56e469b579`) | **chỉ dispatch sau khi** `lake/v1/runs/himawari_backfill/3029cbd7c290/done.json` đã có (latency_pass true, không `STOP_*`) **VÀ** hub đã duyệt backfill; và sau khi người dùng đã push commit H3 | ≈ 69 phút (ước bảo thủ: 10 fit × 0,83 phút + Gold 4 tháng 12 phút + G2 6 phút + cổng) |
+| 9 | `p4h` / `1/2` / `false` / `false` (run `fb99382c321a`) | **chỉ sau khi #8 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, parity 35/35) | ≈ 189 phút |
+| 10 | `p4h` / `2/2` / `false` / `false` | cùng lúc với #9 | ≈ 150 phút |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_smoke --run-id b5d126d3aaf1 --verify` | sau #8 | mirror `reports/p4h/cloud/p4h_smoke/b5d126d3aaf1/` |
+
+Ước lượng (`reports/p4h/h3_estimate.txt`): fit = 1,86 phút × số đặc trưng / 99 (P4FG đo, gồm inner CV; 99 → 126); overhead 6 phút/part (P4FG 3–9); n = 2 là n nhỏ nhất có part chậm nhất ≤ 0,8 × 250 phút (n = 1: 312 phút > 250; n = 3: 148 / 109 / 109). Tổng ≈ 339 phút runner. Mọi part phải dùng cùng n (`parts.json`).
+
+Chờ có giới hạn: mỗi part chờ tối đa 150 phút (`--wait-minutes 150`) cho cổng mở (preflight, parity, g2) và cho TỪNG cổng chọn (sel-a, sel-b, sel-c), rồi tối đa 5 phút cho cổng đóng (cmp, fss, figs, compare-done); không bắt đầu đơn vị mới sau 320 phút (`--max-minutes 320`, timeout job 350). Part dừng chờ thì exit 0 → dispatch lại đúng part đó (tiếp tục theo marker).
+
+Mã thoát: **2** từ chối (hash đăng ký trước đổi; cổng backfill: thiếu `done.json` / `latency_pass` ≠ true / sid khác / có `STOP_*` / thiếu `dq.json` của ngày hoạt động; `p4h` khi không có `SMOKE_OK.json` của `p4h_smoke` cùng mã; `--race-drill` trên `p4h`; n khác); **3** lệch output so với marker hoặc drill hỏng; job lỗi (traceback) kèm `STOP_PARITY.json` (parity < 35/35), `STOP_G2-YYYY-MM.json` (G2 Himawari ≠ 0, không ghi Gold), `STOP_BASE-*.json` (dòng base khác run nguồn): dừng, báo hub. Smoke ghi `SMOKE_OK.json` chỉ khi parity 35/35, drill ok và tự verify R2 ok.
+
+### P4H bước H3b — sửa đổi giao thức 1 (D252/D253; thay thế các dòng #8–#10 của §H3)
+
+Backfill `3029cbd7c290` có `STOP_LATENCY.json`, không có `done.json`. Job `p4h_smoke` / `p4h` chạy được qua nhánh sửa đổi 1: `configs/p4h_amendment_1.yaml` (AMENDMENT_SHA `c19a0d40fd5d…`) phải có trong commit đã push; đơn vị đầu tiên `amend-check` đọc 348 manifest ngày, loại 236 lần quét có object trễ > 30 phút và phải PASS (kiểm cục bộ trên dữ liệu thật: > 20 phút 0,3998 %, > 30 phút 0).
+
+| # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
+|---|---|---|---|
+| 8b | `p4h_smoke` / `1/1` / `false` / **`true`** (run `99a0e88b71fb`, hid `e5bc12ea4f6b`) | **chỉ sau khi** người dùng đã commit + push commit H3b (cây công khai) | ≈ 73 phút (69 của H3 + amend-check 4) |
+| 9b | `p4h` / `1/2` / `false` / `false` (run `13716a08e31b`) | **chỉ sau khi #8b xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, parity 35/35, `amend_latency.json` pass) | ≈ 193 phút |
+| 10b | `p4h` / `2/2` / `false` / `false` | cùng lúc với #9b | ≈ 154 phút |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_smoke --run-id 99a0e88b71fb --verify` | sau #8b | mirror `reports/p4h/cloud/p4h_smoke/99a0e88b71fb/` |
+
+Ước lượng (`reports/p4h/h3b_estimate.txt`): n = 1: 316 phút (> 250); **n = 2: 193 / 154 (tổng ≈ 347)**; n = 3: 152 / 113 / 113. Đơn vị: 143 (đầy đủ), 50 (smoke).
+
+Mã thoát bổ sung: **2** từ chối khi hash sửa đổi đổi, thiếu tệp sửa đổi trên nhánh STOP_LATENCY, `STOP_LATENCY.json` đi kèm STOP khác hoặc kèm `done.json`, hoặc run đã có `STOP_AMEND*.json`; job lỗi kèm `STOP_AMEND.json` (luật chấp nhận không đạt, không Gold) hoặc `STOP_AMEND_MISMATCH-YYYY-MM.json` (tập lần quét bị loại theo Silver khác theo manifest, không ghi Gold): dừng, báo hub.

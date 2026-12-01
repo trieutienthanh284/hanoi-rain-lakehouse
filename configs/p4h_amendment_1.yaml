@@ -1,0 +1,53 @@
+# P4H protocol amendment 1 (TASK_P4H_HIMAWARI.md step H3b; user decision 2026-12-02, option B; DECISIONS D252/D253).
+# Not a flood model; labels are IMERG (satellite estimate), not rain gauges.
+#
+# HASH-LOCKED: AMENDMENT_SHA = sha256 of json.dumps(yaml.safe_load(file)["amendment"], sort_keys=True).encode() — the
+# same method as src/models/p4fg.py:90-91 (prereg_sha) applied to the top-level `amendment` block. The constant lives in
+# src/models/p4h_amend.py; every P4H job refuses to load this file if the hash differs (stop and ask).
+# configs/model_p4h.yaml `pre_registered` (sha256 c991d867…) is NOT changed by this amendment.
+# All dates and times are quoted strings so that json.dumps of the loaded block is well defined.
+amendment:
+  id: 1
+  date: "2026-12-02"
+  decided_by: user
+  decision: "option B of the hub decision analysis (weighted matrix: B 89, A 73, C 63)"
+  pre_registered_sha: c991d8673b8977d00da9da4205edb1557facf8fce56a4ab7a61b100cc9bfa134   # unchanged
+  pre_registered_file: configs/model_p4h.yaml
+  statement: "decided before any model fit; based on data quality only; no model results were read"
+  reason:
+    run: {job: himawari_backfill, run_id: 3029cbd7c290, sid: 9a3d4e3b1cb9}
+    trigger: "the pre-registered latency rule (pre_registered.availability.validation_on_h2_manifest: STOP before Gold
+      if > 1 % of used objects have latency > 20 min OR any object > 30 min) fired on its second clause only; the
+      final unit wrote STOP_LATENCY.json (DECISIONS D251)"
+    used_objects: 393376
+    share_over_20_min: 0.008724
+    clause_share_over_20_min_fired: false
+    objects_over_30_min: 1715
+    clause_any_over_30_min_fired: true
+    scans_with_object_over_30_min: 236
+    scans_late_on_all_8_objects: 201
+    max_latency_min: 376.57
+    days_with_object_over_30_min: 30
+    share_of_over_30_in_top_10_days: 0.748
+  rule:
+    unusable_scan: "a scan is UNUSABLE if any of its 8 objects has latency = LastModified - key_time > 30 min"
+    latency_max_min: 30
+    comparison: "strictly greater than 30 min is unusable; exactly 30.0 min is usable"
+    treatment: "unusable scans are treated as non-existent everywhere: never selected as the scan at pt, never selected
+      as an H-b earlier scan, never counted as complete"
+    unchanged: "all other pre-registered rules: available_time formula, lookback 60 min, H-b +-5 min window, 8/8
+      completeness, NaN rules"
+  acceptance:
+    rule: "the pre-registered latency rule is recomputed on the objects of USABLE scans only; it must give 0 objects
+      > 30 min and share > 20 min <= 1 %; otherwise STOP (no Gold)"
+    share_over_20_min_max: 0.01
+    objects_over_30_min_max: 0
+  scope:
+    applies_to: "Silver sid 9a3d4e3b1cb9 of run himawari_backfill 3029cbd7c290 and any later sid"
+    storage: "Silver and Bronze are not rewritten; the filter is applied when building Gold"
+  h_b_reading:
+    pre_registered_text: "scan with key_time in [t_scan - D - 5 min, t_scan - D + 5 min] (closest to t_scan - D; tie
+      -> earlier key_time) AND available_time <= pt; else NaN"
+    pre_registered_path: "pre_registered.features.definitions.earlier_scan"
+    operational_reading: "candidates = USABLE complete scans with key_time in [t_scan - D - 5, t_scan - D + 5] min;
+      pick the nearest to t_scan - D (tie -> earlier key_time); if its available_time > pt -> NaN, no substitution"

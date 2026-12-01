@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "p4a6 | p4a7 | p4b_smoke | p4b (v1; final only with final=true) | p4b_post (no training) | p4d_smoke (P4D check, minutes) | p4d (v2 cut vs weight, LOSO OOF; stops at COMPARE_DONE) | p4e_smoke (P4E check, every code path of p4e, minutes) | p4e (v2 challenger P4E.2-P4E.4 + P4E.6, full data; stops at COMPARE_DONE) | nwpconv_backfill (P4G.1 GFS CAPE / LI previous_day1, part 1/1 only) | p4fg_smoke (P4F/P4G check, minutes) | p4fg (final round P4G.0-P4G.5; stops at COMPARE_DONE + SELECTION) | p4fg_final (final fit + REPLAY; refuses without SELECTION.json) | himawari_smoke (P4H H2: preflight + 2 days, part 1/1) | himawari_backfill (P4H H2 full Himawari backfill; dispatch only after himawari_smoke is green AND reviewed)"
+        description: "p4a6 | p4a7 | p4b_smoke | p4b (v1; final only with final=true) | p4b_post (no training) | p4d_smoke (P4D check, minutes) | p4d (v2 cut vs weight, LOSO OOF; stops at COMPARE_DONE) | p4e_smoke (P4E check, every code path of p4e, minutes) | p4e (v2 challenger P4E.2-P4E.4 + P4E.6, full data; stops at COMPARE_DONE) | nwpconv_backfill (P4G.1 GFS CAPE / LI previous_day1, part 1/1 only) | p4fg_smoke (P4F/P4G check, minutes) | p4fg (final round P4G.0-P4G.5; stops at COMPARE_DONE + SELECTION) | p4fg_final (final fit + REPLAY; refuses without SELECTION.json) | himawari_smoke (P4H H2: preflight + 2 days, part 1/1) | himawari_backfill (P4H H2 full Himawari backfill; dispatch only after himawari_smoke is green AND reviewed) | p4h_smoke (P4H H3 parity + code paths, race_drill=true; only after the backfill done.json AND hub review) | p4h (P4H Himawari round; refuses without SMOKE_OK.json of the same code; only after the smoke is reviewed)"
         required: true
         type: choice
-        options: [p4a6, p4a7, p4b_smoke, p4b, p4b_post, p4d_smoke, p4d, p4e_smoke, p4e, nwpconv_backfill, p4fg_smoke, p4fg, p4fg_final, himawari_smoke, himawari_backfill]
+        options: [p4a6, p4a7, p4b_smoke, p4b, p4b_post, p4d_smoke, p4d, p4e_smoke, p4e, nwpconv_backfill, p4fg_smoke, p4fg, p4fg_final, himawari_smoke, himawari_backfill, p4h_smoke, p4h]
       part:
         description: "i/n — split the units across parallel runs (1/1 = all)"
         required: true
@@ -74,9 +74,12 @@ jobs:
           if [ "${{ inputs.job }}" = "himawari_smoke" ] || [ "${{ inputs.job }}" = "himawari_backfill" ]; then
             python -m pytest -q tests/test_himawari_isatss.py tests/test_himawari_hsd.py tests/test_himawari_job.py
           fi
+          if [ "${{ inputs.job }}" = "p4h_smoke" ] || [ "${{ inputs.job }}" = "p4h" ]; then
+            python -m pytest -q tests/test_p4h_gold.py tests/test_p4h_job.py tests/test_p4h_fit_synthetic.py tests/test_p4fg_rules.py tests/test_p4fg_job.py
+          fi
       - name: Train
         id: train
-        if: ${{ !startsWith(inputs.job, 'himawari') }}
+        if: ${{ !startsWith(inputs.job, 'himawari') && !startsWith(inputs.job, 'p4h') }}
         env:
           PYTHONUNBUFFERED: "1"
           # pilot jobs keep the P4A guard; P4B / P4D read IMERG Late (October 2025 labels; Late backfill finished 2026-11-19)
@@ -129,8 +132,43 @@ jobs:
           set -euo pipefail
           rm -f "cloud_out/step_summary_${JOB}.md"
           python -m src.models.himawari_job --job "$JOB" --part "$PART" --max-minutes 300
+      # P4H H3: Himawari model round, own entry point (src/models/p4h_job.py; cloud_train.py unchanged). Parts wait up
+      # to 150 min for the opening gates and for each selection gate (sel-a / sel-b / sel-c), then 5 min for the
+      # closing gates; no new unit after 320 min. IMERG Late is read for the October 2025 labels (as p4fg).
+      - name: P4H model
+        id: p4h
+        if: ${{ startsWith(inputs.job, 'p4h') }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          HFL_P2B_EXCLUDE_SOURCES: none
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          RACE_DRILL: ${{ inputs.race_drill }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          rm -f "cloud_out/step_summary_${JOB}.md"
+          extra=()
+          if [ "$RACE_DRILL" = "true" ]; then extra+=(--race-drill); fi
+          python -m src.models.p4h_job --job "$JOB" --part "$PART" --max-minutes 320 --wait-minutes 150 "${extra[@]}"
+      - name: P4H step summary
+        if: ${{ always() && startsWith(inputs.job, 'p4h') }}
+        env:
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          OUTCOME: ${{ steps.p4h.outcome }}
+        run: |
+          f="cloud_out/step_summary_${JOB}.md"
+          if [ "$OUTCOME" = "success" ] && [ -f "$f" ]; then
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### \`${JOB}\` part \`${PART}\`: P4H step ${OUTCOME:-not run}, no summary (see the log)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Step summary
-        if: ${{ always() && !startsWith(inputs.job, 'himawari') }}
+        if: ${{ always() && !startsWith(inputs.job, 'himawari') && !startsWith(inputs.job, 'p4h') }}
         env:
           JOB: ${{ inputs.job }}
           PART: ${{ inputs.part }}

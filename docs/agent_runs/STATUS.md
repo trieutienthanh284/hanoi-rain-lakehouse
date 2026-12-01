@@ -1,3 +1,38 @@
+# STATUS — P4H H3b sửa đổi giao thức 1 + cập nhật mã H3 (2026-12-02; trước đó: P4H BR)
+
+**Trạng thái (2026-12-02, P4H H3b, D252/D253): XONG — PASS; DỪNG chờ người dùng commit + push (không dispatch).** Báo cáo: REPORT_P4H §H3b (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h3b_*`.
+- Người dùng chọn phương án B (D252). Sửa đổi 1: `configs/p4h_amendment_1.yaml`, **AMENDMENT_SHA `c19a0d40fd5d944bd19f54215c6ffe7266b732c06e0432529f99600a413644fe`**; `pre_registered` không đổi (`c991d867…`).
+- Dữ liệu thật (chỉ đọc R2): 236 lần quét không dùng được (manifest = Silver = BR4); luật trên lần quét dùng được: > 20 phút 0,3998 %, > 30 phút 0 → PASS; 29 t0 đổi lần quét, all-NaN 0,62 %; H-b NaN 735/67/33 (D10/20/30), lên muộn 0.
+- Mã: đơn vị `amend-check`, cổng backfill hai nhánh, Gold loại lần quét trễ, hid gồm AMENDMENT_SHA; test 13 tệp dev PASS. Run id: P4FG/himawari không đổi; `p4h_smoke` → `99a0e88b71fb`, `p4h` → `13716a08e31b`, hid → `e5bc12ea4f6b`.
+
+Điểm tiếp tục: người dùng commit + push cây công khai (lệnh ở REPORT_P4H §H3b), rồi dispatch `p4h_smoke` 1/1 race_drill true (RUNBOOK #8b); `p4h` chỉ sau khi hub duyệt smoke.
+
+---
+
+# STATUS — P4H BR duyệt backfill Himawari (2026-12-02; trước đó: P4H H3)
+
+**Trạng thái (2026-12-02, P4H BR, D251): XONG — CHỈ SỰ KIỆN; luật latency đăng ký trước ĐÃ KÍCH HOẠT; không quyết định, DỪNG.** Báo cáo: REPORT_P4H §BR (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/br*`, mirror `reports/p4h/cloud/himawari_backfill/3029cbd7c290/`.
+- Verify ok: 1 113 object, 369 marker (368 ngày + final), claim g001, 0/0/0; không `done.json`; 1 tệp `STOP_LATENCY.json`.
+- Latency 393 376 object: > 20 phút 0,872 % (≤ 1 %), **1 715 > 30 phút** (max 376,6) → luật dừng vì vế "bất kỳ object > 30"; 10 ngày chứa 74,8 %, đợt lớn nhất 2024-10-12/13.
+- Tác động mô tả: quét chọn khác luật key + 20 ở 1,11 % t0; all-NaN 0,49 %; dq 368/368, NaN chỉ 23 ngày (quét 14:00/14:10 UTC); R2 `lake/v1/` 5,9443 GB.
+
+Điểm tiếp tục: hub / người dùng quyết định xử lý STOP_LATENCY (REPORT_P4H §BR). Gold Himawari / `p4h_smoke` bị chặn cho tới khi có quyết định (D248-c).
+
+---
+
+# STATUS — P4H H3 mã Gold Himawari + job p4h_smoke / p4h (2026-12-02; trước đó: P4H H2-S)
+
+**Trạng thái (2026-12-02, P4H H3, D249–D250): PASS — mã sẵn sàng, DỪNG sau H3 (không dispatch, không dữ liệu thật, không đọc R2).** Báo cáo: REPORT_P4H §H3 (ghi chú tiếp tục + BẢN TỔNG HỢP); bằng chứng: `reports/p4h/h3_*`, `h3r_*`.
+- Phiên 2026-11-30 dừng giữa khối (hết hạn mức); phiên 2026-12-02 tiếp tục theo kiểm kê (REPORT_P4H §H3 — ghi chú tiếp tục).
+- Module mới: `src/gold/p4h_him.py` (bảng phụ Gold `table_v4_him`, hid `bb56e469b579`), `src/models/p4h_model.py` (đơn vị, fit qua `p4fg.run_fit`, cổng sel-a/b/c, parity 35 mục, báo cáo), `src/models/p4h_job.py` (entry). Sửa nhỏ: `fetch_run.py` (mirror P4H), `train.yml` (job `p4h_smoke`, `p4h`).
+- Test (dev, từng tệp): p4h_gold 8, p4h_job 12, p4h_fit_synthetic 1 (E2E smoke → SMOKE_OK → full 2 part) + 10 tệp cũ 172 — PASS; RSS đỉnh 0,326 GB.
+- Run id: P4FG `2949c17e1723` / `62d8a811ac58` / `0d1494a0c6bd`, himawari `81bb7fe3a686` / `3029cbd7c290`, sid `9a3d4e3b1cb9` không đổi; mới `p4h_smoke` **`b5d126d3aaf1`**, `p4h` **`fb99382c321a`**.
+- Ước lượng: smoke 1/1 ≈ 69 phút; `p4h` n = 2 (≈ 189 / 150 phút, tổng ≈ 339).
+
+Điểm tiếp tục: hub duyệt §H3; người dùng commit + push cây công khai (lệnh PowerShell trong BẢN TỔNG HỢP §H3). `p4h_smoke` (RUNBOOK #8) chỉ dispatch sau `done.json` của backfill `3029cbd7c290` VÀ hub duyệt backfill (cần dòng phê duyệt đọc R2 để verify backfill); `p4h` (#9–#10) chỉ sau khi smoke được duyệt.
+
+---
+
 # STATUS — P4H H2-S duyệt smoke Himawari (2026-11-30; trước đó: P4H H2b)
 
 **Trạng thái (2026-11-30, P4H H2-S, D248): PASS (4 NEEDS_REVIEW không chặn) — READY FOR BACKFILL: YES — DỪNG sau duyệt.** Báo cáo: REPORT_P4H §H2-S (BẢN TỔNG HỢP ở cuối); bằng chứng: `reports/p4h/h2s_*`, mirror `reports/p4h/cloud/himawari_smoke/81bb7fe3a686/`.

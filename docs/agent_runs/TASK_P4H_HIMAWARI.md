@@ -89,3 +89,15 @@ Recorded by the agent in step H1 (approval CLAUDE.md §8 "P4H H1 pre-registratio
 7. R2 expected ≈ 8.4 GB (high 9.1) after P4H under option B (H1 recomputation for 224 pixels / 19 Silver statistics / 27 Gold columns: 8.55, 7.98–9.30, estimate); if > 10 GB the user accepts a small paid overage within the 5 USD/month ceiling; no second Cloudflare account.
 
 Pre-registration: `configs/model_p4h.yaml`, block `pre_registered`, sha256 = `c991d8673b8977d00da9da4205edb1557facf8fce56a4ab7a61b100cc9bfa134` (method of `src/models/p4fg.py:90-91`: `sha256(json.dumps(yaml.safe_load(file)["pre_registered"], sort_keys=True).encode())`). Silver pixel set = 224 (47 city + 177 training ring; the 90 display-ring pixels lie inside the 177). The H2+ code must refuse to run if this hash changes.
+
+## Addendum 2026-12-02 — protocol amendment 1 (step H3b)
+
+Recorded by the agent in step H3b (approval CLAUDE.md §8 "P4H H3b amendment", line 132). User decision 2026-12-02: option B (DECISIONS **D252**); amendment and agent decisions: **D253**.
+
+1. Trigger (facts, D251): backfill `himawari_backfill` `3029cbd7c290` (sid `9a3d4e3b1cb9`) wrote `STOP_LATENCY.json`; the pre-registered latency rule fired on its second clause only (393 376 used objects; share > 20 min 0.872 %; 1 715 objects > 30 min in 236 scans, 201 of them late on all 8 objects; max 376.57 min; 30 days, top 10 days = 74.8 %). Decided before any model fit, on data quality only; no model result was read.
+2. Rule: a scan is UNUSABLE if any of its 8 objects has latency = LastModified − key_time > 30 min (30.0 exactly is usable). Unusable scans are treated as non-existent everywhere (scan at pt, H-b earlier scan, completeness). All other pre-registered rules unchanged.
+3. Acceptance: the pre-registered latency rule recomputed on the objects of usable scans only must give 0 objects > 30 min and share > 20 min ≤ 1 %, else STOP (no Gold). Real data (H3b B2): 391 488 objects, share > 20 min 0.3998 %, 0 > 30 min → PASS.
+4. Scope: Silver sid `9a3d4e3b1cb9` of run `3029cbd7c290` and any later sid; Silver/Bronze are not rewritten (filter applied when building Gold).
+5. H-b reading: pre-registered text "scan with key_time in [t_scan - D - 5 min, t_scan - D + 5 min] (closest to t_scan - D; tie -> earlier key_time) AND available_time <= pt; else NaN" → candidates = usable complete scans in the window; nearest to t_scan − D (tie → earlier); if its available_time > pt → NaN, no substitution (same reading as D250 c). On the real data every window holds at most one scan, so both readings give identical features.
+
+Amendment: `configs/p4h_amendment_1.yaml`, block `amendment`, sha256 = `c19a0d40fd5d944bd19f54215c6ffe7266b732c06e0432529f99600a413644fe` (same method as `src/models/p4fg.py:90-91`, applied to `amendment`). `pre_registered` of `configs/model_p4h.yaml` is unchanged (`c991d867…`). The P4H jobs refuse to run if the amendment hash changes.
