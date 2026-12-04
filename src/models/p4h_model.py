@@ -825,7 +825,11 @@ def b0_reproduction(ctx: Ctx) -> dict:
                     rows.append({"unit": uid, "error": str(e)})
                     continue
                 b = json.loads(bp.read_text(encoding="utf-8"))
-                oa = pd.read_parquet(FG.root() / OUT / "oof" / f"{uid}.parquet")
+                # multi-part runs: the B0 fit may have run in another part -> its OOF is only on R2 (as fold_pred)
+                r = f"{OUT}/oof/{uid}.parquet"
+                if not (FG.root() / r).is_file():
+                    ctx.fetch_run_files(r)
+                oa = pd.read_parquet(FG.root() / r)
                 ob = pd.read_parquet(op)
                 j = oa.merge(ob, on=["pixel_id", "t0"], suffixes=("", "_src"))
                 rows.append({"unit": uid, "median_rounds_equal": a["median_rounds"] == b["median_rounds"],

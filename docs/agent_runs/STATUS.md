@@ -1,3 +1,26 @@
+# STATUS — P4H H4 fix: b0_reproduction tải OOF của fit chạy ở part kia (2026-12-04; trước đó: P4H H3b-S)
+
+**Trạng thái (2026-12-04, P4H H4 fix, D255): XONG — PASS; DỪNG chờ người dùng commit + push (không dispatch).** Báo cáo: REPORT_P4H §H4-fix (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h4_*`.
+- Sự kiện: run `p4h` `13716a08e31b` (GitHub `train` #73/#74, commit `daf186a7`) xong 45 fit mỗi part rồi cả hai part lỗi ở `sel-a` (`FileNotFoundError`, `b0_reproduction` đọc OOF B0 cục bộ trong khi fit chạy ở part kia); ≈ 188 phút runner bị mất; không marker `sel-a`, không STOP.
+- Sửa: fetch-if-missing (như `fold_pred`) + 1 test hồi quy (FAIL trên `daf186a7`, PASS sau sửa). Test dev 7 tệp PASS; public 3 tệp PASS.
+- Run id: `p4h_smoke` → `ccd2d8fa19bd`, `p4h` → `c1858f5d8e56`; hid `e5bc12ea4f6b` không đổi (Gold dùng lại); P4FG/himawari/sid không đổi; prereg `c991d867…`, amendment `c19a0d40…` không đổi.
+
+Điểm tiếp tục: người dùng commit + push cây công khai (lệnh ở REPORT_P4H §H4-fix), dispatch `p4h_smoke` 1/1 race_drill true (RUNBOOK #8c); `p4h` 1/2 + 2/2 (#9c/#10c) chỉ sau khi hub duyệt smoke. #9b/#10b (`13716a08e31b`) không dispatch lại.
+
+---
+
+# STATUS — P4H H3b-S duyệt smoke p4h_smoke 99a0e88b71fb (2026-12-04; trước đó: P4H H3b)
+
+**Trạng thái (2026-12-04, P4H H3b-S, D254): XONG — PASS (chỉ sự kiện); READY FOR p4h `13716a08e31b`: YES; DỪNG (không dispatch).** Báo cáo: REPORT_P4H §H3b-S (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h3bs_*`, mirror `reports/p4h/cloud/p4h_smoke/99a0e88b71fb/`.
+- Phần 0: commit công bố H3 + sửa đổi 1 `daf186a7` (2026-12-02T04:59+07); sha prereg `c991d867…` và amendment `c19a0d40…` (= AMENDMENT_SHA) khớp trong commit; tóm tắt H3b chép lại cho hub.
+- Verify ok (51 marker, g001, 0/0/0, không STOP, SMOKE_OK có, github_sha = daf186a7); amend-check PASS (236; 0,3998 %; > 30 phút 0); parity 35/35; Gold 4 tháng đạt mọi kiểm tra độc lập; fit 99/115/106/103/126 đúng spec; cổng + drill ok.
+- Chi phí: 16,05 phút (người dùng báo) so với ước 69/73; `p4h` ước lại 186 / 147 phút (≤ 250). R2 `lake/v1/` 6,0843 GB.
+- Sai lệch quy trình (D254): §H3b chưa được hub duyệt trước push/dispatch; duyệt lại ở H3b-S.
+
+Điểm tiếp tục: hub duyệt REPORT_P4H §H3b-S (gồm phần 0); sau đó người dùng dispatch `p4h` 1/2 và 2/2 (RUNBOOK #9b/#10b). Agent không dispatch.
+
+---
+
 # STATUS — P4H H3b sửa đổi giao thức 1 + cập nhật mã H3 (2026-12-02; trước đó: P4H BR)
 
 **Trạng thái (2026-12-02, P4H H3b, D252/D253): XONG — PASS; DỪNG chờ người dùng commit + push (không dispatch).** Báo cáo: REPORT_P4H §H3b (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h3b_*`.

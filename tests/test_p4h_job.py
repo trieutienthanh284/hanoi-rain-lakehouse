@@ -412,3 +412,44 @@ def test_refusals_amendment_path(tmp_path, capsys, monkeypatch):
     capsys.readouterr()
     assert C.cli(PJ.main, ["--job", "p4h_smoke", "--store", f"local:{root}", "--run-id", "fy", "--plan"]) == 2
     assert "no amendment file" in capsys.readouterr().out
+
+
+def test_b0_reproduction_fetches_oof_of_other_part(tmp_path, monkeypatch):
+    """Regression (train #73/#74, run 13716a08e31b): sel-a of the full run calls b0_reproduction for every B0 fit;
+    with n = 2 parts half of those fits ran in the other part, so their OOF exists only on R2 and must be fetched
+    (like p4fg_gates.fold_pred) instead of being read from the local disk."""
+    monkeypatch.setattr(FG, "root", lambda: tmp_path)
+    monkeypatch.setattr(PM, "folds", lambda cfg: [2024])
+    monkeypatch.setattr(PM, "leads", lambda cfg: [0])
+    monkeypatch.setattr(PM, "thresholds", lambda cfg: [2.5])
+    uid = PM.fit_id(PM.B0, 2024, 0, 2.5)
+    oof = pd.DataFrame({"pixel_id": [1, 2], "t0": pd.to_datetime(["2024-07-01", "2024-07-01"], utc=True),
+                        "p_raw": [0.1, 0.2]})
+    info = {"median_rounds": 100, "platt": [1.0, 0.0], "cut": {"cut": 0.3}}
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "fit.json").write_text(json.dumps(info), encoding="utf-8")
+    oof.to_parquet(src / "oof.parquet")
+    remote = {f"{PM.OUT}/oof/{uid}.parquet": oof}          # only on R2 (written by the other part)
+    fetched = []
+
+    class Ctx:
+        cfg = FULL
+
+        def read_json(self, rel):
+            return info
+
+        def source_get(self, rel, dst=None):
+            return (src / ("fit.json" if rel.endswith(".json") else "oof.parquet")), "sha"
+
+        def fetch_run_files(self, rel):
+            fetched.append(rel)
+            p = tmp_path / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            remote[rel].to_parquet(p)
+            return 1
+
+    assert not (tmp_path / PM.OUT / "oof" / f"{uid}.parquet").exists()
+    res = PM.b0_reproduction(Ctx())
+    assert fetched == [f"{PM.OUT}/oof/{uid}.parquet"]
+    assert res["identical"] is True and res["fits"][0]["max_abs_p_raw_diff"] == 0.0

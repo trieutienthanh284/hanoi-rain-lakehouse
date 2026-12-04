@@ -323,10 +323,24 @@ Backfill `3029cbd7c290` có `STOP_LATENCY.json`, không có `done.json`. Job `p4
 | # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
 |---|---|---|---|
 | 8b | `p4h_smoke` / `1/1` / `false` / **`true`** (run `99a0e88b71fb`, hid `e5bc12ea4f6b`) | **chỉ sau khi** người dùng đã commit + push commit H3b (cây công khai) | ≈ 73 phút (69 của H3 + amend-check 4) |
-| 9b | `p4h` / `1/2` / `false` / `false` (run `13716a08e31b`) | **chỉ sau khi #8b xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, parity 35/35, `amend_latency.json` pass) | ≈ 193 phút |
-| 10b | `p4h` / `2/2` / `false` / `false` | cùng lúc với #9b | ≈ 154 phút |
+| 9b | ~~`p4h` / `1/2` / `false` / `false` (run `13716a08e31b`)~~ **THẤT BẠI / ĐÃ THAY THẾ bởi #9c (H4 fix, D255) — không dispatch lại** | **chỉ sau khi #8b xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, parity 35/35, `amend_latency.json` pass) | ≈ 193 phút |
+| 10b | ~~`p4h` / `2/2` / `false` / `false`~~ **THẤT BẠI / ĐÃ THAY THẾ bởi #10c (H4 fix, D255) — không dispatch lại** | (GitHub `train` #73/#74, commit `daf186a7`: 45 fit/part xong, cả hai part lỗi ở cổng `sel-a`) | ≈ 154 phút |
 | — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_smoke --run-id 99a0e88b71fb --verify` | sau #8b | mirror `reports/p4h/cloud/p4h_smoke/99a0e88b71fb/` |
 
 Ước lượng (`reports/p4h/h3b_estimate.txt`): n = 1: 316 phút (> 250); **n = 2: 193 / 154 (tổng ≈ 347)**; n = 3: 152 / 113 / 113. Đơn vị: 143 (đầy đủ), 50 (smoke).
 
 Mã thoát bổ sung: **2** từ chối khi hash sửa đổi đổi, thiếu tệp sửa đổi trên nhánh STOP_LATENCY, `STOP_LATENCY.json` đi kèm STOP khác hoặc kèm `done.json`, hoặc run đã có `STOP_AMEND*.json`; job lỗi kèm `STOP_AMEND.json` (luật chấp nhận không đạt, không Gold) hoặc `STOP_AMEND_MISMATCH-YYYY-MM.json` (tập lần quét bị loại theo Silver khác theo manifest, không ghi Gold): dừng, báo hub.
+
+### P4H bước H4 fix — `b0_reproduction` tải OOF của fit chạy ở part kia (D255; thay thế #9b/#10b)
+
+Run `p4h` `13716a08e31b` (GitHub `train` #73 = part 1/2, #74 = part 2/2, commit `daf186a7`) chạy xong 45 fit mỗi part rồi CẢ HAI part lỗi ở cổng `sel-a`: `FileNotFoundError` tại `src/models/p4h_model.py:828` (`b0_reproduction` đọc `reports/p4h_model/oof/<B0 uid>.parquet` từ đĩa cục bộ, trong khi với n = 2 một nửa fit B0 chạy ở part kia nên OOF chỉ có trên R2). Không có marker `sel-a`, không có tệp STOP. Sửa: fetch-if-missing như `p4fg_gates.fold_pred`. Gold `table_v4_him` hid `e5bc12ea4f6b` không đổi (dùng lại).
+
+| # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
+|---|---|---|---|
+| 0 | lệnh git trong REPORT_P4H §H4-fix | trước tiên | — |
+| 8c | `p4h_smoke` / `1/1` / `false` / **`true`** (run `ccd2d8fa19bd`, hid `e5bc12ea4f6b`) | **sau khi** người dùng đã commit + push commit H4 fix (cây công khai) | ≈ 16 phút (đo ở #8b) |
+| 9c | `p4h` / `1/2` / `false` / `false` (run `c1858f5d8e56`) | **chỉ sau khi #8c xanh VÀ hub đã duyệt smoke** | ≈ 186 phút (ước lại H3b-S; công thức trong mã 193) |
+| 10c | `p4h` / `2/2` / `false` / `false` (run `c1858f5d8e56`) | cùng lúc với #9c | ≈ 147 phút (công thức trong mã 154) |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_smoke --run-id ccd2d8fa19bd --verify` | sau #8c | mirror `reports/p4h/cloud/p4h_smoke/ccd2d8fa19bd/` |
+
+Run `13716a08e31b` (#9b/#10b): thất bại, đã thay thế; **không dispatch lại** (các đối tượng của nó trên R2 được giữ nguyên, không xoá).
