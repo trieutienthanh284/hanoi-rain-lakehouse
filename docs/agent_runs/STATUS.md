@@ -1,3 +1,17 @@
+# STATUS — P4H H6 code: gói REPLAY cả mùa pkg=2026-12 (2026-12-05; trước đó: P4H H5 review)
+
+**Trạng thái (2026-12-05, P4H H6 code, D261): XONG — PASS (1 NEEDS_REVIEW không chặn); DỪNG chờ người dùng commit + push cây công khai (không dispatch).** Báo cáo: REPORT_P4H §H6-code (BẢN TỔNG HỢP ở cuối); kiểm kê `reports/p4h/h6_inventory.json`.
+- Kiểm đầu: dòng phê duyệt CLAUDE.md:146; dev HEAD `d0e148b7…` (D259), index rỗng; public HEAD = origin/main = `5ad6e19c…`, status rỗng; hash đóng băng prereg `c991d867…` / amendment `c19a0d40…` / D215 `06c4131e…` / eval_2026_p4h `8eeceb6a…` dev = public.
+- Mã mới `src/models/h6_replay.py`, `src/models/h6_job.py` (job `h6_smoke` / `h6` / `h6_publish`); sửa tối thiểu `src/models/predict.py` (`V2_MODELS` thêm `model_p4h`, mặc định vẫn `model1b`), `src/models/fetch_run.py` (mirror h6, không cài), `.github/workflows/train.yml` (3 lựa chọn, bước H6 REPLAY, guard `startsWith`); test mới `tests/test_h6_replay.py` (31).
+- Không dự báo trong mẫu (bất biến chặn); p4h 2025-10-12..31 rỗng (`himawari_outage`); m1b fold = cột m2 của `pkg=2026-11b` (0 sai khác trên wet0930 + Yagi); `check_static` + `check_sources` PASS trên metadata thật (store cục bộ từ mirror).
+- Test dev: test_h6_replay 31/31 (RSS 0,252 GB), predict_v2_candidate 4/4, p4fg_rules 18/18, p4b_race 17/17, p4fg_job 16/16, cloud_train 28/28, p4h_final 22/22.
+- Run id mới: `h6_smoke` `91296ed38ecb` (1 part ≈ 47 phút), `h6` `343175a6f67c` (2 part ≈ 128/116 phút), `h6_publish` `21df6b21b081`; mọi run id cũ không đổi.
+- NEEDS_REVIEW (không chặn): bản sao Silver cục bộ thiếu 2025-04-29/30 (lookback A24h/A6h của 2025-05-01); job đọc Silver từ R2 — hub kiểm cột icon của `date=2025-05-01` khi duyệt `h6`.
+
+Điểm tiếp tục: người dùng commit + push cây công khai (lệnh PowerShell ở REPORT_P4H §H6-code), dispatch `h6_smoke` 1/1 race_drill true (RUNBOOK #13); `h6` 2 part (#14) chỉ sau khi hub duyệt smoke; `h6_publish` (#15) chỉ sau khi người dùng duyệt gói và ghi `PKG_APPROVED.json`.
+
+---
+
 # STATUS — P4H H5 review: verify + cài final fit model_p4h (2026-12-05; trước đó: dev checkpoint 3)
 
 **Trạng thái (2026-12-05, P4H H5 review, D260): XONG — PASS; DỪNG (không dispatch).** Báo cáo: REPORT_P4H §H5 (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h5r_*`.

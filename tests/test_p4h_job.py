@@ -295,7 +295,7 @@ def test_run_ids_code_files_and_backfill_independence():
 
 def test_workflow_and_fetch_run():
     wf = (ROOT / ".github/workflows/train.yml").read_text(encoding="utf-8")
-    assert "p4h_smoke, p4h]" in wf and "python -m src.models.p4h_job" in wf
+    assert "p4h_smoke, p4h" in wf and "python -m src.models.p4h_job" in wf
     assert "tests/test_p4h_gold.py tests/test_p4h_job.py tests/test_p4h_fit_synthetic.py" in wf
     assert "OUTCOME: ${{ steps.train.outcome }}" in wf and "OUTCOME: ${{ steps.p4h.outcome }}" in wf
     assert "!startsWith(inputs.job, 'p4h')" in wf

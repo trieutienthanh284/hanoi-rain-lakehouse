@@ -306,7 +306,10 @@ def load(version: str = "v1", **kw):
 
 # ------------------------------------------------------------------ v2 candidate (P4F.1), not the official model
 V2_DIR = ROOT / "models" / "v2_candidate"
-V2_MODELS = ("model2", "model1b")
+# P4H H6 (D261): model_p4h = "Model1-B+H-ab" (final fit p4h_final d06c50445fa9) can be loaded explicitly with
+# model="model_p4h"; the default stays the P4FG selection (resolve_v2_default -> "model1b"). Its 122 features include
+# the Himawari side-table columns him_* (NaN when Himawari is missing). v1 stays the official model.
+V2_MODELS = ("model2", "model1b", "model_p4h")
 
 
 def _lgb_booster_text(path: Path):
