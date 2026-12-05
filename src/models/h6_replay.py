@@ -337,7 +337,7 @@ class Loaders:
     Source contexts are read-only views of the source runs (their files are fetched from lake/v1/runs/<job>/<run>/)."""
 
     def __init__(self, ctx, lo: pd.Timestamp, hi: pd.Timestamp):
-        self.ctx, self.lo, self.hi, self.cache = ctx, lo, hi, {}
+        self.ctx, self.lo, self.hi, self.cache, self.nwp_done = ctx, lo, hi, {}, set()
         cfg, st, mi, lg = ctx.cfg, ctx.store, ctx.mirror, ctx.log
         self.cs = {"p4fg": FG.Ctx(cfg, st, *RUNS["p4fg"], mi, lg), "p4h": PM.Ctx(cfg, st, *RUNS["p4h"], mi, lg),
                    "p4fg_final": FG.Ctx(cfg, st, *RUNS["p4fg_final"], mi, lg),
@@ -362,6 +362,14 @@ class Loaders:
             if sha != FINAL_MODEL_SHA[(model_dir, int(L), kstr(t))]:
                 raise RuntimeError(f"{r}/model.txt sha256 {sha[:12]} != pinned final fit (STOP)")
 
+    def ensure_nwp(self, run: str) -> None:
+        """The final-fit features include the set-B NWP columns (table_v2_nwp, read by p4e.load_frame from the local
+        Gold); a fresh runner has none, so fetch them once per process from lake/v1/gold/ (read-only; size-checked
+        skip of files already present). h6_smoke 91296ed38ecb failed at d-2025-10-08 without this (D262)."""
+        if run not in self.nwp_done:
+            self.cs[run].fetch_nwp()
+            self.nwp_done.add(run)
+
     def get(self, src: str, L: int, thr: float) -> pd.DataFrame | None:
         k = (src, int(L), float(thr))
         if k in self.cache:
@@ -379,9 +387,11 @@ class Loaders:
             q = None if q is None else q.rename(columns={"p_cal": "p"})
         elif d["run"] == "p4fg_final":
             self.ensure_final("p4fg_final", "model1b", L, thr)
+            self.ensure_nwp("p4fg_final")
             q = RP.final_preds(self.cs["p4fg_final"], "model1b", L, thr, [(2025, 10)]).rename(columns={"p_cal": "p"})
         else:
             self.ensure_final("p4h_final", "model_p4h", L, thr)
+            self.ensure_nwp("p4h_final")
             with PM.patched(), PF.final_patch():
                 q = RP.final_preds(self.cs["p4h_final"], "model_p4h", L, thr, [(2025, 10)])
             q = q.rename(columns={"p_cal": "p"})
@@ -603,27 +613,41 @@ def invariants(df: pd.DataFrame, cuts: dict, n_t0: int, leads, thrs, pt: float, 
     return res
 
 
+# replay-v2 defines oos_<model> per row (True only where the row carries a value of that model); pkg=2026-11b wrote one
+# constant per event, also on rows without a value (v1 is city-only -> its 90 ring pixels). Parity of these flags is
+# therefore checked only on rows where this package has a value of the model (D262; h6_smoke 91296ed38ecb, 2025-09-30:
+# oos_v1 differed on exactly 34 t0 x 90 ring pixels and on nothing else).
+OOS_SOURCE = {"oos_v1": "source_v1", "oos_m2": "source_m1b"}
+
+
 def parity(df: pd.DataFrame, prev: pd.DataFrame) -> dict:
     """pkg=2026-11b rows with the same (t0_utc, pixel_id): every shared column except `event` must be identical
-    (floats: equal or both NaN)."""
+    (floats: equal or both NaN); oos_v1 / oos_m2 only on rows where this package has a value of the model."""
     cols = [c for c in PKG11B_COLUMNS if c not in ("t0_utc", "pixel_id", "event") and c in prev.columns]
-    a = df[["t0_utc", "pixel_id"] + cols].copy()
+    srcs = [s for c, s in OOS_SOURCE.items() if c in cols and s in df.columns]
+    a = df[["t0_utc", "pixel_id"] + cols + srcs].copy()
     b = prev[["t0_utc", "pixel_id"] + cols].copy()
     for x in (a, b):
         x["t0_utc"] = pd.to_datetime(x["t0_utc"], utc=True).astype("datetime64[ns, UTC]").astype("int64")
         x["pixel_id"] = x["pixel_id"].astype("int64")
     j = a.merge(b, on=["t0_utc", "pixel_id"], how="inner", suffixes=("", "__prev"))
-    mis = {}
+    mis, skipped = {}, {}
     for c in cols:
         x, y = j[c], j[c + "__prev"]
         if pd.api.types.is_float_dtype(x) or pd.api.types.is_float_dtype(y):
             xv, yv = x.to_numpy("float64"), y.to_numpy("float64")
-            n = int((~((xv == yv) | (np.isnan(xv) & np.isnan(yv)))).sum())
+            diff = ~((xv == yv) | (np.isnan(xv) & np.isnan(yv)))
         else:
-            n = int((x.astype(str).to_numpy() != y.astype(str).to_numpy()).sum())
+            diff = x.astype(str).to_numpy() != y.astype(str).to_numpy()
+        if c in OOS_SOURCE and OOS_SOURCE[c] in j.columns:
+            has = j[OOS_SOURCE[c]].astype(str).to_numpy() != ""
+            skipped[c] = int((diff & ~has).sum())
+            diff = diff & has
+        n = int(diff.sum())
         if n:
             mis[c] = n
-    return {"rows_compared": int(len(j)), "columns_compared": len(cols), "mismatch": mis}
+    return {"rows_compared": int(len(j)), "columns_compared": len(cols), "mismatch": mis,
+            "oos_rows_without_value_skipped": skipped}
 
 
 # ============================================================================ sources (R2, read-only)

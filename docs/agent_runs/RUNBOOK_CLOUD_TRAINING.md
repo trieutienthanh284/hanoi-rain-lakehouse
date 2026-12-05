@@ -368,11 +368,11 @@ Gói mới = schema `replay-v2` (tập cha của cột `pkg=2026-11b`): t0 mỗi
 | # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
 |---|---|---|---|
 | 0 | lệnh git trong REPORT_P4H §H6-code (BẢN TỔNG HỢP) | trước tiên | — |
-| 13 | `h6_smoke` / `1/1` / `false` / **`true`** (run `91296ed38ecb`) | **sau khi** người dùng đã commit + push commit H6-code (cây công khai) | ≈ 47 phút (4 ngày UTC 2025-07-15, 09-30, 10-08, 10-20 + Yagi địa phương 2024-09-07) |
-| 14 | `h6` / `1/2` và `2/2` / `false` / `false` (run `343175a6f67c`; dispatch 2 part cùng lúc) | **chỉ sau khi #13 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, drill ok) | ≈ 128 / 116 phút (≤ 0,8 × 250 = 200) |
-| 15 | `h6_publish` / `1/1` / `false` / `false` (run `21df6b21b081`) | **chỉ sau khi** #14 có `PKG_READY.json`, hub duyệt gói VÀ người dùng duyệt rồi ghi `PKG_APPROVED.json` (run_id, package `pkg=2026-12`, `approved: true`, `pkg_ready_sha256`) vào `lake/v1/runs/h6/343175a6f67c/` | vài phút (kiểm lại sha toàn bộ, chép put-if-absent, kiểm lại sau chép → `_publish_check.json`) |
-| — | (agent, cần dòng phê duyệt đọc R2) `python -m src.models.fetch_run --job h6_smoke --run-id 91296ed38ecb --verify` | sau #13 | mirror `reports/p4h/cloud/h6_smoke/91296ed38ecb/` |
-| — | (agent, cần dòng phê duyệt đọc R2) `python -m src.models.fetch_run --job h6 --run-id 343175a6f67c --verify` | sau #14 | mirror `reports/p4h/cloud/h6/343175a6f67c/` |
+| 13 | `h6_smoke` / `1/1` / `false` / **`true`** (run `be6a7c1799ed`) | **sau khi** người dùng đã commit + push commit H6-code (cây công khai) | ≈ 47 phút (4 ngày UTC 2025-07-15, 09-30, 10-08, 10-20 + Yagi địa phương 2024-09-07) |
+| 14 | `h6` / `1/2` và `2/2` / `false` / `false` (run `fdf02cc8a32a`; dispatch 2 part cùng lúc) | **chỉ sau khi #13 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, drill ok) | ≈ 128 / 116 phút (≤ 0,8 × 250 = 200) |
+| 15 | `h6_publish` / `1/1` / `false` / `false` (run `0a442075d180`) | **chỉ sau khi** #14 có `PKG_READY.json`, hub duyệt gói VÀ người dùng duyệt rồi ghi `PKG_APPROVED.json` (run_id, package `pkg=2026-12`, `approved: true`, `pkg_ready_sha256`) vào `lake/v1/runs/h6/fdf02cc8a32a/` | vài phút (kiểm lại sha toàn bộ, chép put-if-absent, kiểm lại sau chép → `_publish_check.json`) |
+| — | (agent, cần dòng phê duyệt đọc R2) `python -m src.models.fetch_run --job h6_smoke --run-id be6a7c1799ed --verify` | sau #13 | mirror `reports/p4h/cloud/h6_smoke/be6a7c1799ed/` |
+| — | (agent, cần dòng phê duyệt đọc R2) `python -m src.models.fetch_run --job h6 --run-id fdf02cc8a32a --verify` | sau #14 | mirror `reports/p4h/cloud/h6/fdf02cc8a32a/` |
 
 Run id chỉ đúng khi `src/models/h6_replay.py`, `src/models/h6_job.py` và các tệp trong `CODE_FILES` không đổi so với commit đã push.
 

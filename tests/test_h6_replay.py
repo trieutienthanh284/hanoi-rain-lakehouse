@@ -224,6 +224,57 @@ def test_parity_with_previous_package():
     assert not r["ok"] and r["parity_11b"]["mismatch"] == {"p_m2_2p5_F30": 1, "icon": 1}
 
 
+def test_parity_oos_flag_only_where_the_model_has_a_value():
+    """h6_smoke 91296ed38ecb, 2025-09-30: pkg=2026-11b wrote oos_v1 = True on every row of an event, also on the ring
+    pixels where v1 (city-only) has no value; replay-v2 writes False there. Not a parity failure (D262); a differing
+    flag on a row WITH a v1 value still is."""
+    df = synth_frame(HR.utc_day_t0("2025-09-30"), "season")
+    prev = df[HR.PKG11B_COLUMNS].copy()
+    prev["event"] = "wet0930"
+    ring = (df["source_v1"].astype(str) == "").to_numpy()
+    assert ring.any() and not df.loc[ring, "oos_v1"].any()
+    prev.loc[ring, "oos_v1"] = True                                  # the pkg=2026-11b constant
+    r = _inv(df, prev=prev)
+    assert r["ok"], r["counts"]
+    assert r["parity_11b"]["oos_rows_without_value_skipped"]["oos_v1"] == int(ring.sum())
+    i = int(np.flatnonzero(~ring)[0])
+    prev.loc[i, "oos_v1"] = False                                    # a row that carries a v1 value
+    r = _inv(df, prev=prev)
+    assert not r["ok"] and r["parity_11b"]["mismatch"] == {"oos_v1": 1}
+
+
+def test_final_fit_sources_fetch_the_nwp_gold_once(monkeypatch):
+    """h6_smoke 91296ed38ecb failed at d-2025-10-08: the final-fit features read table_v2_nwp from the local Gold,
+    which a fresh runner does not have. The 2025-10 sources fetch it (once per loader) before predicting."""
+    calls = []
+
+    class Src:
+        def __init__(self, name):
+            self.name = name
+
+        def fetch_nwp(self):
+            calls.append(self.name)
+            return 0
+
+    ld = HR.Loaders.__new__(HR.Loaders)
+    ld.ctx, ld.cache, ld.nwp_done = None, {}, set()
+    ld.lo, ld.hi = pd.Timestamp("2025-10-01", tz="UTC"), pd.Timestamp("2025-10-02", tz="UTC")
+    ld.cs = {"p4fg_final": Src("p4fg_final"), "p4h_final": Src("p4h_final")}
+    monkeypatch.setattr(HR.Loaders, "ensure_final", lambda self, *a: None)
+    t0 = pd.date_range("2025-10-01", periods=2, freq="30min", tz="UTC")
+    fake = pd.DataFrame({"pixel_id": [1, 1], "t0": t0, "p_cal": [0.1, 0.2], "p_raw": [0.1, 0.2], "alarm": [False, True]})
+
+    def fp(ctx, model, L, thr, months):
+        assert calls and calls[-1] == ctx.name, "final_preds called before the NWP Gold was fetched"
+        return fake.copy()
+    monkeypatch.setattr(HR.RP, "final_preds", fp)
+    for L in (0, 30):
+        for t in (0.5, 2.5):
+            q = ld.get("m1b:final", L, t)
+            assert len(q) == 2 and list(q["p"]) == [0.1, 0.2]
+    assert calls == ["p4fg_final"]
+
+
 def test_row_counts_days_and_units():
     assert len(HR.season_days()) == 184 and HR.season_days()[0] == "2025-05-01" and HR.season_days()[-1] == "2025-10-31"
     assert len(HR.utc_day_t0("2025-07-15")) == 48

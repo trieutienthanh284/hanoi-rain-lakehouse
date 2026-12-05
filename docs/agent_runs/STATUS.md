@@ -5,7 +5,7 @@
 - Mã mới `src/models/h6_replay.py`, `src/models/h6_job.py` (job `h6_smoke` / `h6` / `h6_publish`); sửa tối thiểu `src/models/predict.py` (`V2_MODELS` thêm `model_p4h`, mặc định vẫn `model1b`), `src/models/fetch_run.py` (mirror h6, không cài), `.github/workflows/train.yml` (3 lựa chọn, bước H6 REPLAY, guard `startsWith`); test mới `tests/test_h6_replay.py` (31).
 - Không dự báo trong mẫu (bất biến chặn); p4h 2025-10-12..31 rỗng (`himawari_outage`); m1b fold = cột m2 của `pkg=2026-11b` (0 sai khác trên wet0930 + Yagi); `check_static` + `check_sources` PASS trên metadata thật (store cục bộ từ mirror).
 - Test dev: test_h6_replay 31/31 (RSS 0,252 GB), predict_v2_candidate 4/4, p4fg_rules 18/18, p4b_race 17/17, p4fg_job 16/16, cloud_train 28/28, p4h_final 22/22.
-- Run id mới: `h6_smoke` `91296ed38ecb` (1 part ≈ 47 phút), `h6` `343175a6f67c` (2 part ≈ 128/116 phút), `h6_publish` `21df6b21b081`; mọi run id cũ không đổi.
+- Run id mới (sau D262, 2026-12-06): `h6_smoke` `be6a7c1799ed` (1 part ≈ 47 phút), `h6` `fdf02cc8a32a` (2 part ≈ 128/116 phút), `h6_publish` `0a442075d180`; run cũ `91296ed38ecb` (train #80) thất bại, không dispatch lại; mọi run id P4H cũ không đổi.
 - NEEDS_REVIEW (không chặn): bản sao Silver cục bộ thiếu 2025-04-29/30 (lookback A24h/A6h của 2025-05-01); job đọc Silver từ R2 — hub kiểm cột icon của `date=2025-05-01` khi duyệt `h6`.
 
 Điểm tiếp tục: người dùng commit + push cây công khai (lệnh PowerShell ở REPORT_P4H §H6-code), dispatch `h6_smoke` 1/1 race_drill true (RUNBOOK #13); `h6` 2 part (#14) chỉ sau khi hub duyệt smoke; `h6_publish` (#15) chỉ sau khi người dùng duyệt gói và ghi `PKG_APPROVED.json`.
