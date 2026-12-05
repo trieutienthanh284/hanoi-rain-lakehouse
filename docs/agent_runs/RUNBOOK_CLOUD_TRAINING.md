@@ -352,8 +352,11 @@ Verdict H4 (D256): `model_p4h = Model1-B+H-ab` (spec `hab`, 122 đặc trưng). 
 | # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
 |---|---|---|---|
 | 0 | lệnh git trong REPORT_P4H §H5-prep (BẢN TỔNG HỢP) | trước tiên | — |
-| 11 | `p4h_final_smoke` / `1/1` / `false` / **`true`** (run `56382df29c75`) | **sau khi** người dùng đã commit + push commit H5-prep (cây công khai) | ≈ 14 phút (ước lượng mã; 2 fit F30 trên khối smoke P4FG) |
-| 12 | `p4h_final` / `1/1` / `false` / `false` (run `d06c50445fa9`) | **chỉ sau khi #11 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, drill ok) | ≈ 98 phút (9 fit ≈ 87,6 + overhead 6 + cổng 4; n = 1 vì 98 ≤ 0,8 × 250) |
-| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_final_smoke --run-id 56382df29c75 --verify` | sau #11 | mirror `reports/p4h/cloud/p4h_final_smoke/56382df29c75/` |
+| 11 ✅ **XONG** (GitHub #78 xanh; duyệt H5 review 2026-12-05, D260) | `p4h_final_smoke` / `1/1` / `false` / **`true`** (run `56382df29c75`) | **sau khi** người dùng đã commit + push commit H5-prep (cây công khai) | ≈ 14 phút (ước lượng mã; 2 fit F30 trên khối smoke P4FG) |
+| 12 ✅ **XONG** (GitHub #79 xanh, 132,8 phút thực tế; verify + cài `models/v2_candidate/model_p4h/` 2026-12-05, D260) | `p4h_final` / `1/1` / `false` / `false` (run `d06c50445fa9`) | **chỉ sau khi #11 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, drill ok) | ≈ 98 phút (9 fit ≈ 87,6 + overhead 6 + cổng 4; n = 1 vì 98 ≤ 0,8 × 250) |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_final_smoke --run-id 56382df29c75 --verify` | sau #11 | mirror `reports/p4h/cloud/p4h_final_smoke/56382df29c75/` (✅ đã làm, D260) |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_final --run-id d06c50445fa9 --verify` | sau #12 | mirror `reports/p4h/cloud/p4h_final/d06c50445fa9/` + cài `models/v2_candidate/model_p4h/` (✅ đã làm, D260) |
+
+Trạng thái H5 (2026-12-05): #11 và #12 xong; **không còn dispatch nào trong P4H H5**. Bước tiếp theo (đánh giá 2026 theo `configs/eval_2026_p4h_preregistered.yaml`) cần task + phê duyệt riêng.
 
 Mã thoát **2** (từ chối, chưa ghi gì): thiếu `COMPARE_DONE.json` / `SELECTION.json` của `c1858f5d8e56`, có `STOP_*` trong run đó, SELECTION khác (`model_p4h`, specs sb/sb, amendment `c19a0d40…`, prereg `c991d867…`, gold/hid/sid), một trong 18 fit LOSO `fit-sb-*` không resolved `hab` / không đúng 122 đặc trưng theo thứ tự đăng ký trước, mã vòng P4H khác mã của `c1858f5d8e56`, hash `eval_2026_p4h` khác, meta Himawari của tháng final không sạch, số part khác cho cùng run, `--race-drill` trên `p4h_final`, hoặc (với `p4h_final`) không có `SMOKE_OK.json` của `p4h_final_smoke` cùng mã. Một part chờ tối đa 150 phút cho cổng `src`, 5 phút cho `final-done`; chạy lại cùng part sẽ tiếp tục từ marker.

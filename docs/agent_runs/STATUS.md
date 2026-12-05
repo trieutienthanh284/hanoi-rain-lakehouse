@@ -1,3 +1,29 @@
+# STATUS — P4H H5 review: verify + cài final fit model_p4h (2026-12-05; trước đó: dev checkpoint 3)
+
+**Trạng thái (2026-12-05, P4H H5 review, D260): XONG — PASS; DỪNG (không dispatch).** Báo cáo: REPORT_P4H §H5 (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h5r_*`.
+- Baseline D259 = HEAD `d0e148b7069301d48b98112f195220d5aaf0d0c0` + index rỗng (hash đã điền vào D259); public HEAD = origin/main = `3f423368…`; hash đóng băng prereg / amendment / D215 / eval_2026_p4h khớp.
+- Smoke `p4h_final_smoke` `56382df29c75`: 28 object, 5/5 marker, g001, 0/0/0, SMOKE_OK (verify_ok, drill_ok). Full `p4h_final` `d06c50445fa9`: 56 object, 11/11 marker, g001, 0/0/0, không STOP, github_sha `3f423368…`.
+- Cài `models/v2_candidate/model_p4h/` (29 tệp; verify trước ở dest-root tạm). 9 artifact khớp bảng vòng đăng ký trước (= num_trees), 122 đặc trưng đúng thứ tự, 11 tháng huấn luyện, Platt + cut + platt_final + sha/ID đúng. `models/v1/` + `model1b/` sha256 không đổi.
+- `MODEL_CARD.md` (tiếng Việt) hoàn thiện; sanity tổng hợp: xác suất trong [0,1], kể cả khi Himawari NaN.
+- Chi phí: 132,8 phút thực tế vs ước 98; 9 fit 129,2 phút vs 87,6; R2 `lake/v1/` 7,1916 GB.
+- NEEDS_REVIEW (không chặn): `predict.load_v2_candidate` chưa nhận "model_p4h" (cần thay đổi mã được duyệt riêng).
+
+Điểm tiếp tục: v1 vẫn chính thức; model_p4h là ứng viên. Bước sau (đánh giá 2026 theo `configs/eval_2026_p4h_preregistered.yaml`, hoặc nối model_p4h vào predict/REPLAY) cần task + dòng phê duyệt mới của người dùng.
+
+---
+
+# STATUS — dev checkpoint 3: chuẩn bị commit local P4H H0–H5-prep (2026-12-05; trước đó: P4H H5-prep)
+
+**Trạng thái (2026-12-05, dev checkpoint 3, D259 DRAFT): XONG — PASS; DỪNG chờ người dùng commit local (không push).** Báo cáo: `reports/checkpoint3/summary.md` (BẢN TỔNG HỢP).
+- Kiểm đầu: dòng phê duyệt có; HEAD `fc10d9bdeea7d09ff99b97e552ab415b86d7cbc1`, nhánh `feat/met-dataset`, index rỗng (D233 khớp).
+- Bằng chứng H5-prep đã CHÉP từ scratchpad vào `reports/p4h/h5p/` (28 tệp, sha256 khớp: `reports/checkpoint3/h5p_copy_sha256.txt`).
+- Tập ứng viên: 11 M + các tệp ?? không ignore (số cuối ở `reports/checkpoint3/inventory.json`); 0 D; 0 hit bí mật (8 tên kiểm theo giá trị), 0 tệp > 5 MB, 0 nhị phân; loại `reports/p4h/_status_tmp`.
+- Lệnh đề xuất: `git add --pathspec-from-file=reports/checkpoint3/add_list.txt` rồi commit "checkpoint 3: P4H H0–H5-prep (D229–D258), local only".
+
+Điểm tiếp tục: người dùng commit local, báo hash → một khối sau điền hash vào D259 (thay D233) và kiểm baseline mới; cloud job `p4h_final` đang chạy không bị đụng tới.
+
+---
+
 # STATUS — P4H H5-prep: pre-registration đánh giá 2026 có model_p4h + job final fit (2026-12-05; trước đó: P4H H4 review)
 
 **Trạng thái (2026-12-05, P4H H5-prep, D257/D258): XONG — PASS; DỪNG chờ người dùng commit + push cây công khai (không dispatch).** Báo cáo: REPORT_P4H §H5-prep (BẢN TỔNG HỢP ở cuối).
