@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "p4a6 | p4a7 | p4b_smoke | p4b (v1; final only with final=true) | p4b_post (no training) | p4d_smoke (P4D check, minutes) | p4d (v2 cut vs weight, LOSO OOF; stops at COMPARE_DONE) | p4e_smoke (P4E check, every code path of p4e, minutes) | p4e (v2 challenger P4E.2-P4E.4 + P4E.6, full data; stops at COMPARE_DONE) | nwpconv_backfill (P4G.1 GFS CAPE / LI previous_day1, part 1/1 only) | p4fg_smoke (P4F/P4G check, minutes) | p4fg (final round P4G.0-P4G.5; stops at COMPARE_DONE + SELECTION) | p4fg_final (final fit + REPLAY; refuses without SELECTION.json) | himawari_smoke (P4H H2: preflight + 2 days, part 1/1) | himawari_backfill (P4H H2 full Himawari backfill; dispatch only after himawari_smoke is green AND reviewed) | p4h_smoke (P4H H3 parity + code paths, race_drill=true; only after the backfill done.json AND hub review) | p4h (P4H Himawari round; refuses without SMOKE_OK.json of the same code; only after the smoke is reviewed)"
+        description: "p4a6 | p4a7 | p4b_smoke | p4b (v1; final only with final=true) | p4b_post (no training) | p4d_smoke (P4D check, minutes) | p4d (v2 cut vs weight, LOSO OOF; stops at COMPARE_DONE) | p4e_smoke (P4E check, every code path of p4e, minutes) | p4e (v2 challenger P4E.2-P4E.4 + P4E.6, full data; stops at COMPARE_DONE) | nwpconv_backfill (P4G.1 GFS CAPE / LI previous_day1, part 1/1 only) | p4fg_smoke (P4F/P4G check, minutes) | p4fg (final round P4G.0-P4G.5; stops at COMPARE_DONE + SELECTION) | p4fg_final (final fit + REPLAY; refuses without SELECTION.json) | himawari_smoke (P4H H2: preflight + 2 days, part 1/1) | himawari_backfill (P4H H2 full Himawari backfill; dispatch only after himawari_smoke is green AND reviewed) | p4h_smoke (P4H H3 parity + code paths, race_drill=true; only after the backfill done.json AND hub review) | p4h (P4H Himawari round; refuses without SMOKE_OK.json of the same code; only after the smoke is reviewed) | p4h_final_smoke (P4H H5 final-fit check on the P4FG smoke block, race_drill=true; after push) | p4h_final (P4H H5 final fit of model_p4h; refuses without SMOKE_OK.json of p4h_final_smoke of the same code; only after the hub reviews the smoke)"
         required: true
         type: choice
-        options: [p4a6, p4a7, p4b_smoke, p4b, p4b_post, p4d_smoke, p4d, p4e_smoke, p4e, nwpconv_backfill, p4fg_smoke, p4fg, p4fg_final, himawari_smoke, himawari_backfill, p4h_smoke, p4h]
+        options: [p4a6, p4a7, p4b_smoke, p4b, p4b_post, p4d_smoke, p4d, p4e_smoke, p4e, nwpconv_backfill, p4fg_smoke, p4fg, p4fg_final, himawari_smoke, himawari_backfill, p4h_final_smoke, p4h_final, p4h_smoke, p4h]
       part:
         description: "i/n — split the units across parallel runs (1/1 = all)"
         required: true
@@ -77,6 +77,9 @@ jobs:
           if [ "${{ inputs.job }}" = "p4h_smoke" ] || [ "${{ inputs.job }}" = "p4h" ]; then
             python -m pytest -q tests/test_p4h_gold.py tests/test_p4h_job.py tests/test_p4h_fit_synthetic.py tests/test_p4fg_rules.py tests/test_p4fg_job.py
           fi
+          if [ "${{ inputs.job }}" = "p4h_final_smoke" ] || [ "${{ inputs.job }}" = "p4h_final" ]; then
+            python -m pytest -q tests/test_p4h_final.py tests/test_p4h_job.py tests/test_p4fg_rules.py tests/test_p4fg_job.py
+          fi
       - name: Train
         id: train
         if: ${{ !startsWith(inputs.job, 'himawari') && !startsWith(inputs.job, 'p4h') }}
@@ -137,7 +140,7 @@ jobs:
       # closing gates; no new unit after 320 min. IMERG Late is read for the October 2025 labels (as p4fg).
       - name: P4H model
         id: p4h
-        if: ${{ startsWith(inputs.job, 'p4h') }}
+        if: ${{ startsWith(inputs.job, 'p4h') && !startsWith(inputs.job, 'p4h_final') }}
         env:
           PYTHONUNBUFFERED: "1"
           HFL_P2B_EXCLUDE_SOURCES: none
@@ -154,8 +157,43 @@ jobs:
           extra=()
           if [ "$RACE_DRILL" = "true" ]; then extra+=(--race-drill); fi
           python -m src.models.p4h_job --job "$JOB" --part "$PART" --max-minutes 320 --wait-minutes 150 "${extra[@]}"
+      # P4H H5: final fit of model_p4h, own entry point (src/models/p4h_final_job.py; cloud_train.py unchanged). Writes
+      # only lake/v1/runs/p4h_final_smoke/ or lake/v1/runs/p4h_final/; p4h_final refuses without the SMOKE_OK.json of
+      # p4h_final_smoke of the same code. Parts wait up to 150 min for the src gate, then 5 min for final-done.
+      - name: P4H final fit
+        id: p4hf
+        if: ${{ startsWith(inputs.job, 'p4h_final') }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          HFL_P2B_EXCLUDE_SOURCES: none
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          RACE_DRILL: ${{ inputs.race_drill }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          rm -f "cloud_out/step_summary_${JOB}.md"
+          extra=()
+          if [ "$RACE_DRILL" = "true" ]; then extra+=(--race-drill); fi
+          python -m src.models.p4h_final_job --job "$JOB" --part "$PART" --max-minutes 320 --wait-minutes 150 "${extra[@]}"
+      - name: P4H final step summary
+        if: ${{ always() && startsWith(inputs.job, 'p4h_final') }}
+        env:
+          JOB: ${{ inputs.job }}
+          PART: ${{ inputs.part }}
+          OUTCOME: ${{ steps.p4hf.outcome }}
+        run: |
+          f="cloud_out/step_summary_${JOB}.md"
+          if [ "$OUTCOME" = "success" ] && [ -f "$f" ]; then
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### \`${JOB}\` part \`${PART}\`: P4H final step ${OUTCOME:-not run}, no summary (see the log)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: P4H step summary
-        if: ${{ always() && startsWith(inputs.job, 'p4h') }}
+        if: ${{ always() && startsWith(inputs.job, 'p4h') && !startsWith(inputs.job, 'p4h_final') }}
         env:
           JOB: ${{ inputs.job }}
           PART: ${{ inputs.part }}

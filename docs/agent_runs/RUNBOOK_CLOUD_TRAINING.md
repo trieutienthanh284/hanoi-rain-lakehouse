@@ -344,3 +344,16 @@ Run `p4h` `13716a08e31b` (GitHub `train` #73 = part 1/2, #74 = part 2/2, commit 
 | — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_smoke --run-id ccd2d8fa19bd --verify` | sau #8c | mirror `reports/p4h/cloud/p4h_smoke/ccd2d8fa19bd/` |
 
 Run `13716a08e31b` (#9b/#10b): thất bại, đã thay thế; **không dispatch lại** (các đối tượng của nó trên R2 được giữ nguyên, không xoá).
+
+### P4H bước H5 — final fit model_p4h (job `p4h_final_smoke`, `p4h_final`; entry `src/models/p4h_final_job.py`, D257/D258)
+
+Verdict H4 (D256): `model_p4h = Model1-B+H-ab` (spec `hab`, 122 đặc trưng). Đánh giá 2026 đã đăng ký trước TRƯỚC final fit: `configs/eval_2026_p4h_preregistered.yaml` (sha `8eeceb6a45ca…`, D257); job từ chối nếu tệp này thiếu hoặc hash khác. Job chỉ ghi `lake/v1/runs/p4h_final_smoke/` hoặc `lake/v1/runs/p4h_final/` (put-if-absent); đọc run chọn `p4h` `c1858f5d8e56`, Gold `a4a6329bcf13`, NWP `e72f7fd94ad0`, Himawari hid `e5bc12ea4f6b` (dùng lại, không xây). `fetch_run` chỉ cài `p4h_final` vào `models/v2_candidate/model_p4h/` (không bao giờ `models/v1/`, không ghi đè `model1b/`).
+
+| # | Form (job / part / final / race_drill) | Khi nào | Ước lượng runner |
+|---|---|---|---|
+| 0 | lệnh git trong REPORT_P4H §H5-prep (BẢN TỔNG HỢP) | trước tiên | — |
+| 11 | `p4h_final_smoke` / `1/1` / `false` / **`true`** (run `56382df29c75`) | **sau khi** người dùng đã commit + push commit H5-prep (cây công khai) | ≈ 14 phút (ước lượng mã; 2 fit F30 trên khối smoke P4FG) |
+| 12 | `p4h_final` / `1/1` / `false` / `false` (run `d06c50445fa9`) | **chỉ sau khi #11 xanh VÀ hub đã duyệt smoke** (`SMOKE_OK.json`, `fetch_run --verify`, drill ok) | ≈ 98 phút (9 fit ≈ 87,6 + overhead 6 + cổng 4; n = 1 vì 98 ≤ 0,8 × 250) |
+| — | (agent, cần dòng phê duyệt đọc R2) `python scripts/p4fg/fetch_gated.py --job p4h_final_smoke --run-id 56382df29c75 --verify` | sau #11 | mirror `reports/p4h/cloud/p4h_final_smoke/56382df29c75/` |
+
+Mã thoát **2** (từ chối, chưa ghi gì): thiếu `COMPARE_DONE.json` / `SELECTION.json` của `c1858f5d8e56`, có `STOP_*` trong run đó, SELECTION khác (`model_p4h`, specs sb/sb, amendment `c19a0d40…`, prereg `c991d867…`, gold/hid/sid), một trong 18 fit LOSO `fit-sb-*` không resolved `hab` / không đúng 122 đặc trưng theo thứ tự đăng ký trước, mã vòng P4H khác mã của `c1858f5d8e56`, hash `eval_2026_p4h` khác, meta Himawari của tháng final không sạch, số part khác cho cùng run, `--race-drill` trên `p4h_final`, hoặc (với `p4h_final`) không có `SMOKE_OK.json` của `p4h_final_smoke` cùng mã. Một part chờ tối đa 150 phút cho cổng `src`, 5 phút cho `final-done`; chạy lại cùng part sẽ tiếp tục từ marker.

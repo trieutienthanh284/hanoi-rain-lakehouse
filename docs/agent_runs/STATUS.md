@@ -1,3 +1,27 @@
+# STATUS — P4H H5-prep: pre-registration đánh giá 2026 có model_p4h + job final fit (2026-12-05; trước đó: P4H H4 review)
+
+**Trạng thái (2026-12-05, P4H H5-prep, D257/D258): XONG — PASS; DỪNG chờ người dùng commit + push cây công khai (không dispatch).** Báo cáo: REPORT_P4H §H5-prep (BẢN TỔNG HỢP ở cuối).
+- `configs/eval_2026_p4h_preregistered.yaml` (mới, viết trước mọi dữ liệu 2026): sha256(json.dumps(yaml, sort_keys=True)) = `8eeceb6a45cae936a29cc99d8281eab39b6ee19d0ffd2352ad44c227f4661fb1`; luật R1 (D215, model2 vs v1) / R2 (model_p4h vs v1) / R3 (model_p4h vs model2). D215 không đổi (`06c4131e…`).
+- Mã mới `src/models/p4h_final.py`, `src/models/p4h_final_job.py` (job `p4h_final_smoke` / `p4h_final`; final fit = `p4fg_replay.final_fit` nguyên trạng, spec `hab` 122 cột, vòng = trung vị 2 median_rounds LOSO làm tròn nửa lên); `fetch_run.py` (cài `p4h_final` chỉ vào `models/v2_candidate/model_p4h/`), `train.yml` (2 job + bước riêng). Test dev 8 tệp PASS.
+- Run id: `p4h_final_smoke` `56382df29c75`, `p4h_final` `d06c50445fa9`; P4FG / himawari / sid / `p4h` `c1858f5d8e56` / hid `e5bc12ea4f6b` không đổi. Ước lượng `p4h_final` n = 1 ≈ 98 phút.
+- Chỉ báo cáo: B0 reproduction — sai khác Platt/cut chỉ ở mức epsilon máy (≤ 4,7e-15), 0 hàng yhat khác, ΔCSI 0; IMERG Silver không lưu trường nguồn mưa (chỉ `precipitation_quality_index`), crop Bronze theo mã có đủ `Intermediate/*`.
+
+Điểm tiếp tục: người dùng commit + push cây công khai (lệnh PowerShell ở REPORT_P4H §H5-prep), dispatch `p4h_final_smoke` 1/1 race_drill true (RUNBOOK #11); `p4h_final` 1/1 (#12) chỉ sau khi hub duyệt smoke.
+
+---
+
+# STATUS — P4H H4 review: duyệt run đầy đủ p4h c1858f5d8e56 (2026-12-05; trước đó: P4H H4 fix)
+
+**Trạng thái (2026-12-05, P4H H4 review, D256): XONG — PASS (chỉ sự kiện); DỪNG (không dispatch, không sync).** Báo cáo: REPORT_P4H §H4 (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h4r_*`, mirror `reports/p4h/cloud/p4h/c1858f5d8e56/`.
+- Verify ok: 585 object, 143/143 marker, g001, 0/0/0, không STOP, SELECTION + COMPARE_DONE có, github_sha `780be07f`, parts = 2; amend-check PASS (236), parity 35/35, g2 0, Gold 12 tháng ok.
+- Chọn: sel-a accepted, sel-b accepted, sel-c rejected (ΔPOD 7,6 F0/F30 < −0,02); tái đánh giá độc lập trùng job.
+- **Verdict (pre-registered, verbatim): model_p4h = Model1-B+H-ab.** Shadow gate D189 vs v1 (B) pass (chỉ báo cáo).
+- Chi phí 100,75 phút mỗi part; R2 `lake/v1/` 7,1885 GB.
+
+Điểm tiếp tục: hub + người dùng quyết định bước tiếp theo (H5 / `eval_2026_p4h`, vì có bước được chấp nhận). Agent không viết tệp eval_2026_p4h, không dispatch.
+
+---
+
 # STATUS — P4H H4 fix: b0_reproduction tải OOF của fit chạy ở part kia (2026-12-04; trước đó: P4H H3b-S)
 
 **Trạng thái (2026-12-04, P4H H4 fix, D255): XONG — PASS; DỪNG chờ người dùng commit + push (không dispatch).** Báo cáo: REPORT_P4H §H4-fix (BẢN TỔNG HỢP ở cuối); bằng chứng `reports/p4h/h4_*`.

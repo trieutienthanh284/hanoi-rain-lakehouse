@@ -1,0 +1,118 @@
+# P4H H5-prep — pre-registration of the 2026 retrospective evaluation including model_p4h (TASK_P4H_HIMAWARI.md;
+# configs/model_p4h.yaml pre_registered.eval_2026). Written 2026-12-05, BEFORE any 2026 data has been read, listed or
+# downloaded by this project (no 2026 data exists locally; none is read in H5-prep).
+# HASH-LOCKED: sha256 of json.dumps(<this file parsed with yaml.safe_load>, sort_keys=True).encode() — the same method as
+# D215 (configs/eval_2026_preregistered.yaml). The value is recorded in DECISIONS D257 and published to the public repo.
+# Any change after 2026 data has been seen: STOP and ask.
+# Not a flood model: short-range rain nowcasting; labels are IMERG (satellite estimate), not rain gauges; never a flood
+# probability. configs/eval_2026_preregistered.yaml (D215) is NOT changed and still governs model2 vs v1 (rule R1).
+# All dates and times are quoted strings so that json.dumps of the loaded file is well defined.
+version: "eval-2026-p4h-v1"
+written_utc: "2026-12-05"
+
+references:
+  d215:
+    file: configs/eval_2026_preregistered.yaml
+    sha256_json_sorted: 06c4131e32688e4e25d9216e16513e5a8df57a6dd4201a226fc892a1f26319fe
+    role: "governs model2 vs v1 (rule R1), unchanged"
+  model_p4h_prereg:
+    file: configs/model_p4h.yaml
+    block: pre_registered
+    sha256_json_sorted: c991d8673b8977d00da9da4205edb1557facf8fce56a4ab7a61b100cc9bfa134
+  amendment_1:
+    file: configs/p4h_amendment_1.yaml
+    block: amendment
+    sha256_json_sorted: c19a0d40fd5d944bd19f54215c6ffe7266b732c06e0432529f99600a413644fe
+  h4_run:
+    job: p4h
+    run_id: c1858f5d8e56
+    commit: 780be07f2bc3aa8a2533bf07dc6b41ec92324ee6
+    verdict_verbatim: "model_p4h = Model1-B+H-ab"
+    steps: {h_a: "accepted 13/13", h_b: "accepted 13/13", h_c: "rejected 11/13"}
+    spec: {name: sb, resolved: hab, n_features: 122, composition: "99 B0 + 16 h_a + 7 h_b"}
+    shadow_gate_d189_vs_v1_b: pass
+
+period_utc: ["2026-05-01", "2026-10-31"]
+
+inputs:
+  gsmap_now: "as D215: JAXA archive /now/netcdf (when it is back), same collector, same regional crop and Silver code"
+  nwp: "as D215: Open-Meteo Previous Runs API, *_previous_day1 (set B)"
+  himawari:
+    bucket: noaa-himawari9
+    product: AHI-L2-FLDK-ISatSS
+    variable: Sectorized_CMI
+    channels: [C13, C08]
+    tiles: [T016, T017, T026, T027]
+    silver_code: "the same Silver code: src/ingestion/himawari_backfill.silver_id() must return the sid of the training
+      Silver; if the code (and so the sid) differs: STOP and ask"
+    training_sid: 9a3d4e3b1cb9
+    availability: "configs/model_p4h.yaml pre_registered.availability + amendment 1: a scan with any object latency
+      (LastModified - key_time) > 30 min is UNUSABLE (treated as non-existent)"
+
+version_check_first:                   # before ANY model evaluation; any failure -> stop and report, no evaluation
+  gsmap_now:
+    rule: "if the archived 2026 GSMaP NOW is product version V9 (not V8): stop and report a V8-vs-V9 bias analysis on
+      the overlap period (same pixels, same half-hour slots, rate ratio and wet-quantile ratios) before any model
+      evaluation"
+    expected_version: V8
+    source: "D215 version_check_first, verbatim"
+  himawari:
+    rule: "stop and report before evaluation if ANY of: (1) the satellite/platform is not Himawari-9 (expected global
+      attribute satellite_id = GOES-H9, verbatim as in H0b/H2-S); (2) product, variable, channel, tile layout or
+      scale_factor/add_offset differ from the H0b/H2-S values below; (3) the amendment-1 acceptance on the 2026 used
+      objects fails (among USABLE scans: share of objects with latency > 20 min > 1 %, or any object > 30 min)"
+    expected:
+      satellite_id: GOES-H9
+      tile_offsets_row_col: {T016: [1100, 550], T017: [1100, 1100], T026: [1650, 550], T027: [1650, 1100]}
+      tile_shape: [550, 550]
+      scale_add_offset: {C13: [0.064208984375, 69.0], C08: [0.12353515625, 69.0]}
+    acceptance: {share_over_20_min_max: 0.01, objects_over_30_min_max: 0}
+
+labels:                                # identical to D215
+  primary: imerg_late_v07
+  secondary: imerg_final_v07           # reported separately when available, never mixed with Late in one number
+  gaps: "report coverage per month"
+
+models:
+  official: v1                         # models/v1 (P4B), unchanged
+  challenger_model2: "Model 1-B (D215 candidate), models/v2_candidate/ as installed by p4fg_final"
+  candidate_model_p4h: "Model1-B+H-ab final fit (H5, job p4h_final), models/v2_candidate/model_p4h/"
+  baseline: persistence
+
+evaluation:                            # identical to D215 except the row rule for Himawari
+  pixels: city                         # 47 city pixels, never cut, never downsampled, never weighted
+  frames: [0, 30, 60]
+  thresholds_mm_h: [2.5, 7.6]          # 7.6 descriptive only
+  bootstrap: {block: local_day, resamples: 1000, ci_level: 0.90, seed: 42}
+  cut: "each model's own pre-fixed cut (v1: models/v1 meta; model2: models/v2_candidate meta; model_p4h:
+    models/v2_candidate/model_p4h meta), never re-chosen on 2026"
+  rows: "every (pixel, t0) where the label and the base (set-B) inputs of all models exist"
+  himawari_missing_rows: "NOT excluded: model_p4h predicts with NaN Himawari features, as trained"
+  himawari_reporting: "Himawari coverage per month; report-only metrics on the Himawari-present subset"
+
+decision_rule:
+  r1: "D215 replacement_rule (model2 vs v1), unchanged"
+  r2:
+    candidate: model_p4h
+    reference: v1
+    threshold_mm_h: 2.5
+    every_frame:
+      logloss_diff_ci90_upper_max: 0.0   # upper 90 % CI of (model_p4h - v1) log-loss <= 0
+      csi_diff_ci90_lower_min: -0.005    # lower 90 % CI of (model_p4h - v1) CSI >= -0.005
+      bss_min_exclusive: 0.0             # model_p4h BSS (vs climatology) > 0
+  r3:
+    candidate: model_p4h
+    reference: model2
+    rule: "the same three conditions as r2, every frame, 2.5 mm/h, with model2 in place of v1"
+  outcome:
+    r2_fails: "outcome of R1 alone: model2 if R1 passes, else v1"
+    r2_passes_r1_fails: model_p4h
+    r2_passes_r1_passes: "model_p4h if R3 passes, else model2"
+  heavy_7p6: descriptive_only
+
+report_only:
+  - "IMERG precipitation-source split (only if the source fields are available; H5-prep step 3 feasibility)"
+  - "7.6 mm/h metrics"
+  - "metrics on the Himawari-present subset"
+
+never_used: [event days, Matmo, REPLAY]

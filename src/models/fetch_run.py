@@ -20,6 +20,9 @@
   a few MB per day of crops).
 * P4H H3 jobs p4h_smoke / p4h (src/models/p4h_job.py): mirror only, to reports/p4h/cloud/<job>/<run_id>/ (no model
   install yet; the Gold side table table_v4_him is never under a run prefix).
+* P4H H5 jobs p4h_final_smoke / p4h_final (src/models/p4h_final_job.py): mirrored to reports/p4h/cloud/<job>/<run_id>/;
+  p4h_final_smoke is mirror only; p4h_final installs ONLY under models/v2_candidate/model_p4h/ (never models/v1/, never
+  models/v2_candidate/model1b/ or any other folder).
 """
 from __future__ import annotations
 
@@ -40,11 +43,13 @@ from src.models import himawari_job as HJ  # noqa: E402
 from src.realtime import common as C  # noqa: E402
 
 P4H_JOBS = ("p4h_smoke", "p4h")      # = src/models/p4h_job.JOBS (literal: no LightGBM import here)
+P4H_FINAL_JOBS = ("p4h_final_smoke", "p4h_final")   # = src/models/p4h_final_job.JOBS (literal)
 MIRROR_ONLY_JOBS = ("p4b_smoke", "p4b_post", "p4d", "p4d_smoke", "p4e_smoke", "p4fg_smoke", "p4fg", "nwpconv_backfill",
-                    *HJ.JOBS, *P4H_JOBS)   # outputs stay in the mirror; never installed (D101)
+                    *HJ.JOBS, *P4H_JOBS, "p4h_final_smoke")   # outputs stay in the mirror; never installed (D101)
 INSTALL_PREFIXES = ("models/", "data/gold/met_training/pilot_v0/preds/", "reports/p4a/runs/")
 # P4F/P4G: p4fg_final installs only the v2 candidate models (models/v1/ and everything else stay untouched)
-JOB_INSTALL_PREFIXES = {"p4fg_final": ("models/v2_candidate/",)}
+# P4H H5: p4h_final installs only model_p4h (models/v1/, models/v2_candidate/model1b/ and the rest stay untouched)
+JOB_INSTALL_PREFIXES = {"p4fg_final": ("models/v2_candidate/",), "p4h_final": ("models/v2_candidate/model_p4h/",)}
 
 
 def _sha(b: bytes) -> str:
@@ -52,7 +57,7 @@ def _sha(b: bytes) -> str:
 
 
 def mirror_dir(dest: Path, job: str, run_id: str) -> Path:
-    if job in HJ.JOBS + P4H_JOBS:
+    if job in HJ.JOBS + P4H_JOBS + P4H_FINAL_JOBS:
         return dest / "reports" / "p4h" / "cloud" / job / run_id
     return dest / "reports" / job / "cloud" / run_id
 
@@ -61,6 +66,9 @@ def open_store_for(spec: str, job: str):
     if job in P4H_JOBS:
         from src.models import p4h_job as PJ
         return PJ.open_job_store(spec, job)
+    if job in P4H_FINAL_JOBS:
+        from src.models import p4h_final_job as PFJ
+        return PFJ.open_job_store(spec, job)
     return HJ.open_job_store(spec, job) if job in HJ.JOBS else CT.open_run_store(spec, job)
 
 
@@ -164,7 +172,7 @@ def copy_figs(dest: Path, job: str, run_id: str, phase: str = "p4e") -> list[str
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--job", required=True, choices=CT.JOBS + HJ.JOBS + P4H_JOBS)
+    ap.add_argument("--job", required=True, choices=CT.JOBS + HJ.JOBS + P4H_JOBS + P4H_FINAL_JOBS)
     ap.add_argument("--run-id", default="latest")
     ap.add_argument("--store", default="r2")
     ap.add_argument("--dest-root", default=None, help="tests only: install below this directory instead of the repo")
