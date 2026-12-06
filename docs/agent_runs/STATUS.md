@@ -1,3 +1,16 @@
+# STATUS — P4H H6-approve: người dùng duyệt gói REPLAY pkg=2026-12 (2026-12-06; trước đó: P4H H6-review)
+
+**Trạng thái (2026-12-06, P4H H6-approve, D263): XONG — PASS (1 NEEDS_REVIEW không chặn); DỪNG (không dispatch).** Báo cáo: REPORT_P4H §H6-approve; bằng chứng `reports/p4h/h6_review/h6_approve_result.json`.
+- Kiểm đầu: hai dòng §8 "Approved for P4H H6 package approval (user, 2026-12-06)" và "Approved for P4H H6-review (user, 2026-12-06)" có mặt.
+- Người dùng chọn A1 (icon 2025-05-01 giữ nguyên, ghi tài liệu) + B1 (dung lượng R2 theo số suy ra); gói `pkg=2026-12` của h6 `fdf02cc8a32a` ĐÃ DUYỆT.
+- `PKG_READY.json` (613 B) = bản mirror từng byte; run_id/package đúng; `smoke` = false. S = sha256 byte thô = `3fd98f228e1a2f6c065829ebf45e314d1528e59e8ac3c06010f46ba2caf8e789`.
+- Đã ghi đúng một object `lake/v1/runs/h6/fdf02cc8a32a/PKG_APPROVED.json` (put-if-absent, `uploaded`, 385 B, sha256 `9afff3be…`); đọc lại khớp. `h6_job.check_publish` chỉ đọc: PASS, 189 tệp (185 + 3 phụ + manifest), 0 sai khác.
+- NEEDS_REVIEW (không chặn): prompt ghi "không có khoá smoke", tệp có `"smoke": false`; agent hiểu là "không phải gói smoke" (D263 (4)).
+
+Điểm tiếp tục: người dùng dispatch `h6_publish` (RUNBOOK #15) run id `0a442075d180` → `lake/v1/serving/replay/pkg=2026-12/`. Web phải hiện ghi chú icon cho ngày 2025-05-01 (D263 (1)).
+
+---
+
 # STATUS — P4H H6 code: gói REPLAY cả mùa pkg=2026-12 (2026-12-05; trước đó: P4H H5 review)
 
 **Trạng thái (2026-12-05, P4H H6 code, D261): XONG — PASS (1 NEEDS_REVIEW không chặn); DỪNG chờ người dùng commit + push cây công khai (không dispatch).** Báo cáo: REPORT_P4H §H6-code (BẢN TỔNG HỢP ở cuối); kiểm kê `reports/p4h/h6_inventory.json`.
