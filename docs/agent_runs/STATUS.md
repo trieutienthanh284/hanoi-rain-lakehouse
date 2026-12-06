@@ -1,3 +1,23 @@
+# STATUS — Phiên 5: P4H-IR khối IR-1b — TASK v2 + D265 + đồng bộ công khai (2026-12-07; trước đó: D264 + P4H-IR probe)
+
+**Trạng thái (2026-12-07, P4H-IR IR-1b, D265): XONG — xem `reports/p4h_ir/ir1/recheck.md`, `reports/p4h_ir/ir1/sync.txt`; DỪNG.**
+- `docs/agent_runs/TASK_P4H_IR.md` v2 (sha256 `0c56574e…75e8`, 10 494 byte) thay v1 (`a9151055…`, chưa công bố); 4 dẫn chiếu đã sửa kiểm lại chỉ đọc: OK.
+- Chưa tính chỉ số nào; không đọc data/; baseline D264 giữ nguyên.
+
+Điểm tiếp tục: chờ hub OK để người dùng commit + push TASK v2 (cùng DECISIONS/STATUS) trên cây công khai; tiếp theo khối IR-2 (chạy script P4H-IR) cần dòng phê duyệt mới.
+
+---
+
+# STATUS — Phiên 5: D264 baseline + P4H-IR probe (2026-12-07; trước đó: P4H H6-approve)
+
+**Trạng thái (2026-12-07, D264 + P4H-IR probe): XONG — NEEDS_REVIEW; DỪNG. Xem `reports/p4h_ir/probe/summary.md`.**
+- Baseline mới D264 (thay D259): dev HEAD `67429465655fbf948eb143af8a71c36e60ca2bef` + index rỗng, nhánh `feat/met-dataset`, không push. Mọi khối agent kiểm baseline này ở đầu và cuối khối.
+- P4H-IR probe (CHỈ kiểm kê dữ liệu, không tính chỉ số kỹ năng, không ghép OOF với nhãn/trường nguồn): Bronze IMERG regional (Final/Late V07B), trường IR/MW/nguồn, cấu trúc OOF H4 `c1858f5d8e56`, R2 LIST-ONLY.
+
+Điểm tiếp tục: hub đọc `reports/p4h_ir/probe/summary.md`; task P4H-IR (phân tầng theo nguồn IMERG) cần task + dòng phê duyệt mới. DECISIONS/STATUS chưa đồng bộ sang cây công khai (không sync trong khối này).
+
+---
+
 # STATUS — P4H H6-approve: người dùng duyệt gói REPLAY pkg=2026-12 (2026-12-06; trước đó: P4H H6-review)
 
 **Trạng thái (2026-12-06, P4H H6-approve, D263): XONG — PASS (1 NEEDS_REVIEW không chặn); DỪNG (không dispatch).** Báo cáo: REPORT_P4H §H6-approve; bằng chứng `reports/p4h/h6_review/h6_approve_result.json`.
