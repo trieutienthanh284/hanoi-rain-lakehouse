@@ -1,3 +1,24 @@
+# STATUS — Phiên 5: P4H-IR khối IR-3 — D266 + đồng bộ công khai kết quả + đo R2 (2026-12-07; trước đó: IR-2)
+
+**Trạng thái (2026-12-07, P4H-IR IR-3, D266): NEEDS_REVIEW — D266 + danh sách công bố + quét xong; bước chép sang cây công khai và đo R2 CHƯA chạy (bộ phân loại quyền auto-mode của Claude Code chặn cả hai lệnh; không có tệp nào được chép, không có request R2 nào). Xem `reports/p4h_ir/ir3/`.**
+- IR-2 XONG và hub duyệt PASS (D266): chính 2,5 = MAINLY_REAL (3/3 lead), phụ 7,6 = MIXED; baseline D264 giữ nguyên.
+- IR-3: 12 tệp (DECISIONS, STATUS, 10 tệp kết quả reports/p4h_ir/) trong `reports/p4h_ir/publish_paths_ir3.txt`; dry run sync_public = 10 added + 2 changed; quét: 0 bí mật/PII, 0 đường dẫn tuyệt đối (`reports/p4h_ir/ir3/scan_review.md`); CHƯA chép; R2 `lake/v1/`: script LIST-ONLY `reports/r2_measure/r2_measure.py` đã viết, chưa chạy.
+
+Điểm tiếp tục: (1) người dùng cho phép (hoặc tự chạy) `scripts/publish/sync_public.py --dst D:/hanoi-rain-lakehouse-public --paths reports/p4h_ir/publish_paths_ir3.txt` và `.venv/Scripts/python.exe reports/r2_measure/r2_measure.py` (LIST-ONLY); sau khi chép, STATUS ở cây công khai sẽ chứa đúng nội dung này; (2) chờ hub OK để người dùng commit + push cây công khai (kết quả P4H-IR); không đổi mô hình/gói REPLAY.
+
+---
+
+# STATUS — Phiên 5: P4H-IR khối IR-2 — chạy kiểm toán chung nguồn IR (2026-12-07; trước đó: IR-1b)
+
+**Trạng thái (2026-12-07, P4H-IR IR-2): XONG — PASS; DỪNG. Báo cáo `reports/p4h_ir/REPORT_P4H_IR.md`.**
+- TASK v2 sha256 `0c56574e…75e8` (công khai cfab7e0); baseline D264 giữ nguyên.
+- Cổng: selftest 22/22; alignment 100 % (6 ô); parity 648 ô, max |diff| 2,22e-16; IR dương tính @2,5 = 6 991 mỗi lead → không fallback.
+- Phán quyết chính 2,5: MAINLY_REAL (3/3 lead); phụ 7,6: MIXED. Đỉnh RSS 0,367 GB (lần 4; lần 1–3 dừng bởi cổng RSS, chỉ sửa vệ sinh bộ nhớ của script).
+
+Điểm tiếp tục: chờ hub + người dùng xem REPORT_P4H_IR.md (chỉ quyết định cách viết P4H trong luận văn); không đổi mô hình/gói; DECISIONS/STATUS chưa sync.
+
+---
+
 # STATUS — Phiên 5: P4H-IR khối IR-1b — TASK v2 + D265 + đồng bộ công khai (2026-12-07; trước đó: D264 + P4H-IR probe)
 
 **Trạng thái (2026-12-07, P4H-IR IR-1b, D265): XONG — xem `reports/p4h_ir/ir1/recheck.md`, `reports/p4h_ir/ir1/sync.txt`; DỪNG.**

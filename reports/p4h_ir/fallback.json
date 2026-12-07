@@ -1,0 +1,15 @@
+{
+ "rule_text_TASK_s2_3": "Fallback (pre-set): if the IR stratum has fewer than 100 positives at 2.5 at ANY lead (pooled over both folds), the verdict uses IR' = (MWprecipSource == 0 and IRinfluence > 0) and MORPH' = (MWprecipSource == 0 and IRinfluence == 0) for ALL cells; both definitions are reported. The fallback is decided only from positive counts, before any skill metric of the strata is looked at (the script must compute and log the counts first).",
+ "ir_positives_2p5_by_lead_pooled_folds": {
+  "0": 6991,
+  "30": 6991,
+  "60": 6991
+ },
+ "min_positives": 100,
+ "fallback_applies": false,
+ "verdict_strata": [
+  "MW",
+  "IR"
+ ],
+ "decided_before_any_stratified_skill_metric": true
+}

@@ -1,0 +1,87 @@
+{
+ "tolerance_mm_h": 0.001,
+ "rule": "match >= 99.9% of eval rows per (fold, lead) and 100% of rows with label_rate_mm_h >= 2.5 (TASK \u00a72.2)",
+ "cells": {
+  "2024_lead0": {
+   "rows": 415104,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 25360,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  },
+  "2024_lead30": {
+   "rows": 415057,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 25360,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  },
+  "2024_lead60": {
+   "rows": 415010,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 25360,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  },
+  "2025_lead0": {
+   "rows": 345168,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 22962,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  },
+  "2025_lead30": {
+   "rows": 345121,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 22922,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  },
+  "2025_lead60": {
+   "rows": 345074,
+   "match_rate": 1.0,
+   "rows_label_ge_2p5": 22892,
+   "match_rate_label_ge_2p5": 1.0,
+   "mismatches": 0,
+   "max_absdiff": 0.0,
+   "label_sources": [
+    "imerg_final"
+   ],
+   "pass": true,
+   "first_mismatches": []
+  }
+ },
+ "pass": true,
+ "bronze_days": 337,
+ "bronze_missing_days": []
+}
