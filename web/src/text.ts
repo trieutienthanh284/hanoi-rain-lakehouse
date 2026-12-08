@@ -84,3 +84,11 @@ export const AREA_FRAME_LABELS = ['Nay', '+30', '+60'] as const;
 
 export const BASEMAP_ATTRIBUTION =
   'Bản đồ nền: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)';
+
+// Lớp "Điểm có nguy cơ úng ngập" (ngưỡng tạm thời, public/data/flood_points_rules.json).
+export const FP_LAYER_LABEL = 'Điểm có nguy cơ úng ngập';
+export const FP_NOTE = 'Cảnh báo tại các điểm ngập đã biết, ngưỡng tạm thời; không có icon ≠ không ngập.';
+export const FP_NEXT_LABEL = 'Đến mốc có cảnh báo tiếp theo';
+export const FP_ATTRIBUTION =
+  'Danh sách điểm ngập: Sở Xây dựng / Công ty Thoát nước Hà Nội (qua báo chí), TT Dự báo KTTV quốc gia, báo chí; toạ độ © OpenStreetMap contributors (Nominatim, ODbL)';
+export const FP_KIND_TEXT: Record<string, string> = { point: 'điểm', segment: 'đoạn đường', underpass: 'hầm chui' };

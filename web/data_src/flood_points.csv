@@ -1,0 +1,47 @@
+point_id,name,ward,kind,trigger_class,trigger_source,pre_2025_season,first_seen,last_seen,n_events,sources,lat,lon,geom_status
+EXAMPLE-01,VÍ DỤ (bị bỏ qua khi build) — điểm trũng A,Phường Ví Dụ,point,50-70,ví dụ: danh sách điểm úng ngập của đơn vị thoát nước,true,2023-06-01,2025-09-30,3,https://example.org/vi-du-1 | https://example.org/vi-du-2,21.0300,105.8500,ok
+EXAMPLE-02,VÍ DỤ (bị bỏ qua khi build) — đoạn đường B,Phường Ví Dụ,segment,70-100,ví dụ: bản tin báo chí,false,2025-08-26,2025-08-26,1,https://example.org/vi-du-3,21.0000,105.8000,ok
+EXAMPLE-03,VÍ DỤ (bị bỏ qua khi build) — hầm chui C,Phường Ví Dụ,underpass,>100,ví dụ: thông báo của TT Dự báo KTTV quốc gia,true,2024-09-08,2024-09-08,1,https://example.org/vi-du-4,21.0100,105.7900,ok
+EXAMPLE-04,VÍ DỤ (bị bỏ qua khi build) — chưa rõ ngưỡng,Phường Ví Dụ,point,unknown,ví dụ: chưa có ngưỡng,false,2025-10-07,2025-10-07,1,https://example.org/vi-du-5,,,
+EXAMPLE-05,VÍ DỤ (bị bỏ qua khi build) — chưa geocode được,Xã Ví Dụ,point,unknown,ví dụ: tên không tìm thấy trên OSM,false,2025-09-30,2025-09-30,1,https://example.org/vi-du-6,,,unresolved
+N001,Đường Thụy Khuê,,segment,unknown,news.json (seed),true,2023-09-14,2023-09-14,1,https://nhandan.vn/ha-noi-tiep-tuc-co-mua-vua-mua-to-va-dong-post772459.html,,,ok
+N002,Đường Nguyễn Trãi,,segment,unknown,news.json (seed),true,2023-09-28,2023-09-28,1,https://e.vnexpress.net/news/environment/hanoi-streets-turn-rivers-amid-non-stop-downpours-4658454.html,,,ok
+N003,Đường Nguyễn Xiển,,segment,unknown,news.json (seed),true,2023-09-28,2023-09-28,1,https://e.vnexpress.net/photo/traffic/chaos-on-hanoi-roads-amid-non-stop-downpours-4658474.html | https://vnexpress.net/mua-lon-duong-pho-ha-noi-chim-trong-bien-nuoc-4658386.html,,,ok
+N004,Phố Quan Nhân,,segment,unknown,news.json (seed),true,2024-05-12,2024-05-12,1,https://www.sggp.org.vn/ha-noi-mua-to-gay-ngap-co-noi-mat-dien-post739533.html,,,ok
+N005,Phố Bùi Xương Trạch,,segment,unknown,news.json (seed),true,2024-05-30,2024-05-30,1,https://nhandan.vn/mua-cuc-bo-gio-tan-tam-ha-noi-xuat-hien-ung-ngap-nhe-post811923.html,,,ok
+N006,Phố Phan Văn Trường,,segment,unknown,news.json (seed),true,2024-07-23,2024-07-23,1,https://news.tuoitre.vn/prolonged-downpour-submerges-parts-of-hanoi-causes-traffic-chaos-10381117.htm,,,ok
+N007,Phố Đàm Quang Trung,,segment,unknown,news.json (seed),true,2024-07-24,2024-07-24,1,https://tuoitre.vn/duong-ha-noi-ngap-sau-tu-sang-nhieu-nguoi-phai-xin-nghi-lam-20240724092054009.htm,,,ok
+N008,Đường Nguyễn Tuân,,segment,unknown,news.json (seed),true,2024-08-22,2024-08-22,1,https://dtinews.dantri.com.vn/print/20240823095439430.htm,,,ok
+N009,Đại lộ Thăng Long,,segment,unknown,news.json (seed),true,2024-09-09,2024-09-09,1,https://news.tuoitre.vn/heavy-rain-triggers-traffic-chaos-in-hanoi-10381877.htm,,,ok
+N010,Phố Trần Bình,,segment,unknown,news.json (seed),true,2024-09-09,2024-09-09,1,https://news.tuoitre.vn/heavy-rain-triggers-traffic-chaos-in-hanoi-10381877.htm,,,ok
+N011,Ngõ 176 Nghi Tàm,,segment,unknown,news.json (seed),true,2024-09-10,2024-09-10,1,https://vnexpress.net/chay-lut-ven-song-hong-4790961.html,,,unresolved
+N012,Phường Yên Phụ,Phường Yên Phụ,point,unknown,news.json (seed),true,2024-09-10,2024-09-10,1,https://vnexpress.net/chay-lut-ven-song-hong-4790961.html,,,unresolved
+N013,Phố Tông Đản,,segment,unknown,news.json (seed),true,2024-09-11,2024-09-11,1,https://e.vnexpress.net/evolution/environment/hanoi-records-widespread-flooding-in-wake-of-typhoon-yagi-4791531.html,,,ok
+N014,Phố Tố Hữu,,segment,unknown,news.json (seed),true,2024-09-16,2024-09-16,1,https://baoquocte.vn/hang-chuc-tuyen-pho-ha-noi-bien-thanh-song-trong-ngay-dau-tuan-286490.html,,,ok
+N015,Đường Nguyễn Trãi,,segment,unknown,news.json (seed),false,2025-08-25,2025-08-25,1,https://news.tuoitre.vn/flooding-from-storm-kajiki-paralyzes-traffic-in-hanoi-103250826101819915.htm,,,ok
+N016,Đường Trường Chinh,,segment,unknown,news.json (seed),false,2025-08-25,2025-08-25,1,https://e.vnexpress.net/report/traffic/trees-uprooted-traffic-stalled-as-heavy-rains-flood-hanoi-streets-in-typhoon-kajiki-s-wake-4931465.html,,,ok
+N017,Đường Lương Thế Vinh,,segment,unknown,news.json (seed),false,2025-08-26,2025-08-26,1,https://news.tuoitre.vn/flooding-from-storm-kajiki-paralyzes-traffic-in-hanoi-103250826101819915.htm,,,ok
+N018,Khu đô thị Văn Phú,Phường Kiến Hưng,point,unknown,news.json (seed),false,2025-08-26,2025-08-26,1,https://daibieunhandan.vn/ha-noi-ngap-sau-do-anh-huong-bao-nhieu-truong-cho-hoc-sinh-nghi-hoc-10384682.html,,,unresolved
+N019,Phố Dương Đình Nghệ,,segment,unknown,news.json (seed),false,2025-08-26,2025-08-26,1,https://vnexpress.net/vi-sao-ha-noi-ngap-keo-dai-4931898.html,,,ok
+N020,Phường Cầu Giấy,Phường Cầu Giấy,point,unknown,news.json (seed),false,2025-08-26,2025-08-26,1,https://vnexpress.net/vi-sao-ha-noi-ngap-keo-dai-4931898.html,,,ok
+N021,Đường Hoàng Tùng,Xã An Khánh,segment,unknown,news.json (seed),false,2025-09-30,2025-09-30,1,https://tuoitre.vn/mua-suot-dem-sang-nay-nhieu-tuyen-duong-ha-noi-bat-dau-ngap-20250930080001006.htm,,,ok
+N022,Đường Xuân Đỉnh,,segment,unknown,news.json (seed),false,2025-09-30,2025-09-30,1,https://tuoitre.vn/mua-suot-dem-sang-nay-nhieu-tuyen-duong-ha-noi-bat-dau-ngap-20250930080001006.htm,,,ok
+N023,Phố Cao Bá Quát,,segment,unknown,news.json (seed),false,2025-09-30,2025-09-30,1,https://daidoanket.vn/22h-ngay-30-9-ha-noi-van-con-rat-nhieu-diem-ngap-do-mua-bao.html,,,ok
+N024,Phố Trần Bình,,segment,unknown,news.json (seed),false,2025-09-30,2025-09-30,1,https://daidoanket.vn/22h-ngay-30-9-ha-noi-van-con-rat-nhieu-diem-ngap-do-mua-bao.html,,,ok
+N025,Đường Kim Mã - Liễu Giai,,segment,unknown,news.json (seed),false,2025-09-30,2025-09-30,1,https://znews.vn/nhung-noi-chua-bao-gio-ngap-o-ha-noi-tro-thanh-bien-nuoc-post1589607.html,,,unresolved
+N026,Đường 70,,segment,unknown,news.json (seed),false,2025-10-01,2025-10-01,1,https://voh.com.vn/xa-hoi/ha-noi-sang-110-con-hon-20-diem-ngap-sau-mua-lon-623910.html,,,ok
+N027,Đường Phạm Hùng,,segment,unknown,news.json (seed),false,2025-10-01,2025-10-01,1,https://voh.com.vn/xa-hoi/ha-noi-sang-110-con-hon-20-diem-ngap-sau-mua-lon-623910.html,,,ok
+N028,Lê Đức Thọ qua sân Mỹ Đình,,point,unknown,news.json (seed),false,2025-10-01,2025-10-01,1,https://voh.com.vn/xa-hoi/ha-noi-sang-110-con-hon-20-diem-ngap-sau-mua-lon-623910.html,,,unresolved
+N029,ngã ba Xa La,,point,unknown,news.json (seed),false,2025-10-01,2025-10-01,1,https://thanhtra.com.vn/moi-truong-9DBF44B9E/ha-noi-ngap-ung-dien-rong-vi-sao-fd59cc570.html,,,unresolved
+N030,Đường Châu Văn Liêm,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://daibieunhandan.vn/ha-noi-mua-lon-ngay-7-10-nhieu-tuyen-pho-lai-thanh-bien-nuoc-giao-thong-te-liet-10389403.html,,,ok
+N031,Đường Phạm Hùng,Phường Từ Liêm,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,ok
+N032,Ngã ba phố Phúc La - Cầu Bươu,Phường Hà Đông,point,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,unresolved
+N033,Phố Bùi Xương Trạch,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://nhandan.vn/ocop/ha-noi-mua-dien-rong-nhieu-diem-ung-ngap-luc-luong-chuc-nang-tang-cuong-ung-truc-bao-dam-an-toan-post913434.html | https://thoibaotaichinhvietnam.vn/hau-bao-so-11-matmo-mua-lon-don-dap-sang-710-ha-noi-phat-sinh-cac-diem-ung-nuoc-184518.html,,,ok
+N034,Phố Cửa Quán,Phường Kiến Hưng,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,ok
+N035,Phố Đội Cấn,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,ok
+N036,Phố Kim Mã Thượng,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,ok
+N037,Phố Mạc Thị Bưởi,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://nhandan.vn/ocop/ha-noi-mua-dien-rong-nhieu-diem-ung-ngap-luc-luong-chuc-nang-tang-cuong-ung-truc-bao-dam-an-toan-post913434.html,,,ok
+N038,Phố Tố Hữu,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://vietnamnet.vn/mua-du-doi-suot-dem-ha-noi-lai-ngap-nang-o-nhieu-tuyen-pho-2449371.html,,,ok
+N039,Bến xe Mỹ Đình,,point,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://news.tuoitre.vn/hanoi-residents-struggle-as-heavy-overnight-rain-floods-streets-103251007145302464.htm,,,ok
+N040,Đường Xuân Đỉnh,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://news.tuoitre.vn/hanoi-residents-struggle-as-heavy-overnight-rain-floods-streets-103251007145302464.htm,,,ok
+N041,Phố Xuân La,,segment,unknown,news.json (seed),false,2025-10-07,2025-10-07,1,https://news.tuoitre.vn/hanoi-residents-struggle-as-heavy-overnight-rain-floods-streets-103251007145302464.htm,,,ok
