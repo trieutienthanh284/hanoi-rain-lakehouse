@@ -1,3 +1,13 @@
+# STATUS — Phiên 5: khối chốt F1 — baseline mới D270 sau dev checkpoint 5, kiểm push, đóng test chập chờn, hướng Phiên 6 Web (2026-12-08; trước đó: C1)
+
+**Trạng thái (2026-12-08, F1, D270): Phiên 5 ĐÃ ĐÓNG, chờ báo cáo hub. Baseline mới D270 (thay D264): HEAD `91222d53ad3dbcb7d8161f97a6833b934bf3f27f` + index rỗng, nhánh `feat/met-dataset`; không có ref theo dõi từ xa cho `feat/met-dataset` (chỉ ref cục bộ). Test chập chờn đóng theo phương án A. Sync công khai: CHỈ dry run (`reports/session5/f1_dryrun.txt`).**
+- Mọi khối agent từ nay kiểm baseline D270 ở đầu và cuối khối.
+- Tài liệu giảng viên (mục 6) tạm bỏ; sản phẩm cuối = web, làm ở Phiên 6.
+
+Điểm tiếp tục: (1) người dùng chạy bản chép thật `.venv/Scripts/python.exe scripts/publish/sync_public.py --dst D:/hanoi-rain-lakehouse-public --paths reports/session5/f1_publish_paths.txt`; (2) tiếp theo = Phiên 6 Web: đọc `claude/WEB_DESIGN_V1.md`, `claude/WEB_SYSTEM_DESIGN_V1.md`, `docs/metadata/datasets/replay.yaml`; cần task + dòng phê duyệt mới.
+
+---
+
 # STATUS — Phiên 5: dọn dẹp khối C1 — upload-artifact@v6, sửa RedactingStream, chẩn đoán test chập chờn, luật ước phút runner, D269 (2026-12-08; trước đó: M1 + M1b)
 
 **Trạng thái (2026-12-08, C1, D269): C1 XONG — `train.yml` upload-artifact@v4 → @v6; `RedactingStream.flush` bỏ qua khi stream trong đã đóng + test hồi quy (fail mã cũ / pass mã mới); 19 tệp test liên quan PASS từng tệp; test `test_p4h_final::test_smoke_then_final_synthetic` 10/10 PASS (không tái hiện, chẩn đoán `reports/cleanup/c1/flaky_diagnosis.md`, CHƯA sửa); RUNBOOK thêm luật ước phút runner; run id không đổi (`reports/cleanup/c1/runids_check.txt`). Sync công khai: CHỈ dry run (`reports/cleanup/c1/dryrun.txt`).**
