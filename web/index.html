@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Replay dự báo tức thời mưa (theo ước lượng vệ tinh IMERG) cho Hà Nội, mùa mưa 2025." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1C5 6 3 8.5 3 10.5a5 5 0 0 0 10 0C13 8.5 11 6 8 1z' fill='%232171b5'/%3E%3C/svg%3E" />
+    <title>Mưa Hà Nội — dự báo tức thời mưa (replay 2025)</title>
+  </head>
+  <body>
+    <div id="app">
+      <header id="banner" role="note"></header>
+      <main id="layout">
+        <section id="mapwrap">
+          <div id="map" aria-label="Bản đồ xác suất mưa"></div>
+          <div id="search" class="card"></div>
+          <div id="mapctl" class="card"></div>
+          <div id="legend" class="card"></div>
+          <div id="status" class="card" hidden></div>
+        </section>
+        <aside id="panel">
+          <button id="drawer-handle" aria-label="Mở/đóng bảng thông tin"><span></span></button>
+          <div id="clock"></div>
+          <nav id="tabs" role="tablist"></nav>
+          <div id="tabbody"></div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
