@@ -3,7 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 import { circlePolygon, circleStat, circleWeights, type CellWeight, type CircleStat } from './circle';
 import { cellBounds } from './grid';
-import { BINS, fieldSize, renderField, type FieldExtent } from './field';
+import { BINS, binOf, fieldSize, renderField, type FieldExtent } from './field';
 import {
   DayStore,
   FRAMES,
@@ -61,6 +61,7 @@ const state = {
   tab: 'area' as Tab,
   playing: false,
   bannerOpen: false,
+  explainOpen: false,
 };
 
 let manifest: Manifest;
@@ -164,6 +165,23 @@ const FALLBACK_STYLE: maplibregl.StyleSpecification = {
   layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f1f5f9' } }],
 };
 
+/** Làm dịu nền positron: ẩn số hiệu đường / POI / nhà, nhãn còn lại nhạt hơn để không đè lớp mưa. */
+const HIDE_SYMBOL = /shield|ref|poi|housenumber|aerodrome|airport|rail|transit|oneway|building|water_name_line/i;
+function quietStyle(style: maplibregl.StyleSpecification): maplibregl.StyleSpecification {
+  for (const l of style.layers) {
+    if (l.type !== 'symbol') continue;
+    const tf = JSON.stringify(l.layout?.['text-field'] ?? '');
+    if (HIDE_SYMBOL.test(l.id) || /"ref"|\{ref\}/.test(tf)) {
+      l.layout = { ...l.layout, visibility: 'none' };
+      continue;
+    }
+    const minor = /road|highway|street|path|transportation/i.test(l.id);
+    l.paint = { ...l.paint, 'text-opacity': minor ? 0.45 : 0.72, 'icon-opacity': 0.5 };
+    if (minor) l.minzoom = Math.max(l.minzoom ?? 0, 12);
+  }
+  return style;
+}
+
 /** Style OpenFreeMap positron; nếu không tải được thì nền trơn để lớp mưa vẫn hiện. */
 async function loadStyle(): Promise<string | maplibregl.StyleSpecification> {
   try {
@@ -172,7 +190,7 @@ async function loadStyle(): Promise<string | maplibregl.StyleSpecification> {
     const r = await fetch(STYLE_URL, { signal: ctl.signal });
     clearTimeout(to);
     if (!r.ok) throw new Error(String(r.status));
-    return (await r.json()) as maplibregl.StyleSpecification;
+    return quietStyle((await r.json()) as maplibregl.StyleSpecification);
   } catch {
     console.info('Không tải được bản đồ nền OpenFreeMap; dùng nền trơn.');
     return FALLBACK_STYLE;
@@ -187,9 +205,11 @@ async function initMap(boundary: GeoFeature[], wardFc: { features: GeoFeature[] 
     zoom: window.innerWidth < 760 ? 8.4 : 9.3,
     minZoom: 7,
     maxZoom: 15,
-    attributionControl: { compact: true, customAttribution: T.BASEMAP_ATTRIBUTION },
+    attributionControl: false,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  // ghi nguồn đặt góc trên phải (dưới nút zoom) để không bị dock thời gian che
+  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: T.BASEMAP_ATTRIBUTION }), 'top-right');
   map.on('error', (e) => console.warn('map:', e.error?.message ?? e));
   map.on('load', () => {
     for (const k of ['possible', 'high', 'imerg'] as const) map.addImage(`icon-${k}`, drawIcon(k), { pixelRatio: 2 });
@@ -205,34 +225,34 @@ async function initMap(boundary: GeoFeature[], wardFc: { features: GeoFeature[] 
     const c = fieldCoords();
     map.addSource('field', { type: 'image', url: blankPng(), coordinates: c });
     map.addLayer(
-      { id: 'field', type: 'raster', source: 'field', paint: { 'raster-opacity': 0.62, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } },
+      { id: 'field', type: 'raster', source: 'field', paint: { 'raster-opacity': 0.5, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } },
       firstSymbol,
     );
     map.addSource('mask', {
       type: 'geojson',
       data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [world, ...holes] } },
     });
-    map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#e5e7eb', 'fill-opacity': 0.62 } }, firstSymbol);
+    map.addLayer({ id: 'mask', type: 'fill', source: 'mask', paint: { 'fill-color': '#e2e8f0', 'fill-opacity': 0.55 } }, firstSymbol);
     map.addSource('wards', { type: 'geojson', data: wardFc as unknown as GeoJSON.FeatureCollection });
     map.addLayer({
       id: 'wards-line',
       type: 'line',
       source: 'wards',
       minzoom: 10.5,
-      paint: { 'line-color': '#64748b', 'line-width': 0.5, 'line-opacity': 0.5 },
+      paint: { 'line-color': '#94a3b8', 'line-width': 0.5, 'line-opacity': 0.45 },
     });
     map.addSource('boundary', { type: 'geojson', data: { type: 'FeatureCollection', features: boundary } as unknown as GeoJSON.FeatureCollection });
-    map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': '#1e3a8a', 'line-width': 1.6 } });
+    map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': '#1e3a8a', 'line-width': 1.4, 'line-opacity': 0.7 } });
     map.addSource('circle', { type: 'geojson', data: emptyFc() });
-    map.addLayer({ id: 'circle-fill', type: 'fill', source: 'circle', paint: { 'fill-color': '#0f172a', 'fill-opacity': 0.05 } });
+    map.addLayer({ id: 'circle-fill', type: 'fill', source: 'circle', paint: { 'fill-color': '#1e3a8a', 'fill-opacity': 0.06 } });
     map.addLayer({
       id: 'circle-line',
       type: 'line',
       source: 'circle',
-      paint: { 'line-color': '#0f172a', 'line-width': 2, 'line-dasharray': [2, 1.5] },
+      paint: { 'line-color': '#1e3a8a', 'line-width': 2, 'line-dasharray': [3, 2] },
     });
     map.addSource('maxcell', { type: 'geojson', data: emptyFc() });
-    map.addLayer({ id: 'maxcell', type: 'line', source: 'maxcell', paint: { 'line-color': '#dc2626', 'line-width': 1.5 } });
+    map.addLayer({ id: 'maxcell', type: 'line', source: 'maxcell', paint: { 'line-color': '#94a3b8', 'line-width': 1.5, 'line-opacity': 0.4, 'line-dasharray': [2, 2] } });
     map.addSource('icons', { type: 'geojson', data: emptyFc() });
     map.addLayer({
       id: 'icons-gc',
@@ -263,9 +283,11 @@ async function initMap(boundary: GeoFeature[], wardFc: { features: GeoFeature[] 
       id: 'center',
       type: 'circle',
       source: 'center',
-      paint: { 'circle-radius': 5, 'circle-color': '#0f172a', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 },
+      paint: { 'circle-radius': 5, 'circle-color': '#1e3a8a', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 },
     });
     mapReady = true;
+    // ghi nguồn gọn (nút ⓘ) ngay từ đầu, bấm để mở
+    document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     if (state.sel) map.jumpTo({ center: [state.sel.lon, state.sel.lat] });
     update();
   });
@@ -331,6 +353,8 @@ function drawIcons(f: Frames | null, slot: number) {
   (map.getSource('icons') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
 }
 
+let rLabel: maplibregl.Marker | undefined;
+
 function drawSelection(stat: CircleStat | null) {
   if (!mapReady) return;
   const sel = state.sel;
@@ -341,9 +365,20 @@ function drawSelection(stat: CircleStat | null) {
     circle.setData(emptyFc());
     center.setData(emptyFc());
     maxcell.setData(emptyFc());
+    rLabel?.remove();
     return;
   }
   const ring = circlePolygon(sel.lat, sel.lon, state.r).map(([la, lo]) => [lo, la]);
+  // nhãn bán kính gắn trên viền vòng tròn (hướng đông-bắc)
+  const dLat = (state.r / 111.32) * Math.SQRT1_2;
+  const dLon = (state.r / (111.32 * Math.cos((sel.lat * Math.PI) / 180))) * Math.SQRT1_2;
+  if (!rLabel) {
+    const el = document.createElement('div');
+    el.className = 'r-label';
+    rLabel = new maplibregl.Marker({ element: el, anchor: 'center' });
+  }
+  rLabel.getElement().textContent = `r = ${String(state.r).replace('.', ',')} km`;
+  rLabel.setLngLat([sel.lon + dLon, sel.lat + dLat]).addTo(map);
   circle.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } });
   center.setData({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [sel.lon, sel.lat] } });
   if (stat?.maxCell != null) {
@@ -487,19 +522,45 @@ function renderBanner() {
   const el = $('banner');
   const notes = T.BANNER_NOTES.map((n) => `<li data-note="${n.id}">${esc(n.text)}</li>`).join('');
   el.innerHTML = `
-    <div class="bn-main">
+    <div class="bn-logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1C5 6 3 8.5 3 10.5a5 5 0 0 0 10 0C13 8.5 11 6 8 1z" fill="#fff"/></svg></div>
+    <div class="bn-text">
       <strong class="bn-title">${esc(T.TITLE)}</strong>
-      <span class="bn-product">— ${esc(T.PRODUCT)}</span>
-      <button id="bn-toggle" class="link" aria-expanded="false">Lưu ý dữ liệu</button>
-    </div>
-    <div id="bn-more" hidden>
-      <p>${esc(manifest.banner.vi)}</p>
-      <ul>${notes}</ul>
+      <span class="bn-product">${esc(T.PRODUCT)}</span>
+      <button id="bn-toggle" class="bn-btn" aria-haspopup="dialog" aria-expanded="false">⚠ Lưu ý dữ liệu</button>
     </div>`;
-  $('bn-toggle').onclick = () => {
-    state.bannerOpen = !state.bannerOpen;
-    $('bn-more').hidden = !state.bannerOpen;
-    $('bn-toggle').setAttribute('aria-expanded', String(state.bannerOpen));
+  const dlg = $<HTMLDialogElement>('notes');
+  dlg.innerHTML = `
+    <div class="nt-head"><h2 id="notes-title">Lưu ý dữ liệu</h2><button class="nt-close" aria-label="Đóng">×</button></div>
+    <div class="nt-body">
+      <p class="nt-lead">${esc(manifest.banner.vi)}</p>
+      <h3>Ghi chú theo mốc thời gian</h3>
+      <ul>${notes}</ul>
+      <h3>Cách đọc bản đồ</h3>
+      <ul>
+        <li>${esc(T.PROB_NOTE)}</li>
+        <li>Icon là ${esc(T.ICON_NOTE)}.</li>
+        <li>${esc(T.ICON_GC_NOTE[0].toUpperCase() + T.ICON_GC_NOTE.slice(1))}.</li>
+        <li>${esc(T.HEAVY_NOTE)}</li>
+      </ul>
+      <p class="muted small">Chi tiết nguồn, mô hình và giới hạn: tab <button class="link" id="nt-src">Nguồn dữ liệu</button>.</p>
+    </div>`;
+  const setOpen = (open: boolean) => {
+    state.bannerOpen = open;
+    $('bn-toggle').setAttribute('aria-expanded', String(open));
+    if (open && !dlg.open) dlg.showModal();
+    if (!open && dlg.open) dlg.close();
+  };
+  $('bn-toggle').onclick = () => setOpen(true);
+  dlg.querySelector<HTMLButtonElement>('.nt-close')!.onclick = () => setOpen(false);
+  dlg.addEventListener('close', () => setOpen(false));
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) setOpen(false); // bấm ra nền mờ
+  });
+  $('nt-src').onclick = () => {
+    setOpen(false);
+    state.tab = 'sources';
+    openDrawer();
+    update();
   };
 }
 
@@ -544,13 +605,19 @@ function renderControls() {
     (L, k) => `<button class="chip ${state.frame === L ? 'on' : ''}" data-frame="${L}" aria-pressed="${state.frame === L}">${T.FRAME_LABELS[k]}</button>`,
   ).join('');
   $('mapctl').innerHTML = `
-    <div class="row chips" role="group" aria-label="Khung dự báo">${chips}</div>
-    <div class="row" role="group" aria-label="Ngưỡng">
-      <button class="chip ${state.thr === '2p5' ? 'on' : ''}" data-thr="2p5">${T.LIGHT_LABEL}</button>
-      <button class="chip ${state.thr === '7p6' ? 'on' : ''}" data-thr="7p6">${T.HEAVY_LABEL}</button>
+    <div>
+      <div class="ctl-label" id="lb-frame">Mốc dự báo</div>
+      <div class="seg dark" role="group" aria-labelledby="lb-frame">${chips}</div>
     </div>
-    <label class="row tog"><input type="checkbox" id="cmp" ${state.compare ? 'checked' : ''}/> So với thực tế (IMERG, hậu kiểm)</label>
-    <label class="row rad">Bán kính <input id="rad" type="range" min="1" max="5" step="0.5" value="${state.r}"/> <b>${String(state.r).replace('.', ',')} km</b></label>`;
+    <div>
+      <div class="ctl-label" id="lb-thr">Ngưỡng cường độ mưa</div>
+      <div class="seg blue" role="group" aria-labelledby="lb-thr">
+        <button class="chip ${state.thr === '2p5' ? 'on' : ''}" data-thr="2p5" aria-pressed="${state.thr === '2p5'}">${T.LIGHT_LABEL}</button>
+        <button class="chip ${state.thr === '7p6' ? 'on' : ''}" data-thr="7p6" aria-pressed="${state.thr === '7p6'}">${T.HEAVY_LABEL}</button>
+      </div>
+    </div>
+    <label class="ctl-row switch"><span>So với thực tế (IMERG, hậu kiểm)</span><input type="checkbox" role="switch" id="cmp" ${state.compare ? 'checked' : ''}/></label>
+    <label class="ctl-row rad"><span>Bán kính</span><input id="rad" type="range" min="1" max="5" step="0.5" value="${state.r}"/><b>${String(state.r).replace('.', ',')} km</b></label>`;
   $('mapctl').querySelectorAll<HTMLButtonElement>('[data-frame]').forEach((b) => {
     b.onclick = () => {
       state.frame = Number(b.dataset.frame) as Frame;
@@ -581,22 +648,36 @@ function renderLegend() {
   legendKey = key;
   const model = state.model === 'v1' ? 'v1 (chính thức)' : 'p4h (ứng viên)';
   const thr = state.thr === '2p5' ? T.LIGHT_LABEL : T.HEAVY_LABEL;
-  const rows = BINS.map((b) => `<li><i style="background:rgb(${b.color.join(',')})"></i>${b.label}</li>`).join('');
+  const bar = BINS.map((b) => `<i style="background:rgba(${b.color.join(',')},0.75)" title="${esc(b.label)}"></i>`).join('');
+  const ticks = ['10', '20', '35', '≥ 50 %'].map((t) => `<span>${t}</span>`).join('');
   $('legend').innerHTML = `
-    <div class="lg-title">Xác suất mưa ${esc(thr)}</div>
+    <div class="lg-head">
+      <span class="lg-title">Xác suất mưa ${esc(thr)}</span>
+      <button class="help" aria-label="Giải thích chú giải">?<span class="tip" role="tooltip">${esc(T.PROB_NOTE)}<br><br>${esc(BINS[3].label)}.<br><br>Icon: ${esc(T.ICON_NOTE)}.</span></button>
+    </div>
     <div class="lg-sub">${esc(model)} · ${T.FRAME_LABELS[FRAMES.indexOf(state.frame)]}</div>
-    <ul class="bins">${rows}</ul>
+    <div class="lg-bar" role="img" aria-label="${esc(BINS.map((b) => b.label).join(', '))}">${bar}</div>
+    <div class="lg-ticks">${ticks}</div>
     ${state.thr === '7p6' ? `<div class="warn">${esc(T.HEAVY_NOTE)}</div>` : ''}
-    <ul class="icons">
-      <li><span class="ic gc">!</span> Icon GC (vận hành)</li>
-      ${state.compare ? '<li><span class="ic im">!</span> Icon IMERG (hậu kiểm)</li>' : ''}
-    </ul>
-    <div class="lg-note">Icon: ${esc(T.ICON_NOTE)}.</div>`;
+    <div class="lg-icons">
+      <span><span class="ic gc">!</span> Icon GC</span>
+      ${state.compare ? '<span><span class="ic im"><span>!</span></span> Icon IMERG</span>' : ''}
+    </div>`;
 }
 
 let clockKey = '';
 
-/** Dựng khung đồng hồ khi đổi dòng thời gian; các lần khác chỉ cập nhật chữ, thanh trượt, nút chạy. */
+const ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
+const ICON_PREV = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12 3v10L5 8z"/><rect x="3" y="3" width="2" height="10" rx="1"/></svg>';
+const ICON_NEXT = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3v10l7-5z"/><rect x="11" y="3" width="2" height="10" rx="1"/></svg>';
+
+function sliderFill(sl: HTMLInputElement) {
+  const max = Number(sl.max) || 1;
+  sl.style.setProperty('--p', `${(Number(sl.value) / max) * 100}%`);
+}
+
+/** Dựng dock thời gian khi đổi dòng thời gian; các lần khác chỉ cập nhật chữ, thanh trượt, nút chạy. */
 function renderClock() {
   const tl = state.timeline;
   const ms = tl.timeAt(state.i);
@@ -604,14 +685,15 @@ function renderClock() {
     $('ck-now').textContent = formatLocal(ms);
     const sl = $<HTMLInputElement>('ck-slider');
     if (document.activeElement !== sl) sl.value = String(state.i);
+    sliderFill(sl);
     const pb = $('ck-play');
-    pb.textContent = state.playing ? '❚❚' : '▶';
+    pb.innerHTML = state.playing ? ICON_PAUSE : ICON_PLAY;
     pb.setAttribute('aria-label', state.playing ? 'Tạm dừng' : 'Chạy');
     return;
   }
   clockKey = tl.id;
   const range =
-    tl.kind === 'season' ? 'Replay 01/05–31/10/2025, bước 30 phút' : `Sự kiện: ${T.EVENT_LABELS[tl.id] ?? tl.id}`;
+    tl.kind === 'season' ? 'Replay 01/05–31/10/2025, bước 30 phút' : `Sự kiện: <b>${esc(T.EVENT_LABELS[tl.id] ?? tl.id)}</b>`;
   const shortcuts: string[] = [];
   for (const ev of events) {
     if (ev.id === 'wettest3') {
@@ -619,26 +701,37 @@ function renderClock() {
         shortcuts.push(`<option value="day:${d}">${T.EVENT_LABELS.wettest3}: ${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}</option>`);
     } else shortcuts.push(`<option value="ev:${ev.id}">${esc(T.EVENT_LABELS[ev.id] ?? ev.id)}</option>`);
   }
+  // mùa: nhãn đầu/cuối theo phạm vi replay 01/05–31/10/2025; sự kiện: giờ VN của mốc đầu/cuối
+  const end = (k: number) => {
+    if (tl.kind === 'season') return k === 0 ? '01/05/2025' : '31/10/2025';
+    const p = localParts(tl.timeAt(k));
+    return `${p.time} ${p.dmy.slice(0, 5)}`;
+  };
   $('clock').innerHTML = `
-    <div class="ck-time"><span id="ck-now">${esc(formatLocal(ms))}</span><small>${esc(range)}</small></div>
-    <div class="ck-row">
-      <button id="ck-prev" aria-label="Lùi 30 phút">◀</button>
-      <button id="ck-play" aria-label="${state.playing ? 'Tạm dừng' : 'Chạy'}">${state.playing ? '❚❚' : '▶'}</button>
-      <button id="ck-next" aria-label="Tiến 30 phút">▶▶</button>
-      <input id="ck-slider" type="range" min="0" max="${tl.steps - 1}" value="${state.i}" aria-label="Thời điểm" />
-    </div>
-    <div class="ck-row">
+    <div class="ck-top">
+      <div class="ck-time"><span id="ck-now" aria-live="polite">${esc(formatLocal(ms))}</span><span class="ck-range">${range}</span></div>
+      ${tl.kind === 'event' ? '<button id="ck-season" class="link">← Về mùa 2025</button>' : ''}
       <select id="ck-ev" aria-label="Lối tắt đợt mưa">
         <option value="">Lối tắt đợt mưa…</option>${shortcuts.join('')}
       </select>
-      ${tl.kind === 'event' ? '<button id="ck-season" class="link">← Về mùa 2025</button>' : ''}
+    </div>
+    <div class="ck-row">
+      <button id="ck-prev" class="ck-btn" aria-label="Lùi 30 phút" title="Lùi 30 phút">${ICON_PREV}</button>
+      <button id="ck-play" class="ck-btn" aria-label="${state.playing ? 'Tạm dừng' : 'Chạy'}">${state.playing ? ICON_PAUSE : ICON_PLAY}</button>
+      <button id="ck-next" class="ck-btn" aria-label="Tiến 30 phút" title="Tiến 30 phút">${ICON_NEXT}</button>
+      <div class="ck-track">
+        <input id="ck-slider" type="range" min="0" max="${tl.steps - 1}" value="${state.i}" aria-label="Thời điểm" />
+        <div class="ck-ends"><span>${esc(end(0))}</span><span>${esc(end(tl.steps - 1))}</span></div>
+      </div>
     </div>`;
   $('ck-prev').onclick = () => step(-1);
   $('ck-next').onclick = () => step(1);
   $('ck-play').onclick = () => togglePlay();
   const sl = $<HTMLInputElement>('ck-slider');
+  sliderFill(sl);
   sl.oninput = () => {
     $('ck-now').textContent = formatLocal(tl.timeAt(Number(sl.value)));
+    sliderFill(sl);
   };
   sl.onchange = () => {
     state.i = Number(sl.value);
@@ -736,8 +829,11 @@ function renderTabs(area: AreaStats | null) {
   const body = $('tabbody');
   if (state.tab !== 'sources') body.dataset.key = '';
   const srcKey = `sources|${state.model}`;
-  if (state.tab === 'area') body.innerHTML = areaHtml(area);
-  else if (state.tab === 'news') body.innerHTML = newsHtml(area);
+  if (state.tab === 'area') {
+    body.innerHTML = areaHtml(area);
+    const det = body.querySelector<HTMLDetailsElement>('details.explain');
+    if (det) det.ontoggle = () => (state.explainOpen = det.open);
+  } else if (state.tab === 'news') body.innerHTML = newsHtml(area);
   else if (body.dataset.key !== srcKey) {
     body.dataset.key = srcKey;
     body.innerHTML = sourcesHtml();
@@ -750,62 +846,104 @@ function renderTabs(area: AreaStats | null) {
   }
 }
 
-function statLine(s: CircleStat, fmt: (v: number | null) => string): string {
-  if (s.mean === null) return '—';
-  const dir = s.maxDir ? ` (${esc(s.maxDir)})` : '';
-  return `<b>${fmt(s.mean)}</b> <span class="mx">cao nhất ${fmt(s.max)}${dir}</span>`;
+const rgb = (c: readonly number[]) => `rgb(${c.join(',')})`;
+const km = () => String(state.r).replace('.', ',');
+
+function frameCard(fs: FrameStat, k: number): string {
+  const main = state.thr === '2p5' ? fs.p25 : fs.p76;
+  const other = state.thr === '2p5' ? fs.p76 : fs.p25;
+  const otherLabel = state.thr === '2p5' ? T.HEAVY_LABEL : T.LIGHT_LABEL;
+  const b = binOf(main.mean);
+  const w = main.mean === null ? 0 : Math.max(2, Math.min(100, main.mean));
+  const value = main.mean === null ? '—' : `${Math.round(main.mean)}<small> %</small>`;
+  const max = main.mean === null ? '' : `<div class="mx">cao nhất ${pct(main.max)}${main.maxDir ? ` (${esc(main.maxDir)})` : ''}</div>`;
+  const why = main.mean === null ? `<div class="why">${esc(T.REASON_TEXT[fs.reason] ?? fs.reason)}</div>` : '';
+  const partial =
+    main.mean !== null && main.coverage < 0.99
+      ? `<div class="why">${Math.round((1 - main.coverage) * 100)} % diện tích vòng tròn không có giá trị (${esc(T.REASON_TEXT[fs.reason] ?? fs.reason)})</div>`
+      : '';
+  const heavy = `<div class="heavy">${esc(otherLabel)}: <b>${pct(other.mean)}</b>${fs.heavyCells ? ` · mưa to (thử nghiệm) ở ${fs.heavyCells} ô` : ''}</div>`;
+  const obs = state.compare
+    ? `<div class="obs">Thực tế (IMERG) ${esc(localParts(state.timeline.timeAt(state.i) + fs.frame * 60000).time)}: ${
+        fs.observed?.mean != null ? `<b>${fs.observed.mean.toFixed(1).replace('.', ',')} mm/h</b>` : '—'
+      }</div>`
+    : '';
+  return `<div class="fr ${state.frame === fs.frame ? 'cur' : ''}">
+      <div class="fr-h"><span>${T.AREA_FRAME_LABELS[k]}</span>${state.frame === fs.frame ? '<span aria-label="đang xem">●</span>' : ''}</div>
+      <div class="fr-v">${value}</div>
+      <div class="bar" aria-hidden="true"><i style="width:${w}%;background:${b >= 0 ? rgb(BINS[b].color) : '#cbd5e1'}"></i></div>
+      ${max}${heavy}${why}${partial}${obs}
+    </div>`;
+}
+
+function trendHtml(a: AreaStats): string {
+  const pick = (fs: FrameStat) => (state.thr === '2p5' ? fs.p25 : fs.p76).mean;
+  const v0 = pick(a.frames[0]);
+  const v60 = pick(a.frames[2]);
+  if (v0 === null || v60 === null) return '';
+  const d = v60 - v0;
+  if (Math.abs(d) < 5) return '<span class="trend">→ ổn định</span>';
+  return d > 0
+    ? `<span class="trend up">↗ tăng ${Math.round(d)} điểm %</span>`
+    : `<span class="trend down">↘ giảm ${Math.round(-d)} điểm %</span>`;
+}
+
+function accCell(label: string, s: CircleStat): string {
+  return `<div><span>${label}</span><b>${s.mean === null ? '—' : mm(s.mean)}</b>${
+    s.mean !== null ? `<em>cao nhất ${mm(s.max)}${s.maxDir ? ` (${esc(s.maxDir)})` : ''}</em>` : ''
+  }</div>`;
 }
 
 function areaHtml(a: AreaStats | null): string {
   const sel = state.sel;
-  if (!sel) return '<p class="muted">Bấm vào bản đồ hoặc tìm phường/xã để xem khu vực.</p>';
-  const head = `<h2>${esc(sel.name)}</h2><p class="muted">Vòng tròn bán kính ${String(state.r).replace('.', ',')} km · mô hình ${state.model === 'v1' ? 'v1 (chính thức)' : 'p4h (ứng viên)'}</p>`;
-  if (!a) return `${head}<p class="muted">Không có dữ liệu ở mốc này.</p>`;
-  const rows = a.frames
-    .map((fs, k) => {
-      const why = fs.p25.mean === null ? `<div class="why">${esc(T.REASON_TEXT[fs.reason] ?? fs.reason)}</div>` : '';
-      const partial =
-        fs.p25.mean !== null && fs.p25.coverage < 0.99
-          ? `<div class="why">${Math.round((1 - fs.p25.coverage) * 100)} % diện tích vòng tròn không có giá trị (${esc(T.REASON_TEXT[fs.reason] ?? fs.reason)})</div>`
-          : '';
-      const obs = state.compare
-        ? `<div class="obs">Thực tế (IMERG) lúc ${esc(localParts(state.timeline.timeAt(state.i) + fs.frame * 60000).time)}: ${fs.observed ? statLine(fs.observed, (v) => (v === null ? '—' : `${v.toFixed(1).replace('.', ',')} mm/h`)) : '—'}</div>`
-        : '';
-      return `<div class="fr ${state.frame === fs.frame ? 'cur' : ''}">
-        <div class="fr-h">${T.AREA_FRAME_LABELS[k]}</div>
-        <div class="fr-b">
-          <div>${T.LIGHT_LABEL}: ${statLine(fs.p25, pct)}</div>
-          <div class="heavy">${T.HEAVY_LABEL}: ${statLine(fs.p76, pct)}${fs.heavyCells ? ` · mưa to (thử nghiệm) ở ${fs.heavyCells} ô` : ''}</div>
-          ${why}${partial}${obs}
-        </div></div>`;
-    })
-    .join('');
-  const icons = `
-    <div class="ic-box">
-      <div><span class="ic gc">!</span> Icon GC (vận hành): <b>${esc(T.ICON_TEXT[a.gcIcon])}</b> · mưa 6 h ${statLine(a.a6h, (v) => mm(v))} · 24 h ${statLine(a.a24h, (v) => mm(v))}</div>
+  if (!sel) return '<p class="empty">Bấm vào bản đồ hoặc tìm phường/xã để xem khu vực.</p>';
+  const head = `<h2>${esc(sel.name)}</h2><p class="sub">Vòng tròn bán kính ${km()} km · mô hình ${state.model === 'v1' ? 'v1 (chính thức)' : 'p4h (ứng viên)'}</p>`;
+  if (!a) return `${head}<p class="empty">Không có dữ liệu ở mốc này.</p>`;
+  const thr = state.thr === '2p5' ? T.LIGHT_LABEL : T.HEAVY_LABEL;
+  const cards = a.frames.map(frameCard).join('');
+  const alert = a.gcIcon === 'possible' || a.gcIcon === 'high' || (state.compare && (a.imIcon === 'possible' || a.imIcon === 'high'));
+  const status = `
+    <div class="status-card ${alert ? 'alert' : ''}">
+      <div class="st-head"><span class="ic gc">!</span><b>Icon GC (vận hành)</b><span class="lvl ${a.gcIcon === 'high' ? 'high' : ''}">${esc(T.ICON_TEXT[a.gcIcon])}</span></div>
+      <div class="acc">${accCell('Mưa tích lũy 6 h', a.a6h)}${accCell('Mưa tích lũy 24 h', a.a24h)}</div>
       ${
         state.compare
-          ? `<div><span class="ic im">!</span> Icon IMERG (hậu kiểm): <b>${esc(T.ICON_TEXT[a.imIcon])}</b> · mưa 6 h ${statLine(a.a6hH, (v) => mm(v))} · 24 h ${statLine(a.a24hH, (v) => mm(v))}</div>`
+          ? `<div class="st-im"><div class="st-head"><span class="ic im"><span>!</span></span><b>Icon IMERG (hậu kiểm)</b><span class="lvl ${a.imIcon === 'high' ? 'high' : ''}">${esc(T.ICON_TEXT[a.imIcon])}</span></div>
+             <div class="acc" style="margin-top:8px">${accCell('Mưa 6 h', a.a6hH)}${accCell('Mưa 24 h', a.a24hH)}</div></div>`
           : ''
       }
-      <p class="note">Icon là ${esc(T.ICON_NOTE)}.</p>
-      <p class="note">${esc(T.ICON_GC_NOTE[0].toUpperCase() + T.ICON_GC_NOTE.slice(1))}.</p>
+      <p class="st-note">Icon là ${esc(T.ICON_NOTE)}.</p>
     </div>`;
-  return `${head}<div class="frames">${rows}</div>${icons}
-    <p class="note">${esc(T.CIRCLE_NOTE)}</p><p class="note">${esc(T.PROB_NOTE)}</p>`;
+  const explain = `
+    <details class="explain" ${state.explainOpen ? 'open' : ''}>
+      <summary>Giải thích cách tính & giới hạn mô hình</summary>
+      <div class="body">
+        <p class="note">${esc(T.CIRCLE_NOTE)}</p>
+        <p class="note">${esc(T.PROB_NOTE)}</p>
+        <p class="note">${esc(T.ICON_GC_NOTE[0].toUpperCase() + T.ICON_GC_NOTE.slice(1))}.</p>
+        ${state.thr === '7p6' ? `<p class="note">${esc(T.HEAVY_NOTE)}</p>` : ''}
+      </div>
+    </details>`;
+  return `${head}
+    <div class="sec-head"><h3>Xác suất mưa ${esc(thr)}</h3>${trendHtml(a)}</div>
+    <div class="frames">${cards}</div>
+    <div class="sec-head"><h3>Mưa tích lũy quan trắc</h3></div>
+    ${status}${explain}`;
 }
+
+const CONF_TEXT: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
+const REVIEW_TEXT: Record<string, string> = { auto_checked: 'Auto-checked', ai_reviewed: 'AI-reviewed' };
 
 function newsHtml(a: AreaStats | null): string {
   const note = `<p class="note strong">${esc(T.NEWS_NOTE)}.</p>`;
-  if (!state.sel || !a) return `${note}<p class="muted">Chọn một vị trí để xem tin trong vòng tròn.</p>`;
+  if (!state.sel || !a) return `${note}<p class="empty">Chọn một vị trí để xem tin trong vòng tròn.</p>`;
   const d = localParts(state.timeline.timeAt(state.i)).date;
   const list = filterNews(news, a.cells, d, 2);
-  const head = `<h2>Bản tin quanh ${esc(state.sel.name)}</h2><p class="muted">Tin có ô mưa trong vòng ${String(state.r).replace('.', ',')} km, ngày ${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)} ± 2 ngày · ${list.length} tin</p>`;
-  if (!list.length) return `${note}${head}<p class="muted">Không có tin phù hợp. Không có tin không có nghĩa là không có mưa hay ngập.</p>`;
+  const head = `<h2>Bản tin quanh ${esc(state.sel.name)}</h2><p class="sub">Tin có ô mưa trong vòng ${km()} km, ngày ${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)} ± 2 ngày · ${list.length} tin</p>`;
+  if (!list.length) return `${note}${head}<p class="empty">Không có tin phù hợp. Không có tin không có nghĩa là không có mưa hay ngập.</p>`;
   const items = list
     .map((it) => {
       const bits = [
-        it.rainfall_mm != null ? `mưa ${String(it.rainfall_mm).replace('.', ',')} mm` : '',
         it.rain_period_text && it.rain_period_text !== it.temporal_text ? esc(it.rain_period_text) : '',
         it.flood_depth_text ? `độ sâu: ${esc(it.flood_depth_text)}` : '',
       ].filter(Boolean);
@@ -815,10 +953,26 @@ function newsHtml(a: AreaStats | null): string {
       } catch {
         host = it.source_name;
       }
+      const badge =
+        it.rainfall_mm != null
+          ? `<div class="mm-badge" title="Lượng mưa theo bản tin"><small>mưa</small>${String(it.rainfall_mm).replace('.', ',')} mm</div>`
+          : '';
+      const conf = CONF_TEXT[it.confidence] ?? it.confidence;
+      const rev = REVIEW_TEXT[it.review_effective] ?? it.review_effective;
       return `<li class="news">
-        <div class="nw-h"><span class="tag">${esc(T.EVENT_TYPE_TEXT[it.event_type] ?? it.event_type)}</span> <b>${esc(it.feature_name ?? it.location_text_verbatim ?? 'Hà Nội')}</b></div>
-        <div>${esc(it.temporal_text ?? it.event_date_start ?? '')}${bits.length ? ' · ' + bits.join(' · ') : ''}</div>
-        <div class="muted small">Nguồn: <a href="${esc(it.source_uri)}" target="_blank" rel="noopener noreferrer">${esc(it.source_name)}</a> (${esc(host)}) · độ tin cậy ${esc(it.confidence)} · ${esc(it.review_effective)}</div>
+        <div class="nw-h">
+          <div class="nw-t">
+            <span class="tag">${esc(T.EVENT_TYPE_TEXT[it.event_type] ?? it.event_type)}</span>
+            <b>${esc(it.feature_name ?? it.location_text_verbatim ?? 'Hà Nội')}</b>
+            <span class="nw-when">${esc(it.temporal_text ?? it.event_date_start ?? '')}</span>
+          </div>
+          ${badge}
+        </div>
+        ${bits.length ? `<div class="nw-meta">${bits.join(' · ')}</div>` : ''}
+        <div class="nw-foot">
+          <span class="pill ${esc(it.confidence)}" title="độ tin cậy ${esc(it.confidence)} · ${esc(it.review_effective)}">${esc(conf)} · ${esc(rev)}</span>
+          <span>Nguồn: <a href="${esc(it.source_uri)}" target="_blank" rel="noopener noreferrer">${esc(it.source_name)}</a> (${esc(host)})</span>
+        </div>
       </li>`;
     })
     .join('');
