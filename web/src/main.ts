@@ -535,7 +535,11 @@ function renderStatic() {
   $('drawer-handle').onclick = () => $('panel').classList.toggle('open');
 }
 
+let controlsKey = '';
 function renderControls() {
+  const key = `${state.frame}|${state.thr}|${state.compare}|${state.r}`;
+  if (key === controlsKey) return;
+  controlsKey = key;
   const chips = FRAMES.map(
     (L, k) => `<button class="chip ${state.frame === L ? 'on' : ''}" data-frame="${L}" aria-pressed="${state.frame === L}">${T.FRAME_LABELS[k]}</button>`,
   ).join('');
@@ -570,7 +574,11 @@ function renderControls() {
   };
 }
 
+let legendKey = '';
 function renderLegend() {
+  const key = `${state.frame}|${state.thr}|${state.compare}|${state.model}`;
+  if (key === legendKey) return;
+  legendKey = key;
   const model = state.model === 'v1' ? 'v1 (chính thức)' : 'p4h (ứng viên)';
   const thr = state.thr === '2p5' ? T.LIGHT_LABEL : T.HEAVY_LABEL;
   const rows = BINS.map((b) => `<li><i style="background:rgb(${b.color.join(',')})"></i>${b.label}</li>`).join('');
@@ -586,9 +594,22 @@ function renderLegend() {
     <div class="lg-note">Icon: ${esc(T.ICON_NOTE)}.</div>`;
 }
 
+let clockKey = '';
+
+/** Dựng khung đồng hồ khi đổi dòng thời gian; các lần khác chỉ cập nhật chữ, thanh trượt, nút chạy. */
 function renderClock() {
   const tl = state.timeline;
   const ms = tl.timeAt(state.i);
+  if (clockKey === tl.id) {
+    $('ck-now').textContent = formatLocal(ms);
+    const sl = $<HTMLInputElement>('ck-slider');
+    if (document.activeElement !== sl) sl.value = String(state.i);
+    const pb = $('ck-play');
+    pb.textContent = state.playing ? '❚❚' : '▶';
+    pb.setAttribute('aria-label', state.playing ? 'Tạm dừng' : 'Chạy');
+    return;
+  }
+  clockKey = tl.id;
   const range =
     tl.kind === 'season' ? 'Replay 01/05–31/10/2025, bước 30 phút' : `Sự kiện: ${T.EVENT_LABELS[tl.id] ?? tl.id}`;
   const shortcuts: string[] = [];
@@ -627,6 +648,7 @@ function renderClock() {
     const v = (e.target as HTMLSelectElement).value;
     if (v.startsWith('day:')) jumpLocalDay(v.slice(4));
     else if (v.startsWith('ev:')) jumpEvent(v.slice(3));
+    (e.target as HTMLSelectElement).value = '';
   };
   if (tl.kind === 'event') $('ck-season').onclick = () => leaveEvent();
 }
@@ -699,7 +721,9 @@ function renderTabs(area: AreaStats | null) {
     ['news', 'Bản tin (U1)'],
     ['sources', 'Nguồn dữ liệu'],
   ];
-  $('tabs').innerHTML = tabs
+  if ($('tabs').dataset.tab !== state.tab) {
+    $('tabs').dataset.tab = state.tab;
+    $('tabs').innerHTML = tabs
     .map(([k, l]) => `<button role="tab" aria-selected="${state.tab === k}" class="${state.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`)
     .join('');
   $('tabs').querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
@@ -708,10 +732,14 @@ function renderTabs(area: AreaStats | null) {
       update();
     };
   });
+  }
   const body = $('tabbody');
+  if (state.tab !== 'sources') body.dataset.key = '';
+  const srcKey = `sources|${state.model}`;
   if (state.tab === 'area') body.innerHTML = areaHtml(area);
   else if (state.tab === 'news') body.innerHTML = newsHtml(area);
-  else {
+  else if (body.dataset.key !== srcKey) {
+    body.dataset.key = srcKey;
     body.innerHTML = sourcesHtml();
     body.querySelectorAll<HTMLInputElement>('input[name=model]').forEach((r) => {
       r.onchange = () => {
