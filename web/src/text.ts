@@ -91,4 +91,14 @@ export const FP_NOTE = 'Cảnh báo tại các điểm ngập đã biết, ngư�
 export const FP_NEXT_LABEL = 'Đến mốc có cảnh báo tiếp theo';
 export const FP_ATTRIBUTION =
   'Danh sách điểm ngập: Sở Xây dựng / Công ty Thoát nước Hà Nội (qua báo chí), TT Dự báo KTTV quốc gia, báo chí; toạ độ © OpenStreetMap contributors (Nominatim, ODbL)';
-export const FP_KIND_TEXT: Record<string, string> = { point: 'điểm', segment: 'đoạn đường', underpass: 'hầm chui' };
+export const FP_KIND_TEXT: Record<string, string> = {
+  point: 'điểm / nút giao',
+  segment: 'đoạn đường',
+  underpass: 'hầm chui',
+  area: 'khu vực',
+};
+export const FP_UNVERIFIED = 'Nguồn tổng hợp, chưa kiểm từng văn bản';
+export const FP_GEOM_NOTE: Record<string, string> = {
+  approx_street: 'Vị trí gần đúng: một điểm trên tuyến phố, không phải đúng đoạn ngập.',
+  approx_area: 'Vị trí gần đúng của khu vực.',
+};

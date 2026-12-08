@@ -4,27 +4,56 @@
 export type TriggerClass = '50-70' | '70-100' | '>100' | 'unknown';
 export type PointLevel = 'possible' | 'high' | 'none';
 
-export interface FloodPoint {
+/** Một điểm trong flood_points.json (điểm unresolved có lat/lon/pixel_id = null và không được vẽ). */
+export interface FloodPointRecord {
   id: string;
   name: string;
   ward: string;
-  kind: 'point' | 'segment' | 'underpass';
+  district_old: string;
+  kind: 'point' | 'segment' | 'underpass' | 'area';
   trigger_class: TriggerClass;
+  trigger_verified: boolean;
+  trigger_classes_seen: string[];
+  trigger_source: string;
   pre_2025_season: boolean;
-  n_events: number;
+  pre_2025_verified: boolean;
   first_seen: string | null;
   last_seen: string | null;
+  n_events: number;
+  observed_dates: string[];
   sources: string[];
-  lat: number;
-  lon: number;
-  pixel_id: number;
+  n_sources: number;
+  verified: boolean;
+  source_specific: boolean;
+  in_old_list: boolean;
+  evidence?: string;
+  lat: number | null;
+  lon: number | null;
+  pixel_id: number | null;
+  geom_status: 'ok' | 'unresolved';
+  geom_note: string | null;
+}
+
+/** Điểm đã có toạ độ trong 137 ô — dùng cho mọi phép tính cảnh báo. */
+export type FloodPoint = FloodPointRecord & { lat: number; lon: number; pixel_id: number };
+
+export function isMapped(p: FloodPointRecord): p is FloodPoint {
+  return p.geom_status === 'ok' && p.lat !== null && p.lon !== null && p.pixel_id !== null;
 }
 
 export interface FloodPointsDoc {
   schema: string;
   generated_utc: string;
   n_points: number;
-  points: FloodPoint[];
+  n_resolved?: number;
+  points: FloodPointRecord[];
+}
+
+/** Các nguồn (URL) duy nhất kèm số điểm lấy từ mỗi nguồn, nhiều điểm trước. */
+export function sourceCounts(points: FloodPointRecord[]): { url: string; n: number }[] {
+  const m = new Map<string, number>();
+  for (const p of points) for (const u of new Set(p.sources)) m.set(u, (m.get(u) ?? 0) + 1);
+  return [...m].map(([url, n]) => ({ url, n })).sort((a, b) => b.n - a.n || a.url.localeCompare(b.url));
 }
 
 export interface ModeRules {

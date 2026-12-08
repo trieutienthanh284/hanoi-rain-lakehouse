@@ -7,9 +7,12 @@ import {
   alertSlots,
   haversineKm,
   levelsAt,
+  isMapped,
   nearbyAlerts,
   pointLevel,
+  sourceCounts,
   type FloodPoint,
+  type FloodPointRecord,
   type FloodPointsDoc,
   type FloodRules,
 } from '../src/floodpoints';
@@ -18,6 +21,14 @@ import { Frames, type DayFile, type Pixel } from '../src/data';
 const DATA = join(__dirname, '..', 'public', 'data');
 const read = (p: string) => JSON.parse(readFileSync(join(DATA, p), 'utf8'));
 const rules = read('flood_points_rules.json') as FloodRules;
+
+const rec = (id: string, tr: FloodPoint['trigger_class'] = 'unknown', sources: string[] = []): FloodPointRecord => ({
+  id, name: id, ward: '', district_old: '', kind: 'point', trigger_class: tr, trigger_verified: false,
+  trigger_classes_seen: [], trigger_source: 'none', pre_2025_season: false, pre_2025_verified: false,
+  first_seen: null, last_seen: null, n_events: 1, observed_dates: [], sources, n_sources: sources.length,
+  verified: true, source_specific: true, in_old_list: false, lat: null, lon: null, pixel_id: null,
+  geom_status: 'unresolved', geom_note: null,
+});
 
 /** Giá trị theo cột; cột không có -> null. */
 const vals = (o: Record<string, number | null>) => (c: string) => (c in o ? o[c] : null);
@@ -97,8 +108,7 @@ describe('pointLevel — so với thực tế (IMERG, hậu kiểm)', () => {
 
 describe('levelsAt / alertSlots / nearbyAlerts trên bảng giả', () => {
   const pt = (id: string, lat: number, lon: number, tr: FloodPoint['trigger_class'] = 'unknown'): FloodPoint => ({
-    id, name: id, ward: '', kind: 'point', trigger_class: tr, pre_2025_season: false, n_events: 1,
-    first_seen: null, last_seen: null, sources: [], lat, lon, pixel_id: cellOf(lat, lon),
+    ...rec(id, tr), lat, lon, pixel_id: cellOf(lat, lon), geom_status: 'ok',
   });
   const a = pt('a', 21.03, 105.85);
   const b = pt('b', 21.031, 105.851, '50-70'); // cùng ô với a
@@ -132,6 +142,23 @@ describe('levelsAt / alertSlots / nearbyAlerts trên bảng giả', () => {
   });
 });
 
+describe('nguồn / điểm unresolved', () => {
+  it('sourceCounts đếm mỗi điểm một lần cho mỗi nguồn', () => {
+    const pts = [rec('a', 'unknown', ['u1', 'u2']), rec('b', 'unknown', ['u1', 'u1']), rec('c')];
+    expect(sourceCounts(pts)).toEqual([
+      { url: 'u1', n: 2 },
+      { url: 'u2', n: 1 },
+    ]);
+  });
+  it('unresolved không được tính', () => {
+    expect(isMapped(rec('a'))).toBe(false);
+    expect(isMapped({ ...rec('a'), lat: 21, lon: 105.8, pixel_id: cellOf(21, 105.8), geom_status: 'ok' })).toBe(true);
+  });
+  it('unknown dùng ngưỡng của >100', () => {
+    expect(a6hThreshold(rules, 'unknown', false)).toBe(a6hThreshold(rules, '>100', false));
+  });
+});
+
 describe('flood_points.json', () => {
   const doc = read('flood_points.json') as FloodPointsDoc;
   const pixels = new Set((read('pixels.json') as { pixels: Pixel[] }).pixels.map((p) => p.id));
@@ -139,15 +166,18 @@ describe('flood_points.json', () => {
     expect(doc.schema).toBe('flood-points-v1');
     expect(readFileSync(join(DATA, 'flood_points.json')).length).toBeLessThan(200_000);
     expect(doc.n_points).toBe(doc.points.length);
+    expect(doc.points.filter(isMapped).length).toBeGreaterThan(0);
     for (const p of doc.points) {
+      expect(['point', 'segment', 'underpass', 'area']).toContain(p.kind);
+      expect(p.name.split(/\s+/).length, p.id).toBeLessThanOrEqual(15);
+      if (!isMapped(p)) continue;
       expect(pixels.has(p.pixel_id), p.id).toBe(true);
       expect(cellOf(p.lat, p.lon), p.id).toBe(p.pixel_id);
-      expect(p.name.split(/\s+/).length, p.id).toBeLessThanOrEqual(15);
     }
   });
   it('tính được trên tệp ngày thật (30/09/2025)', () => {
     const f = new Frames(read('days/2025-09-30.json') as DayFile);
-    const slots = alertSlots(f, f.times.length, doc.points, rules, false);
+    const slots = alertSlots(f, f.times.length, doc.points.filter(isMapped), rules, false);
     expect(slots.length).toBe(48);
     expect(slots.some(Boolean)).toBe(true);
   });

@@ -42,9 +42,12 @@ import {
   TRIGGER_TEXT,
   alertSlots,
   isAlert,
+  isMapped,
+  sourceCounts,
   levelsAt,
   nearbyAlerts,
   type FloodPoint,
+  type FloodPointRecord,
   type FloodPointsDoc,
   type FloodRules,
   type PointLevel,
@@ -95,7 +98,8 @@ let mapReady = false;
 let renderSeq = 0;
 let playTimer: number | undefined;
 let pendingT: number | null = null;
-let fpPoints: FloodPoint[] = [];
+let fpPoints: FloodPoint[] = []; // điểm có toạ độ (vẽ được)
+let fpAll: FloodPointRecord[] = []; // mọi điểm, kể cả unresolved (tab Nguồn dữ liệu)
 let fpRules: FloodRules | null = null;
 let fpLevels = new Map<string, PointLevel | null>();
 let fpPopup: maplibregl.Popup | undefined;
@@ -146,11 +150,13 @@ async function boot() {
 async function loadFloodPoints() {
   try {
     const [d, r] = await Promise.all([httpFetcher('flood_points.json'), httpFetcher('flood_points_rules.json')]);
-    fpPoints = (d as FloodPointsDoc).points;
+    fpAll = (d as FloodPointsDoc).points;
+    fpPoints = fpAll.filter(isMapped);
     fpRules = r as FloodRules;
   } catch (e) {
     console.warn('Không tải được lớp điểm úng ngập:', (e as Error).message);
     fpPoints = [];
+    fpAll = [];
     fpRules = null;
   }
 }
@@ -512,27 +518,46 @@ const hostOf = (u: string) => {
     return u;
   }
 };
+/** Đoạn cuối đường dẫn (bỏ đuôi, gạch nối -> khoảng trắng), để phân biệt các bài cùng một trang. */
+const slugOf = (u: string) => {
+  try {
+    const seg = new URL(u).pathname.split('/').filter(Boolean).pop() ?? '';
+    const t = decodeURIComponent(seg).replace(/\.[a-z]+$/i, '').replace(/[-_]+/g, ' ').trim();
+    return t.length > 60 ? `${t.slice(0, 57)}…` : t;
+  } catch {
+    return '';
+  }
+};
 const safeUrl = (u: string) => /^https?:\/\//i.test(u);
+
+const FP_MAX_LINKS = 3;
 
 function fpPopupHtml(id: string): string {
   const p = fpPoints.find((x) => x.id === id);
   if (!p) return '';
   const level = fpLevels.get(p.id) ?? null;
   const mode = state.compare ? fpRules!.hindsight.label : fpRules!.operational.label;
-  const src = p.sources
-    .filter(safeUrl)
-    .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(u))}</a>`)
-    .join(', ');
+  const place = [p.ward, p.district_old ? `quận cũ ${p.district_old}` : ''].filter(Boolean).join(' · ') || 'Phường/xã: chưa rõ';
+  const trig = `${TRIGGER_TEXT[p.trigger_class] ?? p.trigger_class}${p.trigger_verified ? '' : ' (chưa kiểm)'}`;
+  const dates = p.observed_dates.length ? ` (${p.observed_dates.map(dmy).join(', ')})` : '';
+  const links = p.source_specific
+    ? p.sources
+        .filter(safeUrl)
+        .slice(0, FP_MAX_LINKS)
+        .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(u))}</a>`)
+        .join(', ')
+    : '';
   return `<div class="fp-pop">
       <b class="fp-name">${esc(p.name)}</b>
-      <div class="fp-sub">${esc(p.ward || 'Phường/xã: chưa rõ')} · ${esc(T.FP_KIND_TEXT[p.kind] ?? p.kind)}</div>
+      <div class="fp-sub">${esc(place)} · ${esc(T.FP_KIND_TEXT[p.kind] ?? p.kind)}</div>
       <div class="fp-lvl ${esc(level ?? 'nodata')}">Mức hiện tại · ${esc(mode)}: <b>${esc(LEVEL_TEXT[String(level)])}</b></div>
       <dl>
-        <dt>Cấp mưa kích hoạt</dt><dd>${esc(TRIGGER_TEXT[p.trigger_class] ?? p.trigger_class)}</dd>
-        <dt>Số lần đã ghi nhận</dt><dd>${p.n_events}</dd>
-        <dt>Ngày gần nhất</dt><dd>${esc(dmy(p.last_seen))}</dd>
+        <dt>Cấp mưa kích hoạt</dt><dd>${esc(trig)}</dd>
+        <dt>Số lần đã ghi nhận</dt><dd>${p.n_events}${esc(dates)}</dd>
       </dl>
-      ${src ? `<div class="fp-src">Nguồn: ${src}</div>` : ''}
+      ${links ? `<div class="fp-src">Nguồn: ${links}${p.sources.length > FP_MAX_LINKS ? ` <span class="muted">+${p.sources.length - FP_MAX_LINKS}</span>` : ''}</div>` : ''}
+      ${p.verified ? '' : `<div class="fp-unv">${esc(T.FP_UNVERIFIED)}</div>`}
+      ${p.geom_note && p.geom_note !== 'manual' && p.geom_note !== 'intersection' ? `<div class="fp-unv">${esc(T.FP_GEOM_NOTE[p.geom_note] ?? '')}</div>` : ''}
       <div class="fp-note">${esc(T.FP_NOTE)}</div>
     </div>`;
 }
@@ -1391,6 +1416,27 @@ function newsHtml(a: AreaStats | null): string {
   return `${note}${head}<ul class="newslist">${items}</ul>`;
 }
 
+function fpSourcesHtml(): string {
+  if (!fpAll.length) return '';
+  const unresolved = fpAll.filter((p) => !isMapped(p));
+  const srcs = sourceCounts(fpAll)
+    .filter((x) => safeUrl(x.url))
+    .map(
+      ({ url, n }) =>
+        `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(url))}</a> <span class="muted">${esc(slugOf(url))} — <b>${n} điểm</b></span></li>`,
+    )
+    .join('');
+  return `
+    <h2>${esc(T.FP_LAYER_LABEL)}</h2>
+    <p class="note">${fpAll.length} điểm trong danh sách; ${fpPoints.length} điểm có toạ độ được vẽ. Toạ độ phần lớn là gần đúng (theo tên phố/khu, Nominatim). ${esc(T.FP_NOTE)}</p>
+    <h3>Văn bản / bài nguồn (${sourceCounts(fpAll).length})</h3>
+    <ul class="attr fp-srclist">${srcs}</ul>
+    <details class="explain fp-unres">
+      <summary>Chưa xác định được toạ độ: ${unresolved.length} điểm (không vẽ trên bản đồ)</summary>
+      <div class="body"><ul>${unresolved.map((p) => `<li>${esc(p.name)}${p.ward ? ` <span class="muted">(${esc(p.ward)})</span>` : ''}</li>`).join('')}</ul></div>
+    </details>`;
+}
+
 function sourcesHtml(): string {
   const at = manifest.attribution;
   return `
@@ -1407,6 +1453,7 @@ function sourcesHtml(): string {
       <li>Bản đồ nền: OpenFreeMap — © OpenStreetMap contributors (ODbL), OpenMapTiles</li>
       <li>${esc(T.FP_ATTRIBUTION)}${fpRules ? ` · luật cảnh báo điểm: ${esc(fpRules.status === 'provisional' ? 'ngưỡng tạm thời' : fpRules.status)}` : ''}</li>
     </ul>
+    ${fpSourcesHtml()}
     <h2>Lưu ý dữ liệu</h2>
     <p>${esc(manifest.banner.vi)}</p>
     <ul>${T.BANNER_NOTES.map((n) => `<li>${esc(n.text)}</li>`).join('')}</ul>
