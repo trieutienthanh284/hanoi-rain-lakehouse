@@ -1,0 +1,2 @@
+# re-include the web data export (root .gitignore ignores data/)
+!data/
