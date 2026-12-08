@@ -3,7 +3,7 @@
 # ghi null kèm "# todo: ..." (không đoán).
 
 card_version: 1
-updated: "2026-11-30"
+updated: "2026-12-08"
 owner: "Triệu Tiến Thành"
 status: ACTIVE
 
@@ -22,7 +22,7 @@ business:
     Người dùng duyệt AOI toàn thành phố (2026-11-15); độ phân giải hazard giữ 0,1° của nguồn, H3 res 9 chỉ để
     hiển thị; vùng đệm 1° phục vụ đặc trưng không gian và kiểm tra lệch vị trí.
   license: "Ranh giới thành phố ADM1 (geoBoundaries gbOpen VNM-ADM1-63759600): Public Domain; ranh giới 9 quận ADM2 (geoBoundaries): CC BY 4.0 (nguồn gốc CC BY 3.0 IGO); đơn vị hành chính OSM: ODbL 1.0 (OpenStreetMap contributors)"   # evidence: hanoi_city_boundary.provenance.json ("license": "Public Domain"); source_matrix.md:262-263; hanoi_city_admin_osm_20261012.provenance.json ("licence")
-  license_url: "https://www.openstreetmap.org/copyright"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30 (lớp đơn vị hành chính OSM, ODbL 1.0). provenance chỉ có licenseSource "commons.wikimedia.org/wiki/File" (hanoi_city_boundary.provenance.json:9, cắt cụt, không phải URL giấy phép). todo: "not recorded in repo; check geoBoundaries gbOpen VNM ADM1 metadata (licenseSource)"
+  license_url: "https://www.openstreetmap.org/copyright"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30 (lớp đơn vị hành chính OSM, ODbL 1.0). provenance chỉ có licenseSource "commons.wikimedia.org/wiki/File" (hanoi_city_boundary.provenance.json:9, cắt cụt, không phải URL giấy phép). ADM1 (geoBoundaries gbOpen VNM-ADM1-63759600): boundaryLicense Public Domain, licenseSource https://commons.wikimedia.org/wiki/File:LocationVietnamHoChiMinh2.png — hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://www.geoboundaries.org/api/current/gbOpen/VNM/ADM1/; boundaryID trùng ID dự án)
   citation: "Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLOS ONE 15(4): e0231866. https://doi.org/10.1371/journal.pone.0231866"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30; lớp OSM ghi nguồn bằng attribution_on_web
   attribution_on_web: "© OpenStreetMap contributors (lớp đơn vị hành chính OSM); Ranh giới hành chính: geoBoundaries (Runfola et al., 2020)"   # evidence: hub Session 3 A2, nguồn chính thức kiểm 2026-11-30 (câu OSM); câu geoBoundaries: prompt Session 3 khối D (D3), DECISIONS.md D238(5); hanoi_city_admin_osm_20261012.provenance.json; ADD-001:16
   known_limits:

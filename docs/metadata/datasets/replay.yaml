@@ -1,0 +1,80 @@
+# THẺ DỮ LIỆU — Gói REPLAY cả mùa 2025 pkg=2026-12 (schema replay-v2): replay dự báo tức thời mưa cho demo, KHÔNG phải dự báo ngập.
+# Gói phái sinh từ IMERG, GSMaP NOW, Open-Meteo (NWP), Himawari-9 và lưới/ranh giới (OSM/geoBoundaries); mỗi nguồn giữ điều khoản riêng.
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-12-08"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "replay"
+  title: "REPLAY mùa mưa 2025 — lake/v1/serving/replay/pkg=2026-12/ (schema replay-v2, tập cha cột của pkg=2026-11b)"   # evidence: src/models/h6_replay.py:61-66; staging/_manifest.json (package, schema, superset_of) trong reports/p4h/cloud/h6/fdf02cc8a32a/files/reports/h6/staging/
+  provider: "Dự án (dẫn xuất từ các run mô hình p4b c0df12477947, p4fg b78c32e05627, p4fg_final 0d1494a0c6bd, p4h c1858f5d8e56, p4h_final d06c50445fa9 và quan trắc GSMaP NOW GC / IMERG)"   # evidence: src/models/h6_replay.py:71-72; _manifest.json (runs)
+  # evidence (description): TASK_P4H_HIMAWARI.md:68-73 (§H6); RUNBOOK_CLOUD_TRAINING.md:366; DECISIONS.md D261 (dòng 310)
+  description: >
+    Mỗi nửa giờ t0 của các ngày UTC 2025-05-01..2025-10-31, cho 137 pixel 0,1° (47 thành phố + 90 vành hiển thị),
+    khung F0/F30/F60 và ngưỡng 0,5 / 2,5 / 7,6 mm/h: mưa quan trắc (nhãn IMERG; GSMaP GC), xác suất và cảnh báo của
+    v1, Model 1-B (m1b) và model_p4h, lớp mưa, icon tích luỹ mưa. Kèm phân vùng sự kiện Yagi (2024-09-06..08 giờ
+    địa phương) và chỉ mục sự kiện. Tại mỗi t0 chỉ dùng dữ liệu có trước t0; không có dự báo trong mẫu.
+  role_in_product: "SERVING (REPLAY demo)"   # sản phẩm demo cho người hướng dẫn, bắt buộc kể cả khi không bước P4H nào được chấp nhận. evidence: TASK_P4H_HIMAWARI.md:10,68-73
+  # evidence (why_this_source): TASK_P4H_HIMAWARI.md:10,73; DECISIONS.md D261(2) (dòng 310)
+  why_this_source: >
+    Demo cả mùa 2025 bằng dự đoán ngoài mẫu (OOF theo LOSO, hoặc final fit cho tháng 10) thay vì phục vụ trực tiếp:
+    cho thấy hệ thống hoạt động theo thời gian mà không tuyên bố dự báo ngập; mô hình chính thức vẫn là v1.
+  license: "Theo nhóm cột. (1) CC BY 4.0 — cột do dự án tạo: p_*, p_raw_*, alarm_*, rain_class_*, reason_*, source_*, prob_scale_*, oos_*, a6h_mm*, a24h_mm*, icon*, display_*. (2) Giữ điều khoản nguồn — label_mmh, label_product, label_source: NASA GPM IMERG (dữ liệu mở, đề nghị trích dẫn); gsmap_gc_mmh, gsmap_age_min: © JAXA (JAXA Terms of Use of Research Data, ghi nguồn). Mô hình dùng dữ liệu Open-Meteo (CC BY 4.0) và ảnh JMA Himawari-9 qua NOAA (đã xử lý, không ngụ ý bảo trợ); không có cột lấy từ OSM."   # evidence: người dùng chọn phương án A Phiên 5 (2026-12-08, D268); điều khoản nguồn: imerg_late.yaml (license), gsmap_now.yaml:18, openmeteo.yaml:24, himawari9.yaml (license); cách chia nhóm cột theo event_catalog.yaml:27 (D239)
+  license_url: "https://creativecommons.org/licenses/by/4.0/ (cột dự án); https://www.earthdata.nasa.gov/learn/use-data/data-use-policy; https://sharaku.eorc.jaxa.jp/GSMaP/registration.html"   # evidence: người dùng chọn phương án A Phiên 5 (D268); URL IMERG chép nguyên văn imerg_late.yaml:26; URL GSMaP chép nguyên văn gsmap_now.yaml:19
+  citation: "Triệu Tiến Thành (2026). Hanoi Rain Lakehouse — REPLAY pkg=2026-12 (schema replay-v2). https://github.com/trieutienthanh284/hanoi-rain-lakehouse"   # evidence: người dùng chọn phương án A Phiên 5 (D268); mẫu event_catalog.yaml:29
+  attribution_on_web: "Mưa quan trắc: NASA GPM IMERG (GES DISC); GSMaP data by Japan Aerospace Exploration Agency (JAXA); mô hình dùng dữ liệu Open-Meteo.com và ảnh JMA Himawari-9 (NOAA) đã xử lý; xác suất, cảnh báo, icon: Hanoi Rain Lakehouse (CC BY 4.0)."   # evidence: người dùng chọn phương án A Phiên 5 (D268); câu ghi nguồn thành phần: gsmap_now.yaml:21, imerg_late.yaml (attribution_on_web), openmeteo.yaml:27, himawari9.yaml (attribution_on_web)
+  known_limits:
+    - "Ghi chú hiển thị bắt buộc (A1): ngày 2025-05-01, 12 t0 00:00–05:30 UTC icon no_data (A6h và A24h NaN ở cả 137 pixel); 36 t0 06:00–23:30 UTC icon chỉ tính từ A6h, A24h NaN (cần 46/48 ô, có từ 2025-05-02 00:00). Ghi chú này KHÔNG có trong column_dictionary.json của gói (put-if-absent); web phải hiện."   # evidence: DECISIONS.md D263(1) (dòng 312); REPORT_P4H.md:2405
+    - "Nhãn sản phẩm: dự báo tức thời mưa (theo ước lượng vệ tinh IMERG); không bao giờ viết 'dự báo ngập', 'xác suất ngập', 'flood forecast', 'flood probability'; icon = chỉ báo tích luỹ mưa; xác suất = xác suất vượt ngưỡng cường độ mưa."   # evidence: _manifest.json (web_text, notes); src/models/h6_replay.py:171; REPORT_P4H.md:2399; câu chữ nhãn chính xác: prompt hub Session 5 (2026-12-08); câu nhãn: claude/HANDOFF_CONTEXT.md §4 (tài liệu project)
+    - "Lớp 7,6 mm/h hiển thị là 'thử nghiệm' (experimental); không dùng để cảnh báo."   # evidence: models/v2_candidate/model_p4h/MODEL_CARD.md:103
+    - "v1 chỉ có 47 pixel thành phố: hàng vành rỗng, reason v1_city_only."   # evidence: _manifest.json (reasons); DECISIONS.md D261(2) (dòng 310)
+    - "Tháng 10/2025: m1b và model_p4h lấy từ final fit (oos, prob_scale platt_final, source_m1b / source_p4h = '…:final'); nhãn IMERG Late (label_source/label_product) — được gắn cờ, tách khỏi phần LOSO."   # evidence: TASK_P4H_HIMAWARI.md:71; _manifest.json (sources m1b:final, p4h:final; icon_windows.hindsight.product); DECISIONS.md D261(2) (dòng 310)
+    - "model_p4h RỖNG cho các ngày UTC 2025-10-12..31, reason himawari_outage; hàng 2025-10-11 sau ≈ 15:40 UTC vẫn có giá trị p4h tính với đặc trưng Himawari NaN."   # evidence: _manifest.json (outage, reasons); src/models/h6_replay.py:75; DECISIONS.md D261(3i) (dòng 310)
+    - "v1 không hoàn toàn độc lập: test 2025 của v1 đã được đọc một lần ở P4B.6; nguồn v1:oof2024 (Yagi) không độc lập hoàn toàn."   # evidence: TASK_P4H_HIMAWARI.md:73; _manifest.json (sources v1:oof2024 why)
+    - "Hàng thiếu nguồn (no_source_row) chỉ ở F30/F60 ngày 2025-09-30 và 2025-10-31 (≤ 4 t0 mỗi phân vùng, ≤ 8 cả mùa)."   # evidence: REPORT_P4H.md:2403; DECISIONS.md D261(3f) (dòng 310)
+    - "Nhãn và mưa quan trắc là IMERG (ước lượng vệ tinh), không phải trạm đo."   # evidence: _manifest.json (notes); CLAUDE.md §1
+    - "Gói cũ: pkg=2026-11 superseded (lớp heavy chưa lồng với 2,5); pkg=2026-11b chỉ đọc, không bị động tới; pkg=2026-12 là gói hiện hành cho demo."   # evidence: REPORT_P4FG.md:1433,1510; CLAUDE.md §8 (P4FG S5); src/models/h6_replay.py:64-66; _manifest.json (read_only_packages)
+
+technical:
+  format_raw: "Parquet, một tệp mỗi phân vùng: season/date=YYYY-MM-DD/replay.parquet (184) + events/yagi/replay.parquet; tệp phụ column_dictionary.json, invariants.json, events/index.json; _manifest.json"   # evidence: _manifest.json (files 185, side_files 3); RUNBOOK_CLOUD_TRAINING.md:366
+  variables:
+    - {name: "t0_utc, t0_local, pixel_id, lat, lon, is_city, event", unit: "UTC / UTC+7, độ", meaning: "khoá hàng: t0 mỗi 30 phút × pixel", missing_values: "không"}   # evidence: column_dictionary.json (163 cột)
+    - {name: "label_mmh, label_product, label_source, gsmap_gc_mmh, gsmap_age_min", unit: "mm/h, phút", meaning: "mưa quan trắc tại t0 (IMERG Final; tháng 10 IMERG Late) và GSMaP NOW GC", missing_values: "NaN"}   # evidence: column_dictionary.json
+    - {name: "p_<m>_<thr>_F<L>, p_raw_<m>_<thr>_F<L>, alarm_<m>_<thr>_F<L>, rain_class_<m>_F<L>, reason_<m>_F<L>, source_<m>, prob_scale_<m>, oos_<m> (m ∈ v1, m1b, p4h; bí danh m2 = m1b)", unit: "xác suất [0,1], cờ", meaning: "p = thang Platt (hoặc thang phục vụ của v1), p_raw = LightGBM chưa hiệu chỉnh (chỉ tham khảo; p_raw_v1 = p_v1); alarm theo cut của thang Platt; 7,6 lồng trong cảnh báo 2,5 của cùng mô hình", missing_values: "rỗng kèm reason (v1_city_only, himawari_outage, no_source_row, no_source)"}   # evidence: column_dictionary.json; _manifest.json (prob_scales, reasons, heavy_rule); DECISIONS.md D261(3c-d) (dòng 310)
+    - {name: "a6h_mm, a24h_mm, icon, icon_product; a6h_mm_hindsight, a24h_mm_hindsight, icon_hindsight, icon_product_hindsight; display_heavy_F<L>, display_rule", unit: "mm, lớp", meaning: "icon vận hành theo GSMaP NOW GC và icon kiểm sau theo IMERG", missing_values: "NaN → icon no_data"}   # evidence: column_dictionary.json; _manifest.json (icon_windows, display_rule)
+  spatial:
+    grid: "lưới toàn cầu 0,1° của dự án; 137 pixel = 47 thành phố + 90 vành hiển thị (Chebyshev ≤ 2)"   # evidence: _manifest.json (pixels); RUNBOOK_CLOUD_TRAINING.md:366
+    coverage_provider: "không áp dụng (gói dẫn xuất)"
+    coverage_project: "thành phố Hà Nội + vành hiển thị 90 pixel"   # evidence: _manifest.json (pixels city 47, ring 90)
+  temporal:
+    resolution: "t0 mỗi 30 phút; khung F0 / F30 / F60"   # evidence: _manifest.json (frames); RUNBOOK_CLOUD_TRAINING.md:366
+    update_frequency: "tĩnh (một gói, put-if-absent, không sửa)"   # evidence: src/models/h6_job.py:13; DECISIONS.md D263(1) (dòng 312)
+    timestamp_meaning: "t0_utc (UTC, tz-aware), t0_local = UTC+7; phân vùng theo ngày UTC; Yagi theo ngày địa phương"   # evidence: RUNBOOK_CLOUD_TRAINING.md:366; src/models/h6_replay.py:73,76
+    history_project: "ngày UTC 2025-05-01..2025-10-31 (184 ngày) + sự kiện Yagi 2024-09-06..08 (giờ địa phương); events/index.json cho 2025-09-30, wettest3, Matmo; 1 229 712 hàng (6 576/ngày, Yagi 19 728)"   # evidence: _manifest.json (season_utc_days, rows); src/models/h6_replay.py:73,76; REPORT_P4H.md:2402
+  storage:
+    bronze: "không áp dụng"
+    silver: "staging của run h6 fdf02cc8a32a: lake/v1/runs/h6/fdf02cc8a32a/files/reports/h6/staging/ (mirror cục bộ reports/p4h/cloud/h6/fdf02cc8a32a/)"   # evidence: PKG_READY.json (manifest_key); DECISIONS.md D261(3a) (dòng 310)
+    remote: "lake/v1/serving/replay/pkg=2026-12/ (chỉ job h6_publish ghi, put-if-absent). R2 đo 2026-12-08 (LIST chỉ đọc, cấp 2): lake/v1/serving/replay/ = 208 object, 343 636 115 byte = 0,3436 GB (0,3200 GiB) — gồm cả pkg=2026-11, pkg=2026-11b và pkg=2026-12; chưa đo riêng từng gói. Gói pkg=2026-12 theo manifest: 189 tệp, 185 phân vùng 323 086 657 byte"   # evidence: reports/r2_measure/r2_lake_v1_2026-12-07.tsv:50; src/models/h6_job.py:13,44; _manifest.json (files: tổng bytes)
+  schema_silver: "column_dictionary.json của gói: 163 cột (87 cột mới so với pkg=2026-11b, added_columns trong _manifest.json); sha256 column_dictionary.json 3f05eeb72000339a41b9f0a2d0b7bf3cbc5abb35f77be02797d444af2371ae50"   # evidence: _manifest.json (added_columns, side_files); REPORT_P4H.md:2402
+  config_file: "src/models/h6_replay.py (PACKAGE, SCHEMA, SEASON, OUTAGE, SOURCES, REASONS, WEB_TEXT); configs/flood_indicator.yaml (ngưỡng icon GC 110/220/270, IMERG 50/100/150; chỉ đọc, sha256 475c6e29… trong manifest); configs/model_p4h.yaml (pre_registered.outage)"   # evidence: src/models/h6_replay.py:61-77,133-171; _manifest.json (flood_indicator_sha256, icon_windows); TASK_P4H_HIMAWARI.md:71
+
+operational:
+  ingestion_code:
+    - "src/models/h6_replay.py (dựng phân vùng, bản đồ nguồn, assert_no_in_sample, invariants, parity với pkg=2026-11b, check_sources)"   # evidence: src/models/h6_replay.py:197,526,623,716; DECISIONS.md D261(1-2) (dòng 310)
+    - "src/models/h6_job.py (job h6_smoke / h6 / h6_publish; check_publish)"   # evidence: src/models/h6_job.py:13,40,240
+  schedule: "không có lịch; h6_smoke be6a7c1799ed (RUNBOOK #13) → h6 fdf02cc8a32a 2 part (#14) → h6_publish 0a442075d180 (#15, chỉ sau PKG_APPROVED.json)"   # evidence: RUNBOOK_CLOUD_TRAINING.md:371-373; DECISIONS.md D262(4) (dòng 311)
+  latency_measured: "không áp dụng"
+  availability_rule: "Mọi giá trị tại t0 chỉ dùng dữ liệu có trước t0; không giá trị nào đến từ mô hình đã thấy tháng của hàng khi huấn luyện (assert_no_in_sample → STOP). Icon vận hành GC (D217-5): A6h = 10 ô GC nửa giờ đã quan trắc kết thúc ở t0 − 30 phút + tốc độ GC mới nhất × 1 h; A24h = 46 ô + 1 h; dịch cửa sổ 30 phút (GSMaP NOW có sau 65 phút). Icon kiểm sau IMERG: 12 / 48 ô kết thúc ở t0 (không dịch). GSMaP NOW raw không bao giờ dùng cho icon"   # evidence: _manifest.json (training_month_rule, icon_windows); DECISIONS.md D217(5) (dòng 266), D261(2) (dòng 310); CLAUDE.md §8 (P4F/P4G addendum); TASK_P4H_HIMAWARI.md:73
+  freshness_threshold: "không áp dụng"
+  provenance: "_manifest.json sha256 5c243a40d83df1ff4f4ed71129031a9b132041d344a8d82ec72f447c3740e2c9 (sha256 từng phân vùng, bytes, rows; nguồn, run, thang xác suất, cửa sổ icon); PKG_READY.json (run h6 fdf02cc8a32a, code_sha 21fbb825…, smoke false) sha256 byte thô 3fd98f228e1a2f6c065829ebf45e314d1528e59e8ac3c06010f46ba2caf8e789; PKG_APPROVED.json (người dùng duyệt A1 + B1, 2026-12-06) dưới lake/v1/runs/h6/fdf02cc8a32a/; publish bằng h6_publish run 0a442075d180"   # evidence: reports/p4h/cloud/h6/fdf02cc8a32a/PKG_READY.json; sha256 tính lại của staging/_manifest.json khớp (M1 2026-12-08); DECISIONS.md D262(4) (dòng 311), D263(3) (dòng 312); REPORT_P4H.md:2417-2421
+  quality_checks:
+    - "Bất biến trên cả 185 phân vùng: alarm_vs_cut, partial_frames, reason_vs_value, prob_scale, oos, in_sample_values, heavy_nesting, gaps_over_budget, parity_11b = 0 → PASS"   # evidence: REPORT_P4H.md:2403
+    - "Parity với pkg=2026-11b: 59 184 hàng × 73 cột, 0 sai khác → PASS"   # evidence: REPORT_P4H.md:2404; DECISIONS.md D262(1) (dòng 311)
+    - "check_publish (chỉ đọc): 189 tệp (185 phân vùng + 3 tệp phụ + _manifest.json), 0 sai khác → PASS; h6_publish kiểm lại sha toàn bộ trước và sau chép (_publish_check.json)"   # evidence: REPORT_P4H.md:2421; DECISIONS.md D263(3) (dòng 312); RUNBOOK_CLOUD_TRAINING.md:373
+    - "tests/test_h6_replay.py (22 hàm test; 33/33 passed theo D262(3))"   # evidence: tests/test_h6_replay.py (đếm def test_); DECISIONS.md D262(3) (dòng 311)
+    - "h6_publish 0a442075d180 (train #84): 189/189 tệp tải lên và kiểm lại, 0 sai khác, manifest 5c243a40…40e2c9 — theo log GitHub Actions do hub đọc (claude/SESSION_REPORT_P4.md §2(l), tài liệu project ngoài repo); chưa có mirror _publish_check.json trong repo."   # evidence: claude/SESSION_REPORT_P4.md §2(l) (project, hub Phiên 4); lake/v1/serving/replay/ 208 object (reports/r2_measure/r2_lake_v1_2026-12-07.tsv:50)
+  decisions: ["D217", "D241", "D261", "D262", "D263"]   # evidence: DECISIONS.md dòng 266, 290, 310-312; pkg=2026-11 superseded: REPORT_P4FG.md:1510, CLAUDE.md §8 (P4FG S5); pkg=2026-11b chỉ đọc: src/models/h6_replay.py:64-66

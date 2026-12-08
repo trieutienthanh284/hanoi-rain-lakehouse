@@ -1,0 +1,83 @@
+# THẺ DỮ LIỆU — Himawari-9 AHI hồng ngoại (NOAA ISatSS Sectorized_CMI, C13 + C08): Bronze manifest + Silver thống kê 0,1° theo lần quét.
+# Dữ liệu dự án là dữ liệu ĐÃ XỬ LÝ (cắt vùng, tính thống kê 0,1°), không phải dữ liệu gốc JMA/NOAA; không hàm ý JMA/NOAA bảo trợ.
+# Quy ước Session 2: mỗi dữ kiện có "# evidence: <tệp:dòng | báo cáo §>"; dữ kiện không tìm thấy trong repo
+# ghi null kèm "# todo: ..." (không đoán).
+
+card_version: 1
+updated: "2026-12-08"
+owner: "Triệu Tiến Thành"
+status: ACTIVE
+
+business:
+  name: "himawari9"
+  title: "Himawari-9 AHI, NOAA ISatSS AHI-L2-FLDK-ISatSS Sectorized_CMI (nhiệt độ sáng K), kênh C13 (10,4 µm) + C08 (6,2 µm), 2 km, tile T016/T017/T026/T027"   # evidence: configs/model_p4h.yaml:104-111; src/ingestion/himawari_isatss.py:35-40; DECISIONS.md D243(1) (dòng 292)
+  provider: "JMA (sản xuất, quản lý); NOAA phân phối mở qua NOAA Open Data Dissemination trên AWS, bucket noaa-himawari9"   # evidence: hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://registry.opendata.aws/noaa-himawari/); bucket: configs/model_p4h.yaml:105; REPORT_P4H.md:109
+  # evidence (description): configs/model_p4h.yaml:1-3,104-152; src/ingestion/himawari_isatss.py:1-17; REPORT_P4H.md §H0b.6 (dòng 268-281)
+  description: >
+    Nhiệt độ sáng đỉnh mây (C13, cửa sổ hồng ngoại 10,4 µm) và hơi nước tầng cao (C08, 6,2 µm) của Himawari-9,
+    lần quét toàn đĩa mỗi 10 phút, đã ở dạng nhiệt độ sáng (không cần hiệu chuẩn). Dự án tải 4 tile 2 km phủ miền
+    Hà Nội, cắt ngay khi tải và tính 19 thống kê theo ô 0,1° (ô, lân cận 3x3, 5x5) cho 224 pixel; Bronze chỉ giữ
+    manifest (và ảnh cắt cho 15 ngày giữ lại). Chỉ có lịch sử backfill, không thu thời gian thực.
+  role_in_product: "FEATURE"   # đặc trưng của model_p4h = Model 1-B + H-a (16) + H-b (7) = 122 đặc trưng; H-c (4) bị luật chọn loại; ứng viên, v1 vẫn là mô hình chính thức. evidence: configs/model_p4h.yaml:157-165; DECISIONS.md D256(2) (dòng 305: sel-a, sel-b accepted, sel-c rejected, verdict model_p4h = Model1-B+H-ab), D260(4) (dòng 309: 122 đặc trưng = B0 + h_a + h_b)
+  # evidence (why_this_source): TASK_P4H_HIMAWARI.md:8-9 (D229 a: chỉ thông tin mới), :83; REPORT_P4H.md §H0b.7, §H0b.10; DECISIONS.md D243 (dòng 292)
+  why_this_source: >
+    Thông tin mới cho vòng P4H (D229 a): quan trắc vệ tinh địa tĩnh 10 phút về đỉnh mây đối lưu và tốc độ lạnh đi,
+    độc lập với GSMaP và NWP đã có trong Model 1-B. ISatSS được chọn thay AHI-L1b-FLDK vì đã là nhiệt độ sáng, tệp
+    nhỏ (≈ 2,31 MB / 8 object mỗi lần quét) và cùng khoảng trống dữ liệu; FLDK chỉ là dự phòng.
+  license: "Do JMA sản xuất và quản lý; NOAA được quyền phân phối mở. NOAA và JMA yêu cầu ghi nguồn khi dùng dữ liệu chưa sửa đổi; không được nói hoặc ngụ ý NOAA/JMA bảo trợ hay liên kết; dữ liệu đã sửa đổi không được trình bày là bản gốc hay chưa sửa đổi."   # evidence: hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://registry.opendata.aws/noaa-himawari/); trùng REPORT_P4H.md §H0.6 (dòng 107-113)
+  license_url: "https://registry.opendata.aws/noaa-himawari/"   # evidence: hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://registry.opendata.aws/noaa-himawari/)
+  citation: "JMA Himawari-8/9 was accessed on <DATE> from https://registry.opendata.aws/noaa-himawari."   # <DATE> = ngày backfill (dự án điền). evidence: hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://registry.opendata.aws/noaa-himawari/); mẫu cũng ở REPORT_P4H.md:113
+  attribution_on_web: "Ảnh vệ tinh: JMA Himawari-9, phân phối bởi NOAA (NODD, AWS). Dự án đã xử lý (cắt vùng, tính đặc trưng) — không phải dữ liệu gốc; không hàm ý JMA/NOAA bảo trợ."   # evidence: hub Session 5, nguồn chính thức kiểm 2026-12-08 (https://registry.opendata.aws/noaa-himawari/)
+  known_limits:
+    - "Chung nguồn IR với nhãn: nhãn IMERG cũng dùng hồng ngoại địa tĩnh, nên một phần kỹ năng đo được có thể do chung nguồn. Kiểm toán P4H-IR (TASK công khai cfab7e0, kết quả công khai 7a96c70): ở 2,5 mm/h MAINLY_REAL (3/3 khung), ở 7,6 mm/h MIXED. Mọi kỹ năng đều đo trên nhãn IMERG (ước lượng vệ tinh), không phải trạm đo."   # evidence: hub Session 5 (cảnh báo chung nguồn IR); DECISIONS.md D265 (dòng 314), D266 (dòng 315); reports/p4h_ir/REPORT_P4H_IR.md
+    - "Sự cố Himawari-9: lần quét cuối trong bucket 2025-10-11 15:30 UTC, không có dữ liệu tới 2025-11-25 → không có dữ liệu 12–31/10/2025; ngày 2025-10-11 là partial_outage (51 ô sự cố, 91 lần quét dùng được). Mọi đặc trưng Himawari = NaN ở các ngày UTC 2025-10-12..31; không dùng Himawari-8."   # evidence: REPORT_P4H.md:63-66, :1552; configs/model_p4h.yaml:185-189; DECISIONS.md D241(2) (dòng 290). Ghi chú: mã backfill coi các ô từ 15:30 UTC ngày 2025-10-11 là sự cố (src/ingestion/himawari_backfill.py:39-40, chú thích 'last scan before the outage: 15:20'); manifest REPLAY ghi 'from 15:40' — lệch 1 ô giữa H0 và mã, không ảnh hưởng ngày 12–31/10
+    - "Khoảng trống cố định mỗi ngày: 02:40 và 14:40 UTC không có lần quét (142/144 ô 10 phút); ngoài ra có khoảng trống lẻ (89 ngày, 197 ô; lớn nhất 2024-10-12: 96 ô liên tiếp 02:50–18:50)."   # evidence: src/ingestion/himawari_backfill.py:37; REPORT_P4H.md:65, :1553; DECISIONS.md D241(3) (dòng 290)
+    - "Sửa đổi giao thức 1: lần quét có bất kỳ object nào trễ > 30 phút (LastModified − key_time) bị coi như không tồn tại (236 lần quét trên backfill; 30,0 phút đúng vẫn dùng được)."   # evidence: configs/p4h_amendment_1.yaml:27,32-37; DECISIONS.md D252 (dòng 301), D253 (dòng 302), D256(1) (dòng 305: amend-check PASS, 236 lần quét)
+    - "Không hiệu chỉnh parallax (lệch vị trí đỉnh mây cao); dựa vào đặc trưng lân cận 3x3/5x5."   # evidence: DECISIONS.md D241(6) (dòng 290)
+    - "NaN chỉ ở 23 ngày quanh phân điểm thu (2024-09-04..15, 2025-09-05..15), lần quét 14:00 / 14:10 UTC; 0 giá trị −32768 và 0 BT ngoài [150, 350] K trên backfill."   # evidence: DECISIONS.md D251(6) (dòng 300); REPORT_P4H.md §BR5
+    - "Bronze phương án B: chỉ manifest; ảnh cắt 2 km chỉ giữ cho 15 ngày (2 ngày smoke + ngày sự kiện REPLAY và ngày UTC liền trước) — không dựng lại được Silver từ Bronze dự án cho các ngày khác (phải tải lại từ NOAA)."   # evidence: DECISIONS.md D243(2) (dòng 292), D247(1) (dòng 296); src/ingestion/himawari_backfill.py:42-51
+    - "Không thu thời gian thực; chỉ backfill hai mùa 2024 và 2025 (05–10)."   # evidence: TASK_P4H_HIMAWARI.md:9
+    - "Thuộc tính toàn cục của tệp ghi satellite_id 'GOES-H9' (nguyên văn của nhà cung cấp, không phải lỗi dự án)."   # evidence: REPORT_P4H.md:270
+
+technical:
+  format_raw: "NetCDF4/HDF5 (CF-1.7), một tệp mỗi kênh × tile × lần quét; biến Sectorized_CMI int16 550 × 550, gzip; ≈ 0,36 MB (C13) / 0,22 MB (C08) mỗi tile, ≈ 2,31 MB / 8 object mỗi lần quét; key AHI-L2-FLDK-ISatSS/YYYY/MM/DD/HHMM/OR_HFD-020-Bbb-M1Ccc-Tttt_GH9_s…_c….nc"   # evidence: REPORT_P4H.md:226 (key), :233-239 (kích thước), :270-272 (nội dung)
+  variables:
+    - {name: "Sectorized_CMI (C13)", unit: "K", meaning: "nhiệt độ sáng kênh 10,4 µm = int16 × scale_factor + add_offset (0,064208984375 / 69 trên dữ liệu đã thấy)", missing_values: "int16 == −32768 hoặc BT ngoài [150, 350] K → NaN (tệp không khai báo _FillValue)"}   # evidence: configs/model_p4h.yaml:117-121; src/ingestion/himawari_isatss.py:7-8,42; DECISIONS.md D248(3) (dòng 297); REPORT_P4H.md:272-274
+    - {name: "Sectorized_CMI (C08)", unit: "K", meaning: "nhiệt độ sáng kênh 6,2 µm (hơi nước) = int16 × scale_factor + add_offset (0,12353515625 / 69)", missing_values: "như C13"}   # evidence: configs/model_p4h.yaml:108,117-121; DECISIONS.md D248(3) (dòng 297)
+    - {name: "Silver: b13_min, b13_mean, b13_p10, frac_lt235, frac_lt220 (ô, _n3x3, _n5x5) + b08_mean, wv_ir_max, wv_ir_min, wv_ir_max_n3x3", unit: "K (BT), không đơn vị (tỉ lệ)", meaning: "19 thống kê mỗi lần quét × pixel 0,1° (H-a 15 + H-c 4); wv_ir = BT08 − BT13 theo pixel 2 km", missing_values: "NaN nếu < 50 % pixel 2 km của cửa sổ hợp lệ"}   # evidence: src/ingestion/himawari_isatss.py:50-53; configs/model_p4h.yaml:149-152,166-179
+    - {name: "Gold (table_v4_him): him_* 27 cột (H-a 16 gồm him_age_min, H-b 7, H-c 4)", unit: "K, phút, tỉ lệ", meaning: "đặc trưng tại prediction_time pt = t0 + 10 phút từ lần quét dùng được mới nhất có available_time ≤ pt và key_time ≥ pt − 60 phút; H-b = hiệu với lần quét trước D ∈ {10, 20, 30} phút", missing_values: "NaN đưa thẳng vào LightGBM (không điền); không có lần quét trong 60 phút → mọi cột NaN"}   # evidence: configs/model_p4h.yaml:154-183; src/gold/p4h_him.py:1-25
+  spatial:
+    grid: "lưới cố định địa tĩnh 2 km (5 500 × 5 500, lon_0 140,7°, sweep y); pixel 2 km thuộc ô 0,1° chứa tâm của nó (lưới src/gold/features.py:28-41, lat_idx_min 1095, lon_idx_min 2843, 30 × 28 ô); cửa sổ ô / 3x3 / 5x5 cắt theo miền 30 × 28"   # evidence: configs/model_p4h.yaml:141-152; src/ingestion/himawari_isatss.py:9-17; REPORT_P4H.md:228,275
+    coverage_provider: "toàn đĩa Himawari-9 (88 tile mỗi kênh, T001–T088)"   # evidence: REPORT_P4H.md:227-228
+    coverage_project: "miền Hà Nội + 1° = dòng 1596–1739, cột 1047–1185 của lưới 2 km (144 × 139 = 20 016 pixel 2 km, 4 tile T016/T017/T026/T027); Silver cho 224 pixel 0,1° = 47 thành phố + 177 vành huấn luyện (90 pixel vành hiển thị nằm trong 177)"   # evidence: REPORT_P4H.md:229 (H0b.2), :404-413 (H1.1); configs/model_p4h.yaml:228-230; src/ingestion/himawari_isatss.py:38-40
+  temporal:
+    resolution: "lần quét toàn đĩa 10 phút (HH00…HH50); 142 lần quét/ngày danh nghĩa (thiếu cố định 02:40, 14:40 UTC)"   # evidence: configs/model_p4h.yaml:112; src/ingestion/himawari_backfill.py:37; REPORT_P4H.md:248-252
+    update_frequency: "không cập nhật (chỉ backfill một lần; không thu thời gian thực)"   # evidence: TASK_P4H_HIMAWARI.md:9; DECISIONS.md D249 (dòng 298)
+    timestamp_meaning: "key_time = thời điểm bắt đầu quét s trong tên object (= thư mục HHMM), UTC; Silver ghi scan_key_time, available_time, lastmod_max (UTC, tz-aware)"   # evidence: configs/model_p4h.yaml:113; src/ingestion/himawari_isatss.py:383-391
+    history_project: "mùa 2024-05-01..10-31 và 2025-05-01..10-31 (368 ngày; 348 ngày hoạt động đến 2025-10-11, 20 ngày himawari_outage); sid 9a3d4e3b1cb9 (run himawari_backfill 3029cbd7c290; smoke himawari_smoke 81bb7fe3a686 với các ngày 2024-07-15, 2025-09-30)"   # evidence: src/ingestion/himawari_backfill.py:41-42; REPORT_P4H.md:1549-1550; DECISIONS.md D248 (dòng 297), D251(1) (dòng 300)
+  storage:
+    bronze: "lake/v1/bronze/himawari9/sid=9a3d4e3b1cb9/manifest/date=YYYY-MM-DD/manifest.parquet (mọi object đã liệt kê) + crops/date=YYYY-MM-DD/crops.npz (chỉ 15 ngày giữ lại); không có bản Bronze/Silver cục bộ dưới data/ (chỉ mirror kết quả run ở reports/p4h/cloud/himawari_backfill/3029cbd7c290/ và reports/p4h/cloud/himawari_smoke/81bb7fe3a686/)"   # evidence: src/ingestion/himawari_backfill.py:3-8; DECISIONS.md D247(2c) (dòng 296), D251 (dòng 300: mirror)
+    silver: "lake/v1/silver/himawari/sid=9a3d4e3b1cb9/date=YYYY-MM-DD/part.parquet + dq.json (dq ghi cuối cùng)"   # evidence: src/ingestion/himawari_backfill.py:6-7; DECISIONS.md D247(2c) (dòng 296)
+    remote: "R2 đo 2026-12-08 (LIST chỉ đọc): lake/v1/bronze/himawari9/ = 363 object, 136 221 506 byte = 0,1362 GB (0,1269 GiB); lake/v1/silver/himawari/ = 716 object, 460 060 530 byte = 0,4601 GB (0,4285 GiB); runs: himawari_backfill/ 1 114 object, 21 721 463 byte; himawari_smoke/ 27 object, 17 272 322 byte. Gold phụ: lake/v1/gold/met_training/table_v4_him/hid=e5bc12ea4f6b/"   # evidence: reports/r2_measure/r2_lake_v1_2026-12-07.tsv:13,51,31,32 (cột bytes, GB_1e9, GiB_2^30); hid: REPORT_P4H.md §H3b-S.4 (dòng 1791), :2326
+  schema_silver: "pixel_id, scan_key_time, available_time, lastmod_max (datetime64[us, UTC]), n_objects (int16), 19 cột thống kê (float32), 9 cột đếm n_px_* / n_valid_* (int16); schema 'him-silver-v1'; chưa có tệp schema riêng. Manifest Bronze: scan_key_time, channel, tile, key, size, etag, last_modified, sha256, latency_min, scale_factor, add_offset, tile_row_offset, tile_col_offset, used, note"   # evidence: src/ingestion/himawari_isatss.py:50-55,383-397,408-410; src/ingestion/himawari_backfill.py:32
+  config_file: "configs/model_p4h.yaml (khối pre_registered, sha256 c991d867…; himawari_source, availability, aggregation, features, outage, storage); configs/p4h_amendment_1.yaml (khối amendment, sha256 c19a0d40fd5d944bd19f54215c6ffe7266b732c06e0432529f99600a413644fe)"   # evidence: configs/model_p4h.yaml:13,104-233; TASK_P4H_HIMAWARI.md:91,103; DECISIONS.md D244 (dòng 293), D253 (dòng 302)
+
+operational:
+  ingestion_code:
+    - "src/ingestion/himawari_s3.py (client HTTPS ẩn danh chỉ đọc noaa-himawari9: ListObjectsV2 + GET, tuần tự, retry 1 lần sau 60 s, dừng sau 5 lỗi liên tiếp)"   # evidence: src/ingestion/himawari_s3.py:1-6
+    - "src/ingestion/himawari_isatss.py (đọc Sectorized_CMI, định vị địa tĩnh, cắt miền, thống kê 0,1°, manifest, dq)"   # evidence: src/ingestion/himawari_isatss.py:1-17
+    - "src/ingestion/himawari_backfill.py (một ngày UTC mỗi lần, đường có phiên bản sid, put-if-absent, outage)"   # evidence: src/ingestion/himawari_backfill.py:1-16
+    - "src/ingestion/himawari_hsd.py (parser HSD tự viết của H0; so chéo ISatSS ↔ AHI-L1b-FLDK trong smoke)"   # evidence: src/ingestion/himawari_hsd.py:1-12
+    - "src/models/himawari_job.py (job GitHub Actions himawari_smoke / himawari_backfill)"   # evidence: src/models/himawari_job.py:1-27
+    - "src/gold/p4h_him.py (bảng phụ Gold table_v4_him, áp sửa đổi 1)"   # evidence: src/gold/p4h_him.py:1-25
+  schedule: "không có lịch; himawari_smoke chạy một lần (run 81bb7fe3a686, train #65), himawari_backfill 6 part song song (run 3029cbd7c290, train #66–#71)"   # evidence: DECISIONS.md D248 (dòng 297), D249 (dòng 298), D251(2) (dòng 300)
+  latency_measured: "backfill, 393 376 object dùng: p99 19,15 phút, tỉ lệ > 20 phút 0,8724 %, 1 715 object > 30 phút, max 376,57 phút (đo 2026-12-02); sau sửa đổi 1 (391 488 object của lần quét dùng được): > 20 phút 0,3998 %, 0 > 30 phút. Smoke 2 ngày (2 264 object): trung vị 13,23, p99 17,44, max 19,38 phút"   # evidence: DECISIONS.md D251(3) (dòng 300), D248(5) (dòng 297); TASK_P4H_HIMAWARI.md:99
+  availability_rule: "available_time = max(key_time + 20 phút, LastModified S3 muộn nhất của 8 object của lần quét); lần quét dùng tại pt = lần quét dùng được, đủ 8/8 object, mới nhất có available_time ≤ pt và key_time ≥ pt − 60 phút. Sửa đổi 1: lần quét có object nào trễ > 30 phút là KHÔNG DÙNG ĐƯỢC ở mọi nơi; G2 = 0 vi phạm"   # evidence: configs/model_p4h.yaml:131-139,180; configs/p4h_amendment_1.yaml:32-39; src/gold/p4h_him.py:9-17; DECISIONS.md D241(1) (dòng 290), D253 (dòng 302)
+  freshness_threshold: "60 phút (scan_lookback_min): không có lần quét dùng được trong 60 phút trước pt → mọi đặc trưng Himawari NaN"   # evidence: configs/model_p4h.yaml:180
+  provenance: "manifest Bronze mỗi object: key gốc, size, ETag, LastModified, sha256, latency, scale_factor/add_offset, offset tile; dq.json mỗi ngày (scans_expected/listed/usable, missing_hhmm, NaN, latency, scale_offset_seen, silver_code_sha); sid = 12 hex đầu sha256 của {prereg, schema}"   # evidence: src/ingestion/himawari_isatss.py:408-410,442-460; DECISIONS.md D247(3) (dòng 296)
+  quality_checks:
+    - "Smoke: so chéo ISatSS ↔ FLDK 12/12 (quét, band), độ dịch tốt nhất (0,0), p99 |ΔBT| lớn nhất 0,1229 K (≤ 0,5 K) → PASS; offset 4 tile đúng bố cục H0b"   # evidence: DECISIONS.md D248(3-4) (dòng 297); configs/model_p4h.yaml:123-129
+    - "Backfill verify: 1 113 object, 369 marker, sha mismatch/missing/unlisted 0/0/0; dq 368/368 (347 ok, 1 partial_outage, 20 himawari_outage)"   # evidence: DECISIONS.md D251(1),(6) (dòng 300); REPORT_P4H.md:1549
+    - "Kiểm luật latency đăng ký trước (STOP_LATENCY khi chưa sửa đổi) và chấp nhận sửa đổi 1 trên dữ liệu thật (amend-check PASS); Gold G2 = 0 vi phạm"   # evidence: DECISIONS.md D251(3), D253, D256(1) (dòng 300, 302, 305); configs/p4h_amendment_1.yaml:40-44
+    - "tests/test_himawari_hsd.py (7), test_himawari_isatss.py (10), test_himawari_job.py (14), test_p4h_gold.py (16) — dữ liệu tổng hợp, không mạng"   # evidence: tests/test_himawari_hsd.py:23-109; tests/test_himawari_isatss.py:21-200; tests/test_himawari_job.py:84-410; tests/test_p4h_gold.py:44-338 (đếm def test_)
+  decisions: ["D229", "D230", "D240", "D241", "D242", "D243", "D244", "D245", "D246", "D247", "D248", "D249", "D250", "D251", "D252", "D253", "D254", "D256", "D260", "D265", "D266"]   # evidence: DECISIONS.md dòng 278-279, 289-305, 309, 314-315; công bố H3 + sửa đổi 1: commit công khai daf186a7 (D254, dòng 303)

@@ -1,6 +1,16 @@
+# STATUS — Phiên 5: metadata khối M1 + M1b — thẻ himawari9 + replay (giấy phép phương án A), sửa imerg_late / hanoi_city_reference, D267–D268 (2026-12-08; trước đó: IR-3)
+
+**Trạng thái (2026-12-08, M1b, D268): M1 + M1b SẴN SÀNG — `replay.yaml` đã điền license (theo nhóm cột, phương án A), license_url, citation, attribution_on_web và kết quả h6_publish (theo SESSION_REPORT_P4 §2(l), ngoài repo); 0 null, 0 todo trên dòng trường, quét bí mật/PII 0 (`reports/metadata/m1b/`). M1: 2 thẻ mới (`himawari9.yaml`, `replay.yaml`), 2 thẻ sửa đúng dòng được phép (`imerg_late.yaml` gỡ cờ verify DOI; `hanoi_city_reference.yaml:25` đóng todo ADM1) (`reports/metadata/m1/`). Sync công khai: CHỈ dry run (`reports/metadata/m1b/dryrun.txt`).**
+- Baseline D264 giữ nguyên (HEAD `67429465655fbf948eb143af8a71c36e60ca2bef`, index rỗng).
+- Sự cố M1b (tự khắc phục): script của agent lỡ cắt STATUS.md về 0 byte; đã dựng lại từ bản sao trước M1 (file-history Claude Code) + phát lại đúng lệnh Edit của M1, sha256 khớp dry run M1 (`4bd7b3a43853ab6b…`), rồi mới áp cập nhật M1b.
+
+Điểm tiếp tục: người dùng chạy bản chép thật `.venv/Scripts/python.exe scripts/publish/sync_public.py --dst D:/hanoi-rain-lakehouse-public --paths reports/metadata/m1_publish_paths.txt`; chờ hub OK để người dùng commit + push cây công khai.
+
+---
+
 # STATUS — Phiên 5: P4H-IR khối IR-3 — D266 + đồng bộ công khai kết quả + đo R2 (2026-12-07; trước đó: IR-2)
 
-**Trạng thái (2026-12-07, P4H-IR IR-3, D266): NEEDS_REVIEW — D266 + danh sách công bố + quét xong; bước chép sang cây công khai và đo R2 CHƯA chạy (bộ phân loại quyền auto-mode của Claude Code chặn cả hai lệnh; không có tệp nào được chép, không có request R2 nào). Xem `reports/p4h_ir/ir3/`.**
+**Trạng thái (cập nhật 2026-12-08): IR-3 DONE (public 7a96c70); R2 measured 7.853 GB lake/v1** (24 651 object, 7 853 244 180 byte; `reports/r2_measure/r2_lake_v1_2026-12-07.json`; D267). Trạng thái cũ (2026-12-07): NEEDS_REVIEW — bước chép và đo R2 bị bộ phân loại quyền chặn; người dùng đã tự chạy cả hai.
 - IR-2 XONG và hub duyệt PASS (D266): chính 2,5 = MAINLY_REAL (3/3 lead), phụ 7,6 = MIXED; baseline D264 giữ nguyên.
 - IR-3: 12 tệp (DECISIONS, STATUS, 10 tệp kết quả reports/p4h_ir/) trong `reports/p4h_ir/publish_paths_ir3.txt`; dry run sync_public = 10 added + 2 changed; quét: 0 bí mật/PII, 0 đường dẫn tuyệt đối (`reports/p4h_ir/ir3/scan_review.md`); CHƯA chép; R2 `lake/v1/`: script LIST-ONLY `reports/r2_measure/r2_measure.py` đã viết, chưa chạy.
 
