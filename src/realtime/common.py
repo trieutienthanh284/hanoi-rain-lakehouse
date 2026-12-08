@@ -103,6 +103,10 @@ class RedactingStream(io.TextIOBase):
         return self.inner.write(redact(str(s)))
 
     def flush(self):
+        # The inner stream may already be closed at interpreter exit or after a test
+        # captured it; io.TextIOBase.close()/__del__ call flush(), so skip it then.
+        if getattr(self.inner, "closed", False):
+            return
         self.inner.flush()
 
     @property

@@ -377,3 +377,9 @@ Gói mới = schema `replay-v2` (tập cha của cột `pkg=2026-11b`): t0 mỗi
 Run id chỉ đúng khi `src/models/h6_replay.py`, `src/models/h6_job.py` và các tệp trong `CODE_FILES` không đổi so với commit đã push.
 
 Mã thoát **2** (từ chối, chưa ghi gì): `--race-drill` ngoài `h6_smoke`; ước lượng part chậm nhất vượt giới hạn; `check_static` (cấu hình smoke, run P4B khác, khoảng outage / Yagi / khung / ngưỡng khác) hoặc `check_sources` thất bại (SELECTION P4FG khác, fit fold có tháng huấn luyện khác hằng số, thiếu OOF / OOF ring, sha256 `model.txt` final khác 18 hash đã ghim, data range final chạm 2025-10, tệp P4B / cut thiếu, manifest `pkg=2026-11b` khác danh sách cột); có tháng nguồn trong mẫu (`in-sample source months (STOP)`); R2 hiện tại + dự kiến > 10 GB; `h6` không có `SMOKE_OK.json` của `h6_smoke` cùng mã; số part khác cho cùng run; `h6_publish` không phải 1/1, thiếu `PKG_READY.json` / `PKG_APPROVED.json`, phê duyệt không khớp, hoặc sha manifest / tệp staging khác. Cổng `pkg` thất bại → ghi `STOP_INVARIANTS.json`, không có `PKG_READY.json`. Chạy lại cùng part sẽ tiếp tục từ marker.
+
+## Luật ước phút runner (Phiên 5, 2026-12-08; D269)
+- Ước theo smoke: phút ước của một part = phút đo được của smoke × hệ số quy mô (số đơn vị công việc của part / số đơn vị của smoke), cộng phần cố định (checkout, cài đặt, test, preflight) đo ở smoke.
+- Ghi song song ước theo mã (plan_estimate) để so; quyết định lịch theo ước smoke, không theo ước mã.
+- Hiệu chỉnh đã quan sát: Phiên 4 H4 thực tế ≈ 0,53× ước mã; H6 ≈ 0,13–0,17× ước mã; P4FG ≈ 0,54×. Ước mã thiên bảo thủ; giữ giới hạn cứng của part như cũ.
+- Sau mỗi run lớn: ghi (ước smoke, ước mã, thực tế) vào REPORT tương ứng.

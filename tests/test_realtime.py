@@ -626,3 +626,33 @@ def test_workflows_never_echo_secrets():
                 assert not re.search(r"\b(echo|printf|cat|env\b|printenv|set -x)", s), f"{p.name}: {s}"
         assert "set -x" not in txt and "printenv" not in txt, p.name
         assert "permissions:" in txt and "contents: read" in txt, p.name
+
+
+def test_redacting_stream_no_error_after_inner_closed(fake_secrets, monkeypatch):
+    """C1 / D269: flush(), close() and finalisation of a RedactingStream must not raise
+    'I/O operation on closed file' once the inner stream is closed; writes stay redacted."""
+    import gc
+    import io
+
+    caught = []
+    monkeypatch.setattr(sys, "unraisablehook", lambda u: caught.append(repr(u.exc_value)))
+    secret = fake_secrets["GSMAP_FTP_PASSWORD"]
+
+    buf = io.BytesIO()
+    inner = io.TextIOWrapper(buf, encoding="utf-8")
+    w = C.RedactingStream(inner)
+    w.write(f"login {secret} failed\n")
+    w.flush()
+    raw = buf.getvalue().decode("utf-8")
+    assert secret not in raw and C.MASK in raw
+    inner.close()
+    w.flush()
+    w.close()
+
+    inner2 = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    w2 = C.RedactingStream(inner2)
+    w2.write("x\n")
+    inner2.close()
+    del w2
+    gc.collect()
+    assert caught == []

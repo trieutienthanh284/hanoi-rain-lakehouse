@@ -1,3 +1,12 @@
+# STATUS — Phiên 5: dọn dẹp khối C1 — upload-artifact@v6, sửa RedactingStream, chẩn đoán test chập chờn, luật ước phút runner, D269 (2026-12-08; trước đó: M1 + M1b)
+
+**Trạng thái (2026-12-08, C1, D269): C1 XONG — `train.yml` upload-artifact@v4 → @v6; `RedactingStream.flush` bỏ qua khi stream trong đã đóng + test hồi quy (fail mã cũ / pass mã mới); 19 tệp test liên quan PASS từng tệp; test `test_p4h_final::test_smoke_then_final_synthetic` 10/10 PASS (không tái hiện, chẩn đoán `reports/cleanup/c1/flaky_diagnosis.md`, CHƯA sửa); RUNBOOK thêm luật ước phút runner; run id không đổi (`reports/cleanup/c1/runids_check.txt`). Sync công khai: CHỈ dry run (`reports/cleanup/c1/dryrun.txt`).**
+- Baseline D264 giữ nguyên (HEAD `67429465655fbf948eb143af8a71c36e60ca2bef`, index rỗng).
+
+Điểm tiếp tục: người dùng chạy bản chép thật `.venv/Scripts/python.exe scripts/publish/sync_public.py --dst D:/hanoi-rain-lakehouse-public --paths reports/cleanup/c1_publish_paths.txt`; chờ hub OK để người dùng commit + push cây công khai.
+
+---
+
 # STATUS — Phiên 5: metadata khối M1 + M1b — thẻ himawari9 + replay (giấy phép phương án A), sửa imerg_late / hanoi_city_reference, D267–D268 (2026-12-08; trước đó: IR-3)
 
 **Trạng thái (2026-12-08, M1b, D268): M1 + M1b SẴN SÀNG — `replay.yaml` đã điền license (theo nhóm cột, phương án A), license_url, citation, attribution_on_web và kết quả h6_publish (theo SESSION_REPORT_P4 §2(l), ngoài repo); 0 null, 0 todo trên dòng trường, quét bí mật/PII 0 (`reports/metadata/m1b/`). M1: 2 thẻ mới (`himawari9.yaml`, `replay.yaml`), 2 thẻ sửa đúng dòng được phép (`imerg_late.yaml` gỡ cờ verify DOI; `hanoi_city_reference.yaml:25` đóng todo ADM1) (`reports/metadata/m1/`). Sync công khai: CHỈ dry run (`reports/metadata/m1b/dryrun.txt`).**
