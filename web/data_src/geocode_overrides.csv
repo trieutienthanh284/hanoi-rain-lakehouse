@@ -1,0 +1,16 @@
+point_id,lat,lon,status,note
+HN_FP_066,21.020089,105.847974,ok,"intersection | node OSM 98009586, nút chung của Phố Quang Trung (way 943964868) và Phố Trần Quốc Toản (way 601882376); Overpass API + Nominatim, 2026-12-09"
+HN_FP_082,20.970048,105.778625,ok,"intersection | node OSM 445225426, nút chung của Phố Lê Lợi và Phố Trần Hưng Đạo (way 37926686), Hà Đông; Overpass API, 2026-12-09"
+HN_FP_145,21.007852,105.823722,ok,"approx_street | node OSM 5716408809 trên Phố Tây Sơn, gần nhất (172 m) với Trường ĐH Thủy lợi (Nominatim: 21.006989, 105.825101, 175 Tây Sơn); Overpass API, 2026-12-09"
+HN_FP_101,,,unresolved,chưa chắc vị trí Hầm chui số 5 ĐL Thăng Long; không đoán (2026-12-09)
+HN_FP_043,20.962377,105.764755,ok,"intersection | ngã tư Đường Quang Trung (way 1204837531) × Đường Lê Trọng Tấn (way 208808766), hai tuyến cách nhau 11 m tại điểm này; hình học từ Nominatim, 2026-12-09"
+HN_FP_010,21.084575,105.784174,ok,"approx_area | Nominatim q='Ecohome, Đông Ngạc, Hà Nội' -> 'Chung cư Ecohome (Bắc Từ Liêm), Phường Đông Ngạc' (landuse=residential), 2026-12-09"
+HN_FP_012,21.065246,105.796470,ok,"approx_area | Nominatim q='Khu Ngoại giao đoàn, Hà Nội' -> 'Khu Ngoại giao đoàn, Phường Xuân Đỉnh' (landuse=residential), 2026-12-09"
+HN_FP_078,20.984988,105.855031,ok,"approx_area | Nominatim q='Hồ Đền Lừ, Hà Nội' -> 'Hồ Đền Lừ, Phường Tương Mai' (tâm hồ; tên điểm ghi 'cạnh hồ Đền Lừ'), 2026-12-09"
+HN_FP_085,21.002335,105.737756,ok,"approx_area | Nominatim q='Vinhomes Smart City, Tây Mỗ, Hà Nội' -> tâm khu đô thị (cổng trên đường gom ĐL Thăng Long nằm ở rìa bắc), 2026-12-09"
+HN_FP_096,20.950071,105.747265,ok,"approx_area | Nominatim q='Bến xe Yên Nghĩa, Hà Nội' -> amenity=bus_station, Phường Yên Nghĩa, 2026-12-09"
+HN_FP_097,21.020502,105.763927,ok,"approx_area | Nominatim q='Sân vận động Mỹ Đình, Nam Từ Liêm, Hà Nội' -> Sân vận động Quốc gia Mỹ Đình (leisure=stadium), 2026-12-09"
+HN_FP_108,21.042192,105.795586,ok,"approx_street | Nominatim q='Phố Tô Hiệu, Hà Nội' -> Phố Tô Hiệu, Phường Nghĩa Đô (đoạn Cầu Giấy; phường cũ Nghĩa Tân). Giao lộ với Nguyễn Phong Sắc không tìm được trong hình học OSM, 2026-12-09"
+HN_FP_143,20.963068,105.772915,ok,"approx_street | Nominatim q='Phố Tô Hiệu, Hà Nội' -> Phố Tô Hiệu, Phường Hà Đông (phường cũ Hà Cầu); Thuế cơ sở 15 ở 158 Tô Hiệu cách ~0,3 km, 2026-12-09"
+HN_FP_064,21.032723,105.846357,ok,"intersection | Phố Đường Thành (way 179467522) × Phố Hàng Nón (way 1565743459), hai tuyến cách nhau 8 m tại điểm này; hình học từ Nominatim, 2026-12-09. Geocode cũ khớp nhầm 'Cầu Thanh Trì' (Bát Tràng)"
+HN_FP_140,21.033371,105.770316,ok,"approx_street | điểm trên Phố Nguyễn Hoàng (way 399421784, Mỹ Đình) gần Phố Hàm Nghi nhất (209 m, chưa xác nhận giao lộ); hình học từ Nominatim, 2026-12-09. Geocode cũ khớp nhầm 'Đường Nguyễn Hoàng Tôn' (Xuân Đỉnh)"

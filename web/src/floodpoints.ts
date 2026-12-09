@@ -4,7 +4,7 @@
 export type TriggerClass = '50-70' | '70-100' | '>100' | 'unknown';
 export type PointLevel = 'possible' | 'high' | 'none';
 
-/** Một điểm trong flood_points.json (điểm unresolved có lat/lon/pixel_id = null và không được vẽ). */
+/** Một điểm trong flood_points.json (điểm unresolved / unresolved_suspect có lat/lon/pixel_id = null, không vẽ). */
 export interface FloodPointRecord {
   id: string;
   name: string;
@@ -30,7 +30,7 @@ export interface FloodPointRecord {
   lat: number | null;
   lon: number | null;
   pixel_id: number | null;
-  geom_status: 'ok' | 'unresolved';
+  geom_status: 'ok' | 'unresolved' | 'unresolved_suspect';
   geom_note: string | null;
 }
 
@@ -46,6 +46,7 @@ export interface FloodPointsDoc {
   generated_utc: string;
   n_points: number;
   n_resolved?: number;
+  n_suspect?: number;
   points: FloodPointRecord[];
 }
 

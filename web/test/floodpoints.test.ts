@@ -153,6 +153,7 @@ describe('nguồn / điểm unresolved', () => {
   it('unresolved không được tính', () => {
     expect(isMapped(rec('a'))).toBe(false);
     expect(isMapped({ ...rec('a'), lat: 21, lon: 105.8, pixel_id: cellOf(21, 105.8), geom_status: 'ok' })).toBe(true);
+    expect(isMapped({ ...rec('a'), geom_status: 'unresolved_suspect' })).toBe(false);
   });
   it('unknown dùng ngưỡng của >100', () => {
     expect(a6hThreshold(rules, 'unknown', false)).toBe(a6hThreshold(rules, '>100', false));

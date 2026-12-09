@@ -14,6 +14,14 @@ Chiến lược geocode theo kind:
 Kết quả Nominatim chỉ được nhận khi display_name chứa đúng tên phố/khu (bỏ dấu); truy vấn không kèm địa bàn
 chỉ được nhận khi display_name chứa phường hoặc quận cũ của điểm (nếu điểm có ghi).
 
+Toạ độ sửa tay: web/data_src/geocode_overrides.csv (point_id,lat,lon,status,note) được ưu tiên hơn lat/lon
+trong CSV và hơn geocode_cache. status=ok cần lat/lon; status=unresolved buộc điểm thành unresolved (không geocode).
+Từ đầu tiên của note (trước " | ") là geom_note nếu thuộc GEOM_NOTES, ngược lại geom_note = "manual".
+
+Kiểm tra hợp lệ (mọi điểm đã có toạ độ, kể cả override): (a) nằm trong bbox và trong 137 ô của pixels.json;
+(b) nếu có district_old: cách tâm quận/huyện cũ đó ≤ district_limit_km() = max(6 km, 1,5 × √(diện tích/π)). Không đạt -> geom_status =
+unresolved_suspect, lat/lon/pixel_id = null (không vẽ), liệt kê trong log build.
+
 Cách chạy (từ thư mục gốc repo):
     python web/tools/build_flood_points.py              # geocode (nếu cần) + xuất JSON
     python web/tools/build_flood_points.py --offline    # không gọi mạng, chỉ dùng cache
@@ -38,6 +46,7 @@ from typing import Callable
 WEB = Path(__file__).resolve().parents[1]
 CSV_PATH = WEB / "data_src" / "flood_points.csv"
 CACHE_PATH = WEB / "data_src" / "geocode_cache.json"
+OVERRIDES_PATH = WEB / "data_src" / "geocode_overrides.csv"
 PIXELS_PATH = WEB / "public" / "data" / "pixels.json"
 OUT_PATH = WEB / "public" / "data" / "flood_points.json"
 WARDS_PATH = WEB / "public" / "data" / "wards.geojson"  # ranh giới phường/xã hiện hành (OSM)
@@ -61,13 +70,89 @@ COLUMNS = [
     "point_id", "name", "ward", "district_old", "kind", "trigger_class", "trigger_verified",
     "trigger_classes_seen", "trigger_source", "pre_2025_season", "pre_2025_verified", "first_seen", "last_seen",
     "n_events", "observed_dates", "sources", "n_sources", "verified", "source_specific", "in_old_list",
-    "evidence", "lat", "lon", "geom_status",
+    "evidence", "lat", "lon", "geom_status", "district_old_src",
 ]
+# district_old_src: nguồn của district_old (không xuất ra JSON). "source" = có sẵn trong bài/văn bản nguồn;
+# "ward_osm:relation/<id>" = suy từ phường/xã CŨ ở cột ward: tâm polygon boundary=historic của phường đó (OSM) nằm
+# trong polygon quận/huyện cũ; "text:'…'" = địa danh nêu rõ trong tên/evidence; rỗng = không xác định được.
+# Không bao giờ suy district_old từ lat/lon của điểm (nếu không, kiểm tra 6 km sẽ luôn đạt).
 BOOL_COLS = ("trigger_verified", "pre_2025_season", "pre_2025_verified", "verified", "source_specific", "in_old_list")
 INT_COLS = ("n_events", "n_sources")
 LIST_COLS = ("trigger_classes_seen", "observed_dates")  # tách bởi "|"
 KINDS = ("point", "segment", "underpass", "area")
 TRIGGERS = ("50-70", "70-100", ">100", "unknown")
+GEOM_NOTES = ("manual", "intersection", "approx_street", "approx_area")
+OVERRIDE_STATUSES = ("ok", "unresolved")
+MAX_DISTRICT_KM = 6.0  # ngưỡng tối thiểu
+DISTRICT_RADIUS_FACTOR = 1.5  # ngưỡng = max(6 km, 1,5 × bán kính tương đương √(diện tích/π))
+
+# Tâm hình học (centroid theo diện tích) của 30 quận/huyện/thị xã Hà Nội trước sắp xếp 2025:
+# (lat, lon, relation OSM, diện tích km² tính từ cùng polygon).
+# Nguồn: ranh giới boundary=historic trên OpenStreetMap (© OpenStreetMap contributors, ODbL), lấy polygon qua
+# Nominatim search/lookup (polygon_geojson=1) ngày 2026-12-09; tâm tính bằng công thức shoelace trên vòng ngoài
+# (trừ vòng trong). Diện tích kiểm tra chéo với số liệu chính thức (vd. Hoàn Kiếm 5,4 km², Sóc Sơn 308 km²).
+DISTRICT_CENTROIDS: dict[str, tuple[float, float, int, float]] = {
+    "Quận Ba Đình": (21.0358, 105.8260, 9421136, 9.2),  # km²
+    "Quận Hoàn Kiếm": (21.0290, 105.8538, 9421131, 5.4),  # km²
+    "Quận Tây Hồ": (21.0693, 105.8199, 9421139, 24.7),  # km²
+    "Quận Long Biên": (21.0425, 105.8940, 7115863, 60.2),  # km²
+    "Quận Cầu Giấy": (21.0306, 105.7917, 9421132, 12.5),  # km²
+    "Quận Đống Đa": (21.0155, 105.8250, 9421135, 10.0),  # km²
+    "Quận Hai Bà Trưng": (21.0056, 105.8585, 9421134, 10.2),  # km²
+    "Quận Hoàng Mai": (20.9745, 105.8632, 9421133, 40.2),  # km²
+    "Quận Thanh Xuân": (20.9948, 105.8153, 9421130, 9.4),  # km²
+    "Quận Nam Từ Liêm": (21.0126, 105.7615, 9421137, 32.2),  # km²
+    "Quận Bắc Từ Liêm": (21.0720, 105.7613, 9421138, 45.5),  # km²
+    "Quận Hà Đông": (20.9536, 105.7570, 9424587, 49.3),  # km²
+    "Thị xã Sơn Tây": (21.0969, 105.4795, 7114847, 117.9),  # km²
+    "Huyện Ba Vì": (21.1412, 105.3830, 7115003, 416.4),  # km²
+    "Huyện Chương Mỹ": (20.8776, 105.6604, 7115367, 239.1),  # km²
+    "Huyện Đan Phượng": (21.1139, 105.6774, 7115780, 78.5),  # km²
+    "Huyện Đông Anh": (21.1368, 105.8409, 7114815, 186.5),  # km²
+    "Huyện Gia Lâm": (21.0289, 105.9506, 7115759, 117.5),  # km²
+    "Huyện Hoài Đức": (21.0241, 105.6995, 7115795, 85.5),  # km²
+    "Huyện Mê Linh": (21.1835, 105.7058, 7114823, 141.5),  # km²
+    "Huyện Mỹ Đức": (20.6868, 105.7203, 7115398, 227.5),  # km²
+    "Huyện Phú Xuyên": (20.7356, 105.9011, 7115635, 174.5),  # km²
+    "Huyện Phúc Thọ": (21.1171, 105.5837, 7114829, 120.4),  # km²
+    "Huyện Quốc Oai": (20.9677, 105.5977, 7115194, 151.8),  # km²
+    "Huyện Sóc Sơn": (21.2726, 105.8304, 7114806, 307.6),  # km²
+    "Huyện Thạch Thất": (21.0189, 105.5302, 7115008, 188.5),  # km²
+    "Huyện Thanh Oai": (20.8558, 105.7809, 7115593, 125.3),  # km²
+    "Huyện Thanh Trì": (20.9327, 105.8409, 7115709, 63.2),  # km²
+    "Huyện Thường Tín": (20.8450, 105.8748, 7115632, 131.1),  # km²
+    "Huyện Ứng Hòa": (20.7119, 105.7993, 7115580, 189.2),  # km²
+}
+DISTRICT_PREFIX = re.compile(r"^(?:quan|huyen|thi xa)\s+")
+
+
+def district_key(name: str) -> str:
+    """'Quận Đống Đa' / 'Đống Đa' / 'đống đa' -> 'dong da'; 'Ứng Hoà' == 'Ứng Hòa'."""
+    return DISTRICT_PREFIX.sub("", fold(name)).strip()
+
+
+def _district(name: str) -> tuple[float, float, int, float] | None:
+    if not (name or "").strip():
+        return None
+    for k, v in DISTRICT_CENTROIDS.items():
+        if district_key(k) == district_key(name):
+            return v
+    return None
+
+
+def district_centroid(name: str) -> tuple[float, float] | None:
+    """Tâm quận/huyện cũ theo tên (có/không tiền tố, có/không dấu); None nếu rỗng hoặc không có trong bảng."""
+    v = _district(name)
+    return (v[0], v[1]) if v else None
+
+
+def district_limit_km(name: str) -> float | None:
+    """Khoảng cách tối đa tới tâm: 6 km cho quận nội thành; huyện rộng được nới theo bán kính tương đương
+    (vd. Đông Anh 186 km² -> 11,5 km) để điểm ở rìa huyện không bị nghi sai."""
+    v = _district(name)
+    if v is None:
+        return None
+    return round(max(MAX_DISTRICT_KM, DISTRICT_RADIUS_FACTOR * math.sqrt(v[3] / math.pi)), 1)
 
 
 def log(msg: str) -> None:
@@ -190,7 +275,16 @@ def name_matches(name: str, display_name: str) -> bool:
     first = fold(display_name.split(",")[0])
     if re.match(r"^(?:phuong|xa|quan|huyen|thi tran)\s", first):  # kết quả là cả một phường/xã -> không nhận
         return False
-    return bool(core) and core in display_head(display_name)
+    if not core:
+        return False
+    # Tên phải là trọn phần cuối của một thành phần (hoặc của một vế 'A - B'), tính theo từ: nhận 'Ngõ 158 Phố Ngọc Hà'
+    # cho 'Ngọc Hà', nhưng không nhận 'Đường Nguyễn Hoàng Tôn' cho 'Nguyễn Hoàng' hay 'Cầu Thanh Trì' cho 'Thành'.
+    for seg in display_head(display_name).split(", "):
+        for part in DASH.split(strip_parens(seg)):
+            part = part.strip()
+            if part == core or part.endswith(" " + core):
+                return True
+    return False
 
 
 def locality_matches(localities: list[str], display_name: str) -> bool:
@@ -330,6 +424,48 @@ def write_csv(path: Path, rows: list[dict]) -> None:
     tmp.replace(path)
 
 
+def read_overrides(path: Path) -> dict[str, dict]:
+    """{point_id: {"status", "lat", "lon", "geom_note", "note"}}; file không có -> {}. Dòng sai -> dừng build."""
+    if not path.exists():
+        return {}
+    out: dict[str, dict] = {}
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rd = csv.DictReader(f)
+        need = ["point_id", "lat", "lon", "status", "note"]
+        if rd.fieldnames != need:
+            raise SystemExit(f"{path}: cột phải là {need}, đang là {rd.fieldnames}")
+        for i, r in enumerate(rd, start=2):
+            pid, status = r["point_id"].strip(), r["status"].strip()
+            lat, lon = parse_float(r["lat"]), parse_float(r["lon"])
+            if not pid or status not in OVERRIDE_STATUSES:
+                raise SystemExit(f"{path}:{i}: point_id rỗng hoặc status '{status}' không thuộc {OVERRIDE_STATUSES}")
+            if pid in out:
+                raise SystemExit(f"{path}:{i}: {pid} lặp lại")
+            if status == "ok" and (lat is None or lon is None):
+                raise SystemExit(f"{path}:{i}: {pid} status=ok nhưng thiếu lat/lon")
+            note = " ".join((r["note"] or "").split())
+            head = note.split(" | ", 1)[0].strip()
+            out[pid] = {"status": status, "lat": lat if status == "ok" else None, "lon": lon if status == "ok" else None,
+                        "geom_note": head if head in GEOM_NOTES else "manual", "note": note}
+    return out
+
+
+def check_location(lat: float, lon: float, district_old: str, pixel_ids: set[int]) -> list[str]:
+    """Lý do một toạ độ bị nghi sai (rỗng = hợp lệ): ngoài bbox / ngoài 137 ô / xa tâm quận-huyện cũ > 6 km."""
+    if not in_bbox(lat, lon):
+        return [f"ngoài bbox Hà Nội ({lat}, {lon})"]
+    why = []
+    px = pixel_id(lat, lon)
+    if px not in pixel_ids:
+        why.append(f"pixel_id {px} không thuộc 137 ô của pixels.json")
+    c, lim = district_centroid(district_old), district_limit_km(district_old)
+    if c is not None and lim is not None:
+        d = haversine_km((lat, lon), c)
+        if d > lim:
+            why.append(f"cách tâm {district_old} {d:.1f} km > {lim:g} km")
+    return why
+
+
 # ---------- geocode ----------
 
 class Geocoder:
@@ -435,57 +571,82 @@ def to_point(r: dict) -> dict:
     return p
 
 
-def build(rows: list[dict], pixel_ids: set[int], geocoder: Geocoder) -> tuple[list[dict], dict]:
-    """Mỗi dòng CSV -> một điểm (không gộp). Điểm unresolved vẫn xuất (lat/lon/pixel_id = null, không vẽ)."""
-    st = {"rows": len(rows), "resolved": 0, "unresolved": 0, "manual": 0, "geocoded": 0, "outside_bbox": [],
-          "outside_pixels": [], "unresolved_names": [], "geom_note": Counter()}
+def build(rows: list[dict], pixel_ids: set[int], geocoder: Geocoder,
+          overrides: dict[str, dict] | None = None) -> tuple[list[dict], dict]:
+    """Mỗi dòng CSV -> một điểm (không gộp). Điểm unresolved / unresolved_suspect vẫn xuất (lat/lon/pixel_id = null,
+    không vẽ). Thứ tự nguồn toạ độ: geocode_overrides.csv > lat/lon trong CSV > geocode (cache/Nominatim)."""
+    overrides = overrides or {}
+    st = {"rows": len(rows), "resolved": 0, "unresolved": 0, "suspect": 0, "manual": 0, "geocoded": 0,
+          "override": 0, "override_unresolved": [], "outside_bbox": [], "outside_pixels": [], "far_district": [],
+          "suspect_lines": [], "unknown_district": set(), "unresolved_names": [], "geom_note": Counter()}
+    ids = {r["point_id"].strip() for r in rows}
+    st["unused_overrides"] = sorted(set(overrides) - ids)
     points: list[dict] = []
+
+    def unresolved(p: dict, r: dict, status: str = "unresolved") -> None:
+        r["geom_status"] = status
+        points.append({**p, "lat": None, "lon": None, "pixel_id": None, "geom_status": status, "geom_note": None})
+
     for r in rows:
         p = to_point(r)
         if not p["id"] or not p["name"]:
             log(f"bỏ dòng thiếu point_id/name: {r}")
             continue
-        lat, lon = parse_float(r.get("lat", "")), parse_float(r.get("lon", ""))
-        note = "manual"
-        if lat is None or lon is None:
-            hit = geocoder.locate(r)
-            if hit is None:
-                r["geom_status"] = "unresolved"
-                r["lat"] = r["lon"] = ""
-                st["unresolved"] += 1
-                st["unresolved_names"].append(f"{p['id']} {p['name']}")
-                points.append({**p, "lat": None, "lon": None, "pixel_id": None, "geom_status": "unresolved",
-                               "geom_note": None})
-                continue
-            lat, lon, note, _ = hit
-            st["geocoded"] += 1
+        ov = overrides.get(p["id"])
+        if ov is not None and ov["status"] == "unresolved":
+            st["unresolved"] += 1
+            st["override_unresolved"].append(p["id"])
+            st["unresolved_names"].append(f"{p['id']} {p['name']} (override: {ov['note']})")
+            unresolved(p, r)
+            continue
+        if ov is not None:
+            lat, lon, note = ov["lat"], ov["lon"], ov["geom_note"]
+            st["override"] += 1
         else:
-            st["manual"] += 1
-        r["geom_status"] = "ok"  # toạ độ geocode nằm trong geocode_cache.json; lat/lon trong CSV chỉ để nhập tay
+            lat, lon = parse_float(r.get("lat", "")), parse_float(r.get("lon", ""))
+            note = "manual"
+            if lat is None or lon is None:
+                hit = geocoder.locate(r)
+                if hit is None:
+                    r["lat"] = r["lon"] = ""
+                    st["unresolved"] += 1
+                    st["unresolved_names"].append(f"{p['id']} {p['name']}")
+                    unresolved(p, r)
+                    continue
+                lat, lon, note, _ = hit
+                st["geocoded"] += 1
+            else:
+                st["manual"] += 1
         lat, lon = round(lat, 5), round(lon, 5)  # làm tròn trước để pixel_id khớp toạ độ xuất ra
-        if not in_bbox(lat, lon):
-            log(f"bỏ {p['id']} {p['name']}: ngoài bbox Hà Nội ({lat}, {lon})")
-            st["outside_bbox"].append(p["id"])
+        if p["district_old"] and district_centroid(p["district_old"]) is None:
+            st["unknown_district"].add(p["district_old"])
+        why = check_location(lat, lon, p["district_old"], pixel_ids)
+        if why:
+            for w, key in (("ngoài bbox", "outside_bbox"), ("137 ô", "outside_pixels"), ("tâm", "far_district")):
+                if any(w in x for x in why):
+                    st[key].append(p["id"])
+            st["suspect"] += 1
+            st["suspect_lines"].append(f"{p['id']} {p['name']} ({lat}, {lon}): {'; '.join(why)}")
+            unresolved(p, r, "unresolved_suspect")
             continue
-        px = pixel_id(lat, lon)
-        if px not in pixel_ids:
-            log(f"bỏ {p['id']} {p['name']}: pixel_id {px} không thuộc 137 ô của pixels.json")
-            st["outside_pixels"].append(p["id"])
-            continue
+        r["geom_status"] = "ok"  # toạ độ geocode nằm trong geocode_cache.json; lat/lon trong CSV chỉ để nhập tay
         st["resolved"] += 1
         st["geom_note"][note] += 1
-        points.append({**p, "lat": lat, "lon": lon, "pixel_id": px, "geom_status": "ok", "geom_note": note})
+        points.append({**p, "lat": lat, "lon": lon, "pixel_id": pixel_id(lat, lon), "geom_status": "ok",
+                       "geom_note": note})
     return points, st
 
 
 def summary_table(points: list[dict], st: dict) -> str:
     lines = [
         f"Tổng dòng CSV: {st['rows']}",
-        f"  resolved (vẽ được): {st['resolved']}  (geocode thành công {st['geocoded']}, toạ độ tay {st['manual']},"
-        f" trước khi lọc bbox/ô)",
-        f"  unresolved: {st['unresolved']}",
-        f"  bỏ vì ngoài bbox Hà Nội: {len(st['outside_bbox'])} {st['outside_bbox']}",
-        f"  bỏ vì ngoài 137 ô: {len(st['outside_pixels'])} {st['outside_pixels']}",
+        f"  resolved (vẽ được): {st['resolved']}",
+        f"    nguồn toạ độ trước kiểm tra: override {st['override']}, geocode {st['geocoded']}, toạ độ tay {st['manual']}",
+        f"  unresolved: {st['unresolved']}  (trong đó do override: {st['override_unresolved']})",
+        f"  unresolved_suspect: {st['suspect']}",
+        f"    ngoài bbox Hà Nội: {st['outside_bbox']}",
+        f"    ngoài 137 ô: {st['outside_pixels']}",
+        f"    xa tâm quận/huyện cũ quá ngưỡng: {st['far_district']}",
         f"  geom_note: {dict(st['geom_note'])}",
         "",
         "trigger_class × trigger_verified (resolved / unresolved):",
@@ -510,6 +671,7 @@ def output_doc(points: list[dict], now: datetime | None = None) -> dict:
                        "TT Dự báo KTTV quốc gia, báo chí; toạ độ © OpenStreetMap contributors (Nominatim, ODbL)",
         "n_points": len(points),
         "n_resolved": sum(1 for p in points if p["geom_status"] == "ok"),
+        "n_suspect": sum(1 for p in points if p["geom_status"] == "unresolved_suspect"),
         "points": points,
     }
 
@@ -530,6 +692,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--csv", type=Path, default=CSV_PATH)
     ap.add_argument("--out", type=Path, default=OUT_PATH)
+    ap.add_argument("--overrides", type=Path, default=OVERRIDES_PATH)
     ap.add_argument("--offline", action="store_true", help="không gọi Nominatim, chỉ dùng cache")
     a = ap.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
@@ -537,19 +700,27 @@ def main(argv: list[str] | None = None) -> int:
             s.reconfigure(encoding="utf-8")
 
     rows = read_csv(a.csv)
+    overrides = read_overrides(a.overrides)
     pixel_ids = {p["id"] for p in json.loads(PIXELS_PATH.read_text(encoding="utf-8"))["pixels"]}
     geo = Geocoder(CACHE_PATH, offline=a.offline)
     try:
-        points, st = build(rows, pixel_ids, geo)
+        points, st = build(rows, pixel_ids, geo, overrides)
     finally:
         geo.save()
-    write_csv(a.csv, rows)  # ghi lại geom_status (ok/unresolved)
+    write_csv(a.csv, rows)  # ghi lại geom_status (ok/unresolved/unresolved_suspect)
     size = write_json(a.out, output_doc(points))
     print(f"{a.out.name}: {len(points)} điểm ({size} B); {geo.requests} request Nominatim mới")
     print(summary_table(points, st))
     print(f"  pre_2025_verified: {sum(1 for p in points if p['pre_2025_verified'])}")
+    for n in st["suspect_lines"]:
+        print(f"  unresolved_suspect: {n}")
+        log(f"NGHI SAI TOẠ ĐỘ, không vẽ: {n}")
     for n in st["unresolved_names"]:
         print(f"  unresolved: {n}")
+    if st["unused_overrides"]:
+        log(f"cảnh báo: override không khớp point_id nào: {st['unused_overrides']}")
+    if st["unknown_district"]:
+        log(f"cảnh báo: district_old không có trong DISTRICT_CENTROIDS (bỏ qua kiểm tra 6 km): {sorted(st['unknown_district'])}")
     return 0
 
 
