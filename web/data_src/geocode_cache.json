@@ -1,0 +1,2790 @@
+{
+ "155 Phùng Hưng, Hoàn Kiếm, Hà Nội": [
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Cửa Đông 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032986,
+   "lon": 105.845387
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Hàng Mã 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.038506,
+   "lon": 105.846509
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Hàng Mã 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.03811,
+   "lon": 105.846593
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Hàng Bông 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.029498,
+   "lon": 105.844589
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Hàng Mã 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.037026,
+   "lon": 105.846206
+  }
+ ],
+ "192 Quán Thánh, Hà Nội": [
+  {
+   "display_name": "Phố Quán Thánh, Yên Ninh, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.04271,
+   "lon": 105.840762
+  },
+  {
+   "display_name": "Phố Quán Thánh, Yên Thành, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.040934,
+   "lon": 105.844913
+  },
+  {
+   "display_name": "Phố Quán Thánh, Hoè Nhai, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.040302,
+   "lon": 105.847362
+  },
+  {
+   "display_name": "Phố Bà Huyện Thanh Quan, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.034952,
+   "lon": 105.835849
+  }
+ ],
+ "Bà Triệu, Hà Nội": [
+  {
+   "display_name": "Tổ dân phố Bà Triệu, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.02503,
+   "lon": 105.852407
+  },
+  {
+   "display_name": "Phố Bà Triệu, Tổ dân phố Quang Trung, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.020494,
+   "lon": 105.849925
+  },
+  {
+   "display_name": "Phố Bà Triệu, Tổ dân phố Lê Đại Hành 1, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.013087,
+   "lon": 105.849139
+  },
+  {
+   "display_name": "Phố Bà Triệu, Tổ dân phố Hàng Bài, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.022474,
+   "lon": 105.85058
+  },
+  {
+   "display_name": "Phố Bà Triệu, Tổ dân phố Nguyễn Du 3, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.016103,
+   "lon": 105.849226
+  }
+ ],
+ "Cao Bá Quát và Lê Duẩn, Hà Nội": [],
+ "Cao Bá Quát, Ba Đình, Hà Nội": [
+  {
+   "display_name": "Phố Cao Bá Quát, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029962,
+   "lon": 105.840108
+  },
+  {
+   "display_name": "Ngõ 8+10 Cao Bá Quát, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029871,
+   "lon": 105.840836
+  }
+ ],
+ "Cao Bá Quát, Hà Nội": [
+  {
+   "display_name": "Trường Trung học phổ thông Cao Bá Quát – Gia Lâm, 57, Đường Cổ Bi, Cổ Bi, Xã Gia Lâm, Hà Nội, 12428, Việt Nam",
+   "lat": 21.024075,
+   "lon": 105.938204
+  },
+  {
+   "display_name": "Phố Cao Bá Quát, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029962,
+   "lon": 105.840108
+  },
+  {
+   "display_name": "Ngõ 8+10 Cao Bá Quát, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029871,
+   "lon": 105.840836
+  },
+  {
+   "display_name": "Trường Tiểu học Cao Bá Quát, Đường Đặng Xá 3, Khu đô thị Đặng Xá, Xã Thuận An, Hà Nội, 12429, Việt Nam",
+   "lat": 21.018293,
+   "lon": 105.951027
+  }
+ ],
+ "Cao Bá Quát, Phường Điện Biên, Hà Nội": [],
+ "Ciputra, Hà Nội": [
+  {
+   "display_name": "IA20 Ciputra, Khu đô thị Nam Thăng Long, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.083408,
+   "lon": 105.788706
+  },
+  {
+   "display_name": "K6 Ciputra, Khu đô thị Nam Thăng Long, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.082591,
+   "lon": 105.803497
+  },
+  {
+   "display_name": "Cổng 3 Ciputra Nguyễn Hoàng Tôn, Khu đô thị Nam Thăng Long, Phường Phú Thượng, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.078232,
+   "lon": 105.790817
+  },
+  {
+   "display_name": "D2 Ciputra, Khu đô thị Nam Thăng Long, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.073205,
+   "lon": 105.807938
+  },
+  {
+   "display_name": "K2 Ciputra, Khu đô thị Nam Thăng Long, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.083158,
+   "lon": 105.802458
+  }
+ ],
+ "Cầu Giấy và Dịch Vọng, Hà Nội": [
+  {
+   "display_name": "Đường Cầu Giấy, Dịch Vọng Trung, Kẻ Cót, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.033142,
+   "lon": 105.798092
+  },
+  {
+   "display_name": "Đường Cầu Giấy, Dịch Vọng Trung, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.034275,
+   "lon": 105.796185
+  },
+  {
+   "display_name": "Đường Cầu Giấy, Hoài Đức Phủ, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.036182,
+   "lon": 105.790322
+  },
+  {
+   "display_name": "Đường Cầu Giấy, Thượng Yên Quyết, Kẻ Cót, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.031108,
+   "lon": 105.800193
+  }
+ ],
+ "Cầu Giấy, Cầu Giấy, Hà Nội": [
+  {
+   "display_name": "Cầu Giấy, Thượng Yên Quyết, Kẻ Cót, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.030258,
+   "lon": 105.801337
+  },
+  {
+   "display_name": "Cầu Giấy, Thượng Yên Quyết, Kẻ Cót, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.030183,
+   "lon": 105.801277
+  }
+ ],
+ "Cổ Linh và Đàm Quang Trung, Hà Nội": [],
+ "Cổ Linh, Hà Nội": [
+  {
+   "display_name": "Cổ Linh, Đường gom Cao tốc Hà Nội - Bắc Giang, Thôn 2, Xã Bát Tràng, Hà Nội, 12423, Việt Nam",
+   "lat": 21.009325,
+   "lon": 105.916028
+  },
+  {
+   "display_name": "Cổ Linh, Quốc lộ 1, Thượng Hội, Tổ dân phố Thượng Hội, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.017926,
+   "lon": 105.922481
+  },
+  {
+   "display_name": "Cổ Linh, Đi Cổ Linh, Tổ dân phố Thượng Hội, Phường Long Biên, Xã Gia Lâm, Hà Nội, 12428, Việt Nam",
+   "lat": 21.012472,
+   "lon": 105.918259
+  },
+  {
+   "display_name": "Cổ Linh, Đi Đường cao tốc Hà Nội - Bắc Giang, Vành đai 3, Quốc lộ 1, Xã Gia Lâm, Hà Nội, 12428, Việt Nam",
+   "lat": 21.003767,
+   "lon": 105.925954
+  },
+  {
+   "display_name": "Cổ Linh, Đi Hải Phòng, Thượng Hội, Tổ dân phố Thượng Hội, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.015323,
+   "lon": 105.919757
+  }
+ ],
+ "Hoàng Tích Trí, Hà Nội": [
+  {
+   "display_name": "Phố Hoàng Tích Trí, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.008926,
+   "lon": 105.836922
+  },
+  {
+   "display_name": "Phố Hoàng Tích Trí, Khu tập thể Kim Liên, Tổ dân phố 20, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.00754,
+   "lon": 105.835233
+  },
+  {
+   "display_name": "Phố Hoàng Tích Trí, Khu tập thể Kim Liên, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.00811,
+   "lon": 105.835925
+  },
+  {
+   "display_name": "Ngõ 5 Phố Hoàng Tích Trí, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007311,
+   "lon": 105.836106
+  },
+  {
+   "display_name": "Ngõ 5 Phố Hoàng Tích Trí, Khu tập thể Kim Liên, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.00769,
+   "lon": 105.835747
+  }
+ ],
+ "Huỳnh Thúc Kháng và Nguyên Hồng, Hà Nội": [],
+ "Huỳnh Thúc Kháng, Phường Láng Hạ, Hà Nội": [
+  {
+   "display_name": "Cầu vượt Láng Hạ - Huỳnh Thúc Kháng, Tổ dân phố 15, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.016467,
+   "lon": 105.814849
+  },
+  {
+   "display_name": "Cầu vượt Láng Hạ - Huỳnh Thúc Kháng, Tổ dân phố 25, Phường Láng, Hà Nội, 11528, Việt Nam",
+   "lat": 21.01541,
+   "lon": 105.81414
+  },
+  {
+   "display_name": "Phố Huỳnh Thúc Kháng, Tổ dân phố 1, Phường Láng, Hà Nội, 11528, Việt Nam",
+   "lat": 21.026074,
+   "lon": 105.803833
+  },
+  {
+   "display_name": "Ngõ 49 Phố Huỳnh Thúc Kháng, Tổ dân phố 21, Phường Láng, Hà Nội, 11528, Việt Nam",
+   "lat": 21.017159,
+   "lon": 105.809877
+  },
+  {
+   "display_name": "Phố Huỳnh Thúc Kháng, Tổ dân phố 25, Phường Láng, Hà Nội, 11528, Việt Nam",
+   "lat": 21.017699,
+   "lon": 105.812566
+  }
+ ],
+ "Hàng Nón, Hà Nội": [
+  {
+   "display_name": "Phố Hàng Nón, Tổ dân phố Hàng Gai 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032548,
+   "lon": 105.847362
+  },
+  {
+   "display_name": "Phố Hàng Nón, Tổ dân phố Cửa Đông 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032677,
+   "lon": 105.84662
+  },
+  {
+   "display_name": "Phố Hàng Nón, Tổ dân phố Hàng Gai 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032395,
+   "lon": 105.848287
+  },
+  {
+   "display_name": "Phố Hàng Nón, Tổ dân phố Hàng Gai 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032627,
+   "lon": 105.84692
+  },
+  {
+   "display_name": "Nhà Hàng Bò Đội Nón, 60, Phố Trần Đăng Ninh, Phường Kiến Hưng, Hà Nội, 12121, Việt Nam",
+   "lat": 21.036755,
+   "lon": 105.7942
+  }
+ ],
+ "Hầm chui Kim Liên, Phường Phương Liên, Hà Nội": [
+  {
+   "display_name": "Hầm chui Kim Liên, Tổ dân phố 22, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.008534,
+   "lon": 105.839245
+  },
+  {
+   "display_name": "Hầm chui Kim Liên, Kim Liên, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.00864,
+   "lon": 105.839279
+  },
+  {
+   "display_name": "Hầm chui Kim Liên, Kim Liên, Tổ dân phố Lê Đại Hành 1, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.007773,
+   "lon": 105.841319
+  },
+  {
+   "display_name": "Hầm chui Kim Liên, Tổ dân phố 23, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007657,
+   "lon": 105.841294
+  },
+  {
+   "display_name": "Hầm chui Kim Liên, Phố Đào Duy Anh, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.008577,
+   "lon": 105.839293
+  }
+ ],
+ "Hầm chui Km9+656 Đại lộ Thăng Long, Hà Nội": [],
+ "Hầm chui Km9+656 Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [],
+ "Hầm chui Km9+656 Đại lộ Thăng Long, Phường Tây Mỗ, Hà Nội": [],
+ "Hầm chui Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Hầm chui Thanh Xuân, Tổ dân phố 41, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.993053,
+   "lon": 105.805339
+  },
+  {
+   "display_name": "Hầm chui Thanh Xuân, Phường Khương Đình, Hà Nội, 11410, Việt Nam",
+   "lat": 20.992931,
+   "lon": 105.805436
+  },
+  {
+   "display_name": "Hầm chui Thanh Xuân, Triều Khúc, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.990018,
+   "lon": 105.801314
+  },
+  {
+   "display_name": "Hầm chui Thanh Xuân, Tổ dân phố 43, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.990143,
+   "lon": 105.801215
+  },
+  {
+   "display_name": "Hầm chui Thanh Xuân, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.991391,
+   "lon": 105.803267
+  }
+ ],
+ "Hầm chui Thanh Xuân, Phường Thanh Xuân Trung, Hà Nội": [],
+ "Hầm chui Thanh Xuân, Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Hầm chui Thanh Xuân, Tổ dân phố 41, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.993053,
+   "lon": 105.805339
+  },
+  {
+   "display_name": "Hầm chui Thanh Xuân, Tổ dân phố 43, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.990143,
+   "lon": 105.801215
+  }
+ ],
+ "Hầm chui Trung Hòa, Cầu Giấy, Hà Nội": [],
+ "Hầm chui Trung Hòa, Hà Nội": [
+  {
+   "display_name": "Hầm chui Trung Hòa, Tổ dân phố 35, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.006422,
+   "lon": 105.79414
+  },
+  {
+   "display_name": "Hầm chui Trung Hòa, Tổ dân phố 26, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.006522,
+   "lon": 105.794067
+  },
+  {
+   "display_name": "Hầm chui Trung Hòa, Phường Đại Mỗ, Hà Nội, 12010, Việt Nam",
+   "lat": 21.003113,
+   "lon": 105.789635
+  },
+  {
+   "display_name": "Hầm chui Trung Hòa, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.003391,
+   "lon": 105.789445
+  },
+  {
+   "display_name": "Hầm chui Trung Hòa, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.004388,
+   "lon": 105.791006
+  }
+ ],
+ "Hầm chui Trung Hòa, Phường Trung Hòa, Hà Nội": [],
+ "Hầm chui số 3 Đại lộ Thăng Long, Hà Nội": [],
+ "Hầm chui số 3 Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [],
+ "Hầm chui số 3 Đại lộ Thăng Long, Phường Mễ Trì, Hà Nội": [],
+ "Hầm chui số 5 Đại lộ Thăng Long, Hà Nội": [],
+ "Hầm chui số 5 Đại lộ Thăng Long, Phường Phú Đô, Hà Nội": [],
+ "Hầm chui số 6 Đại lộ Thăng Long, Hà Nội": [],
+ "Hầm chui số 6 Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [],
+ "Hầm chui số 6 Đại lộ Thăng Long, Phường Tây Mỗ, Hà Nội": [],
+ "Hồng Vân Long Vân, Hoàn Kiếm, Hà Nội": [
+  {
+   "display_name": "Toa xe Hà Nội, 122, Đường Lê Duẩn, Mỹ Đức, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.023019,
+   "lon": 105.841333
+  }
+ ],
+ "Hồng Vân Long Vân, Hà Nội": [
+  {
+   "display_name": "Hà Nội, 120, Đường Lê Duẩn, Yên Thế, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.024234,
+   "lon": 105.841007
+  },
+  {
+   "display_name": "Hà Nội, Cầu đi bộ phía bắc, Yên Thế, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.024237,
+   "lon": 105.840323
+  },
+  {
+   "display_name": "Hà Nội, Phố Trần Hưng Đạo, Tổ dân phố Yết Kiêu, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.023862,
+   "lon": 105.842289
+  }
+ ],
+ "Khu TT18, Hà Nội": [
+  {
+   "display_name": "Khu Công nghệ cao Hòa Lạc, Xã Hòa Lạc, Hà Nội, 13131, Việt Nam",
+   "lat": 21.011216,
+   "lon": 105.5362
+  }
+ ],
+ "Khu Tổng cục V - Bộ Công An, Hà Nội": [],
+ "Khu vực chung cư Ecohome 1, Hà Nội": [],
+ "Khuất Duy Tiến, Hà Nội": [
+  {
+   "display_name": "Ngõ 90 Đường Khuất Duy Tiến, Tổ dân phố 38, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.996894,
+   "lon": 105.800851
+  },
+  {
+   "display_name": "Ngõ 140 Đường Khuất Duy Tiến, Tổ dân phố 38, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.998093,
+   "lon": 105.800405
+  },
+  {
+   "display_name": "Đường Khuất Duy Tiến, Tổ dân phố 35, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.003647,
+   "lon": 105.793752
+  },
+  {
+   "display_name": "Đường Khuất Duy Tiến, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.004986,
+   "lon": 105.792023
+  },
+  {
+   "display_name": "Đường Khuất Duy Tiến, Tổ dân phố 35, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.002652,
+   "lon": 105.794617
+  }
+ ],
+ "Kim Đồng và Giải Phóng, Hà Nội": [],
+ "Kim Đồng, Phường Giáp Bát, Hà Nội": [
+  {
+   "display_name": "Phố Kim Đồng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983817,
+   "lon": 105.843229
+  },
+  {
+   "display_name": "Ngõ 19 Phố Kim Đồng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.984763,
+   "lon": 105.842451
+  },
+  {
+   "display_name": "Hầm chui Kim Đồng - Giải Phóng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983756,
+   "lon": 105.843174
+  },
+  {
+   "display_name": "Ngõ 43 Phố Kim Đồng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.98454,
+   "lon": 105.843169
+  },
+  {
+   "display_name": "Ngách 43/17 Phố Kim Đồng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.984691,
+   "lon": 105.84281
+  }
+ ],
+ "Liên Trì và Nguyễn Gia Thiều, Hà Nội": [],
+ "Liên Trì, Phường Trần Hưng Đạo, Hà Nội": [
+  {
+   "display_name": "Phố Liên Trì, Tổ dân phố Trần Hưng Đạo, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.020586,
+   "lon": 105.846096
+  }
+ ],
+ "Láng Hạ và Thái Hà, Hà Nội": [],
+ "Láng Hạ, Phường Thành Công, Hà Nội": [
+  {
+   "display_name": "Phố Láng Hạ, Nhược Công, Tổ dân phố 20, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.023062,
+   "lon": 105.819474
+  },
+  {
+   "display_name": "Ngách 57 Ngõ 10 Láng Hạ, Nhược Công, Tổ dân phố 20, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.022324,
+   "lon": 105.817379
+  },
+  {
+   "display_name": "Hải Đăng Tower, 9, Ngõ 371 Đường La Thành, Tổ dân phố 19, Phường Ô Chợ Dừa, Hà Nội, 11511, Việt Nam",
+   "lat": 21.020848,
+   "lon": 105.819177
+  }
+ ],
+ "Lê Duẩn, Hà Nội": [
+  {
+   "display_name": "Hà Nội, 120, Đường Lê Duẩn, Yên Thế, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.024234,
+   "lon": 105.841007
+  },
+  {
+   "display_name": "Đường Lê Duẩn, Kim Liên, Tổ dân phố Nguyễn Du 1, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.014105,
+   "lon": 105.841386
+  },
+  {
+   "display_name": "Đường Lê Duẩn, Mỹ Đức, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.022044,
+   "lon": 105.841436
+  },
+  {
+   "display_name": "Đường Lê Duẩn, Yên Thế, Tổ dân phố Nam Ngư, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.025323,
+   "lon": 105.841504
+  },
+  {
+   "display_name": "Đường Lê Duẩn, Tổ dân phố Nam Ngư, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.02694,
+   "lon": 105.841536
+  }
+ ],
+ "Lê Duẩn, Phường Điện Biên, Hà Nội": [],
+ "Lê Lợi và Trần Hưng Đạo, Hà Nội": [],
+ "Lê Lợi, Hà Nội": [
+  {
+   "display_name": "Xã Lê Lợi, Xã Chương Dương, Hà Nội, 13632, Việt Nam",
+   "lat": 20.828448,
+   "lon": 105.902912
+  },
+  {
+   "display_name": "Ngõ K65 Phố Lê Lợi, Hậu Ninh, Phường Sơn Tây, Hà Nội, 12721, Việt Nam",
+   "lat": 21.141287,
+   "lon": 105.506514
+  },
+  {
+   "display_name": "Phố Lê Lợi, Hồng Hà, Phường Sơn Tây, Hà Nội, 12721, Việt Nam",
+   "lat": 21.150249,
+   "lon": 105.505381
+  },
+  {
+   "display_name": "Ngõ 8 Lê Lợi, Hậu Ninh, Phường Sơn Tây, Hà Nội, 12721, Việt Nam",
+   "lat": 21.145919,
+   "lon": 105.506032
+  },
+  {
+   "display_name": "Ngõ 12 Lê Lợi, Hồng Hà, Phường Sơn Tây, Hà Nội, 12721, Việt Nam",
+   "lat": 21.149859,
+   "lon": 105.505972
+  }
+ ],
+ "Lê Đức Thọ, Hà Nội": [
+  {
+   "display_name": "Lê Đức Thọ, Đường Hồ Tùng Mậu, Dịch Vọng Sở, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.038047,
+   "lon": 105.77299
+  },
+  {
+   "display_name": "Lê Đức Thọ, Đường Hồ Tùng Mậu, Mai Dịch, Phường Phú Diễn, Hà Nội, 11916, Việt Nam",
+   "lat": 21.038066,
+   "lon": 105.772995
+  },
+  {
+   "display_name": "Lê Đức Thọ, Đường Hồ Tùng Mậu, Dịch Vọng Sở, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.038027,
+   "lon": 105.772986
+  },
+  {
+   "display_name": "Lê Đức Thọ, Đường Lê Đức Thọ, Phú Mỹ, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.037011,
+   "lon": 105.771369
+  }
+ ],
+ "Lương Định Của, Hà Nội": [
+  {
+   "display_name": "Phố Lương Định Của, Khu tập thể Kim Liên, Tổ dân phố 18, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.004781,
+   "lon": 105.835647
+  },
+  {
+   "display_name": "Phố Lương Định Của, Khu tập thể Kim Liên, Tổ dân phố 20, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007793,
+   "lon": 105.834351
+  },
+  {
+   "display_name": "Ngõ 28A Phố Lương Định Của, Khu tập thể Phương Mai, Tổ dân phố 25, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.002615,
+   "lon": 105.833839
+  },
+  {
+   "display_name": "Phố Lương Định Của, Khu tập thể Kim Liên, Tổ dân phố 24, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.006276,
+   "lon": 105.835439
+  },
+  {
+   "display_name": "Phố Lương Định Của, Khu tập thể Phương Mai, Tổ dân phố 26, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.001551,
+   "lon": 105.836767
+  }
+ ],
+ "Mỹ Đình và Thiên Hiền, Hà Nội": [],
+ "Mỹ Đình, Hà Nội": [
+  {
+   "display_name": "Sân vận động Quốc gia Mỹ Đình, 1, Đường Lê Đức Thọ, Xuân Phong, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.020503,
+   "lon": 105.763927
+  },
+  {
+   "display_name": "Khu đô thị Mỹ Đình 1, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.033029,
+   "lon": 105.763275
+  },
+  {
+   "display_name": "Khu đô thị Mỹ Đình Sông Đà, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.016813,
+   "lon": 105.777298
+  },
+  {
+   "display_name": "Khu đô thị Mỹ Đình 2, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.031225,
+   "lon": 105.767077
+  },
+  {
+   "display_name": "Mỹ Đình Pearl, 1, Xuân Phong, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.006806,
+   "lon": 105.768789
+  }
+ ],
+ "Nguyễn Chính, Hoàng Mai, Hà Nội": [
+  {
+   "display_name": "Hồ Nguyễn Chính, Tổ dân phố 14, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.979986,
+   "lon": 105.847339
+  },
+  {
+   "display_name": "Ngõ 143 Phố Nguyễn Chính, Tổ dân phố 25, Phường Hoàng Mai, Văn Điển, Hà Nội, 11720, Việt Nam",
+   "lat": 20.977399,
+   "lon": 105.850966
+  },
+  {
+   "display_name": "Phố Nguyễn Chính, Giáp Lục, Tổ dân phố 14, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.981368,
+   "lon": 105.847726
+  },
+  {
+   "display_name": "Ngõ 143 Phố Nguyễn Chính, Kẻ Sét, Phường Hoàng Mai, Văn Điển, Hà Nội, 11720, Việt Nam",
+   "lat": 20.978324,
+   "lon": 105.853267
+  },
+  {
+   "display_name": "Ngách 143/79 Phố Nguyễn Chính, Tổ dân phố 25, Phường Hoàng Mai, Văn Điển, Hà Nội, 11720, Việt Nam",
+   "lat": 20.978059,
+   "lon": 105.85075
+  }
+ ],
+ "Nguyễn Trãi và Khuất Duy Tiến, Hà Nội": [],
+ "Nguyễn Trãi, Hà Nội": [
+  {
+   "display_name": "Nguyễn Trãi, Đường Phùng Hưng, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.972776,
+   "lon": 105.781511
+  }
+ ],
+ "Nguyễn Trãi, Phường Thanh Xuân Trung, Hà Nội": [],
+ "Nguyễn Trường Tộ và Phan Huy Ích, Hà Nội": [],
+ "Nguyễn Trường Tộ, Hà Nội": [
+  {
+   "display_name": "Phố Nguyễn Trường Tộ, Yên Ninh, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.043132,
+   "lon": 105.843553
+  },
+  {
+   "display_name": "Phố Nguyễn Trường Tộ, Hoè Nhai, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.04205,
+   "lon": 105.846679
+  },
+  {
+   "display_name": "Phố Nguyễn Trường Tộ, Yên Thành, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.042224,
+   "lon": 105.845687
+  },
+  {
+   "display_name": "Phố Nguyễn Trường Tộ, Thạch Khối, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.042153,
+   "lon": 105.846105
+  }
+ ],
+ "Ngọc Hồi, Hà Nội": [
+  {
+   "display_name": "Ngọc Hồi, Hà Nội, 12516, Việt Nam",
+   "lat": 20.922292,
+   "lon": 105.850144
+  },
+  {
+   "display_name": "Ngọc Hồi, Tứ Kỳ, Hoàng Liệt, Phường Hoàng Liệt, Hà Nội, 11719, Việt Nam",
+   "lat": 20.956658,
+   "lon": 105.842763
+  },
+  {
+   "display_name": "Ngọc Hồi, Đường Vĩnh Khang, Cơ khí và Xây lắp số 7, Xã Ngọc Hồi, Hà Nội, 12516, Việt Nam",
+   "lat": 20.916116,
+   "lon": 105.842563
+  }
+ ],
+ "Phan Bội Châu và Lý Thường Kiệt, Hà Nội": [],
+ "Phan Bội Châu, Phường Cửa Nam, Hà Nội": [
+  {
+   "display_name": "Tổ dân phố Phan Bội Châu, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.02731,
+   "lon": 105.844664
+  },
+  {
+   "display_name": "Phố Phan Bội Châu, Tổ dân phố Nam Ngư, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.024628,
+   "lon": 105.842998
+  },
+  {
+   "display_name": "Phố Phan Bội Châu, Tổ dân phố Phan Bội Châu, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.027547,
+   "lon": 105.843984
+  }
+ ],
+ "Phú Xá, Hà Nội": [
+  {
+   "display_name": "Phú Xá, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.088019,
+   "lon": 105.811666
+  }
+ ],
+ "Phạm Ngọc Thạch, Hà Nội": [
+  {
+   "display_name": "Phố Phạm Ngọc Thạch, Tổ dân phố 3, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.008671,
+   "lon": 105.834217
+  },
+  {
+   "display_name": "Phố Phạm Ngọc Thạch, Tổ dân phố 19, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007296,
+   "lon": 105.832682
+  },
+  {
+   "display_name": "Phố Phạm Ngọc Thạch, Tổ dân phố 3, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007807,
+   "lon": 105.833084
+  },
+  {
+   "display_name": "Phố Phạm Ngọc Thạch, Tổ dân phố 1, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.009826,
+   "lon": 105.83562
+  },
+  {
+   "display_name": "Phố Phạm Ngọc Thạch, Tổ dân phố 21, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.010674,
+   "lon": 105.836729
+  }
+ ],
+ "Phố Bùi Xương Trạch, Phường Khương Đình, Hà Nội": [
+  {
+   "display_name": "Phố Bùi Xương Trạch, Định Công Thượng, Kẻ Lủ, Phường Khương Đình, Phường Định Công, Hà Nội, 11717, Việt Nam",
+   "lat": 20.9872,
+   "lon": 105.818609
+  }
+ ],
+ "Phố Chùa Bộc, Hà Nội": [
+  {
+   "display_name": "Phố Chùa Bộc, Tổ dân phố 7, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.008624,
+   "lon": 105.825828
+  },
+  {
+   "display_name": "Phố Chùa Bộc, Tổ dân phố 6, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.006784,
+   "lon": 105.830188
+  },
+  {
+   "display_name": "Phố Chùa Bộc, Tổ dân phố 8, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.006653,
+   "lon": 105.830165
+  },
+  {
+   "display_name": "Phố Chùa Bộc, Tổ dân phố 6, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007598,
+   "lon": 105.828327
+  },
+  {
+   "display_name": "Phố Chùa Bộc, Tổ dân phố 5, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.009226,
+   "lon": 105.824738
+  }
+ ],
+ "Phố Chùa Bộc, Phường Quang Trung, Hà Nội": [
+  {
+   "display_name": "Trường Phổ thông Liên cấp TH School, 6, Phố Chùa Bộc, Tổ dân phố 6, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.007329,
+   "lon": 105.830649
+  }
+ ],
+ "Phố Cự Lộc, Phường Thượng Đình, Hà Nội": [],
+ "Phố Cự Lộc, Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Phố Cự Lộc, Kẻ Mọc, Tổ dân phố 10, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.00286,
+   "lon": 105.813398
+  },
+  {
+   "display_name": "Phố Cự Lộc, Tổ dân phố 19, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.000114,
+   "lon": 105.814153
+  },
+  {
+   "display_name": "Phố Cự Lộc, Tổ dân phố 17, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.003275,
+   "lon": 105.811541
+  },
+  {
+   "display_name": "Phố Cự Lộc, Tổ dân phố 9, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.00135,
+   "lon": 105.81411
+  }
+ ],
+ "Phố Dương Đình Nghệ, Phường Yên Hòa, Hà Nội": [
+  {
+   "display_name": "Phố Dương Đình Nghệ, Tổ dân phố 6, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.022182,
+   "lon": 105.788848
+  },
+  {
+   "display_name": "Phố Dương Đình Nghệ, Tổ dân phố 1, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.024313,
+   "lon": 105.791772
+  },
+  {
+   "display_name": "Phố Dương Đình Nghệ, Tổ dân phố 9, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.019933,
+   "lon": 105.785655
+  }
+ ],
+ "Phố Giảng Võ, Phường Giảng Võ, Hà Nội": [
+  {
+   "display_name": "Phố Giảng Võ, Tổ dân phố 1, Phường Ô Chợ Dừa, Hà Nội, 11511, Việt Nam",
+   "lat": 21.030585,
+   "lon": 105.828732
+  },
+  {
+   "display_name": "Phố Giảng Võ, Tổ dân phố 14, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.024593,
+   "lon": 105.82092
+  },
+  {
+   "display_name": "Phố Giảng Võ, Tổ dân phố 13, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.027106,
+   "lon": 105.823892
+  },
+  {
+   "display_name": "Phố Giảng Võ, Tổ dân phố 12, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.028344,
+   "lon": 105.825417
+  },
+  {
+   "display_name": "Phố Giảng Võ, Tổ dân phố 15, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.023703,
+   "lon": 105.819936
+  }
+ ],
+ "Phố Hoa Bằng, Phường Yên Hòa, Hà Nội": [
+  {
+   "display_name": "Phố Hoa Bằng, Tổ dân phố 1, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.025268,
+   "lon": 105.795769
+  }
+ ],
+ "Phố Hoàng Như Tiếp, Phường Bồ Đề, Hà Nội": [
+  {
+   "display_name": "Phố Hoàng Như Tiếp, Tổ dân phố 6, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.038267,
+   "lon": 105.880148
+  },
+  {
+   "display_name": "Phố Hoàng Như Tiếp, Tổ dân phố 5, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.042939,
+   "lon": 105.87606
+  },
+  {
+   "display_name": "Phố Hoàng Như Tiếp, Tổ dân phố 11, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.040975,
+   "lon": 105.877243
+  }
+ ],
+ "Phố Khâm Thiên, Phường Thổ Quan, Hà Nội": [
+  {
+   "display_name": "Phố Khâm Thiên, Quan Thổ, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.018903,
+   "lon": 105.830294
+  }
+ ],
+ "Phố Liễu Giai, Hà Nội": [
+  {
+   "display_name": "Phố Liễu Giai, Kim Mã Thượng, Tổ dân phố 2, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.035565,
+   "lon": 105.814409
+  },
+  {
+   "display_name": "Phố Liễu Giai, Kim Mã Thượng, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.03547,
+   "lon": 105.814613
+  },
+  {
+   "display_name": "Phố Liễu Giai, Tổ dân phố 2, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.032311,
+   "lon": 105.813404
+  },
+  {
+   "display_name": "Phố Liễu Giai, Ngọc Khánh, Tổ dân phố 6, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.030478,
+   "lon": 105.813207
+  },
+  {
+   "display_name": "Phố Liễu Giai, Kim Mã Thượng, Tổ dân phố 2, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.033891,
+   "lon": 105.814027
+  }
+ ],
+ "Phố Liễu Giai, Phường Cống Vị, Hà Nội": [
+  {
+   "display_name": "Trường Quốc tế Hà Nội, 48, Phố Liễu Giai, Tổ dân phố 2, Phường Giảng Võ, Hà Nội, 11110, Việt Nam",
+   "lat": 21.033766,
+   "lon": 105.813041
+  }
+ ],
+ "Phố Lê Văn Lương, Hà Nội": [
+  {
+   "display_name": "Hà Nội Center Point, 27, Đường Lê Văn Lương, Tổ dân phố 24, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.004471,
+   "lon": 105.804802
+  },
+  {
+   "display_name": "Viện kiểm sát nhân dân khu vực 2 - Hà Nội, Ngõ 27 Đường Lê Văn Lương, Tổ dân phố 24, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.003779,
+   "lon": 105.803922
+  },
+  {
+   "display_name": "Thuế cơ sở 6 thành phố Hà Nội, Ngõ 27 Đường Lê Văn Lương, Tổ dân phố 24, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.004108,
+   "lon": 105.804659
+  },
+  {
+   "display_name": "Phòng Công chứng số 4 thành phố Hà Nội, Đường Lê Văn Lương, Tổ dân phố 40, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.004905,
+   "lon": 105.803384
+  },
+  {
+   "display_name": "Phòng Công chứng số 4 Thành phố Hà Nội, Đường Lê Văn Lương, Tổ dân phố 40, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.004841,
+   "lon": 105.803405
+  }
+ ],
+ "Phố Lê Văn Lương, Phường Nhân Chính, Hà Nội": [
+  {
+   "display_name": "Hà Nội Center Point, 27, Đường Lê Văn Lương, Tổ dân phố 24, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.004471,
+   "lon": 105.804802
+  }
+ ],
+ "Phố Lò Đúc, Phường Phạm Đình Hổ, Hà Nội": [
+  {
+   "display_name": "Phố Lò Đúc, Tổ dân phố Phạm Đình Hổ 4, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.015163,
+   "lon": 105.856802
+  },
+  {
+   "display_name": "Phố Lò Đúc, Tổ dân phố Phạm Đình Hổ 3, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.01663,
+   "lon": 105.855985
+  },
+  {
+   "display_name": "Phố Lò Đúc, Tổ dân phố Phạm Đình Hổ 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.017797,
+   "lon": 105.855339
+  }
+ ],
+ "Phố Minh Khai, Phường Vĩnh Tuy, Hà Nội": [
+  {
+   "display_name": "Phố Minh Khai, Vĩnh Tuy, Phường Vĩnh Tuy, Hà Nội, 11622, Việt Nam",
+   "lat": 21.002059,
+   "lon": 105.870107
+  }
+ ],
+ "Phố Mạc Thị Bưởi, Phường Vĩnh Tuy, Hà Nội": [
+  {
+   "display_name": "Phố Mạc Thị Bưởi, Hòa Bình Green City, Phường Vĩnh Tuy, Hà Nội, 11622, Việt Nam",
+   "lat": 20.999996,
+   "lon": 105.869521
+  },
+  {
+   "display_name": "Phố Mạc Thị Bưởi, Vĩnh Tuy, Phường Vĩnh Tuy, Hà Nội, 11622, Việt Nam",
+   "lat": 21.001103,
+   "lon": 105.868492
+  }
+ ],
+ "Phố Nghi Tàm, Phường Yên Phụ, Hà Nội": [
+  {
+   "display_name": "Phố Yên Hoa, Nghi Tàm, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.057427,
+   "lon": 105.834546
+  },
+  {
+   "display_name": "Phố Yên Phụ, Yên Phụ, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.056413,
+   "lon": 105.835179
+  }
+ ],
+ "Phố Nguyễn Khuyến, Phường Văn Miếu, Hà Nội": [
+  {
+   "display_name": "Phố Nguyễn Khuyến, Yên Thế, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.028478,
+   "lon": 105.837813
+  }
+ ],
+ "Phố Ngọc Hà, Phường Ngọc Hà, Hà Nội": [
+  {
+   "display_name": "Ngõ 158 Phố Ngọc Hà, Vạn Bảo, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.037903,
+   "lon": 105.825755
+  },
+  {
+   "display_name": "Ngách 158/177 Phố Ngọc Hà, Vạn Bảo, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.036536,
+   "lon": 105.825509
+  },
+  {
+   "display_name": "Ngõ 158 Phố Ngọc Hà, Ngọc Hà, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.037231,
+   "lon": 105.827048
+  },
+  {
+   "display_name": "Ngách 158/124 Phố Ngọc Hà, Vạn Bảo, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.038081,
+   "lon": 105.826041
+  },
+  {
+   "display_name": "Ngõ 158 Phố Ngọc Hà, Hữu Tiệp, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.037024,
+   "lon": 105.828837
+  }
+ ],
+ "Phố Phan Văn Trường, Phường Dịch Vọng Hậu, Hà Nội": [
+  {
+   "display_name": "Phố Phan Văn Trường, Dịch Vọng Hậu, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.037942,
+   "lon": 105.785991
+  }
+ ],
+ "Phố Phùng Hưng, Phường Cửa Đông, Hà Nội": [
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Cửa Đông 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032986,
+   "lon": 105.845387
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Cửa Đông 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.03467,
+   "lon": 105.845718
+  },
+  {
+   "display_name": "Phố Phùng Hưng, Tổ dân phố Hàng Mã 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.035694,
+   "lon": 105.845929
+  }
+ ],
+ "Phố Quan Nhân, Phường Nhân Chính, Hà Nội": [],
+ "Phố Quan Nhân, Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Phố Quan Nhân, Tổ dân phố 21, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.99979,
+   "lon": 105.809877
+  },
+  {
+   "display_name": "Phố Quan Nhân, Tổ dân phố 11, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.005507,
+   "lon": 105.81155
+  },
+  {
+   "display_name": "Phố Quan Nhân, Tổ dân phố 12, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.008062,
+   "lon": 105.812846
+  },
+  {
+   "display_name": "Phố Quan Nhân, Tổ dân phố 17, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.002796,
+   "lon": 105.81083
+  },
+  {
+   "display_name": "Phố Quan Nhân, Tổ dân phố 22, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.001868,
+   "lon": 105.810146
+  }
+ ],
+ "Phố Thanh Nhàn, Hà Nội": [
+  {
+   "display_name": "Phố Thanh Nhàn, Tổ dân phố 26, Phường Bạch Mai, Hà Nội, 11618, Việt Nam",
+   "lat": 21.002969,
+   "lon": 105.852862
+  },
+  {
+   "display_name": "Phố Thanh Nhàn, Tổ dân phố 17, Phường Bạch Mai, Hà Nội, 11618, Việt Nam",
+   "lat": 21.002896,
+   "lon": 105.859983
+  },
+  {
+   "display_name": "Phố Thanh Nhàn, Tổ dân phố 25, Phường Bạch Mai, Hà Nội, 11618, Việt Nam",
+   "lat": 21.002741,
+   "lon": 105.856924
+  }
+ ],
+ "Phố Thanh Nhàn, Phường Thanh Nhàn, Hà Nội": [
+  {
+   "display_name": "Bệnh viện Ung bướu Hà Nội, 42A, Phố Thanh Nhàn, Tổ dân phố 17, Phường Bạch Mai, Hà Nội, 11618, Việt Nam",
+   "lat": 21.003609,
+   "lon": 105.860182
+  },
+  {
+   "display_name": "Bệnh viện Phổi Hà Nội, 44, Phố Thanh Nhàn, Tổ dân phố 17, Phường Bạch Mai, Hà Nội, 11618, Việt Nam",
+   "lat": 21.003572,
+   "lon": 105.858379
+  }
+ ],
+ "Phố Thái Hà, Hà Nội": [
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 15, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.015415,
+   "lon": 105.816621
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 23, Phường Ô Chợ Dừa, Hà Nội, 11511, Việt Nam",
+   "lat": 21.015463,
+   "lon": 105.816939
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 12, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.011971,
+   "lon": 105.821046
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 13, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.013539,
+   "lon": 105.81923
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 14, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.014115,
+   "lon": 105.818438
+  }
+ ],
+ "Phố Thái Hà, Phường Trung Liệt, Hà Nội": [
+  {
+   "display_name": "Phố Hoàng Văn Thái, Khương Trung, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.996896,
+   "lon": 105.824844
+  },
+  {
+   "display_name": "Ngõ 69A Phố Hoàng Văn Thái, Khương Trung, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.995247,
+   "lon": 105.82875
+  },
+  {
+   "display_name": "Ngõ 71 Phố Hoàng Văn Thái, Khương Trung, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.995161,
+   "lon": 105.827032
+  },
+  {
+   "display_name": "Phố Hoàng Văn Thái, Khương Trung, Phường Khương Đình, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.99845,
+   "lon": 105.821078
+  },
+  {
+   "display_name": "Ngõ 93 Phố Hoàng Văn Thái, Khương Trung, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.99553,
+   "lon": 105.826418
+  }
+ ],
+ "Phố Thái Hà, Đống Đa, Hà Nội": [
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 15, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.015415,
+   "lon": 105.816621
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 10, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.010637,
+   "lon": 105.822328
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 13, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.013539,
+   "lon": 105.81923
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 7, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.012694,
+   "lon": 105.820352
+  },
+  {
+   "display_name": "Phố Thái Hà, Tổ dân phố 9, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.00949,
+   "lon": 105.824193
+  }
+ ],
+ "Phố Thụy Khuê, Phường Thụy Khuê, Hà Nội": [
+  {
+   "display_name": "Trụ sở Habeco, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.040314,
+   "lon": 105.821972
+  },
+  {
+   "display_name": "Công ty Cổ phần thương mại Bia Hà Nội, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.041586,
+   "lon": 105.821591
+  },
+  {
+   "display_name": "Cửa hàng Bia hơi Hà Nội, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.04174,
+   "lon": 105.821632
+  }
+ ],
+ "Phố Thụy Khuê, Tây Hồ, Hà Nội": [
+  {
+   "display_name": "Somerset West Lake Hà Nội, Ngõ 256 Đường Thụy Khuê, Thụy Khuê, Kẻ Bưởi, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.044083,
+   "lon": 105.818423
+  },
+  {
+   "display_name": "Trụ sở Habeco, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.040314,
+   "lon": 105.821972
+  },
+  {
+   "display_name": "Công ty Cổ phần thương mại Bia Hà Nội, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.041586,
+   "lon": 105.821591
+  },
+  {
+   "display_name": "Cửa hàng Bia hơi Hà Nội, 183, Đường Hoàng Hoa Thám, Thụy Khuê, Phường Ngọc Hà, Hà Nội, 11214, Việt Nam",
+   "lat": 21.04174,
+   "lon": 105.821632
+  }
+ ],
+ "Phố Triều Khúc, Hà Nội": [
+  {
+   "display_name": "Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.98585,
+   "lon": 105.798446
+  },
+  {
+   "display_name": "Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.979154,
+   "lon": 105.8004
+  }
+ ],
+ "Phố Triều Khúc, Thanh Trì, Hà Nội": [],
+ "Phố Triều Khúc, Xã Tân Triều, Hà Nội": [],
+ "Phố Trung Kính, Phường Yên Hòa, Hà Nội": [
+  {
+   "display_name": "Phố Trung Kính, Tổ dân phố 13, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.016909,
+   "lon": 105.793987
+  },
+  {
+   "display_name": "Phố Trung Kính, Tổ dân phố 4, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.021259,
+   "lon": 105.791325
+  },
+  {
+   "display_name": "Phố Trung Kính, Tổ dân phố 1, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.022308,
+   "lon": 105.790719
+  },
+  {
+   "display_name": "Phố Trung Kính, Tổ dân phố 6, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.020488,
+   "lon": 105.791647
+  }
+ ],
+ "Phố Trích Sài, Phường Bưởi, Hà Nội": [
+  {
+   "display_name": "Phố Trích Sài, Trích Sài, Kẻ Bưởi, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.050002,
+   "lon": 105.813624
+  }
+ ],
+ "Phố Trường Chinh, Phường Khương Thượng, Hà Nội": [
+  {
+   "display_name": "Ngách 354/99 Đường Trường Chinh, Khương Thượng, Tổ dân phố 13, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
+   "lat": 21.003134,
+   "lon": 105.826596
+  }
+ ],
+ "Phố Trần Bình, Phường Mai Dịch, Hà Nội": [
+  {
+   "display_name": "Số 1 nghách 58/45 phố Trần Binh, Ngõ 59 Dương Khuê, Dịch Vọng Sở, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.035741,
+   "lon": 105.774171
+  }
+ ],
+ "Phố Tân Mai, Hoàng Mai, Hà Nội": [
+  {
+   "display_name": "Phố Tân Mai, Tổ dân phố 16, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.980996,
+   "lon": 105.849803
+  },
+  {
+   "display_name": "Phố Tân Mai, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983537,
+   "lon": 105.859484
+  },
+  {
+   "display_name": "Phố Tân Mai, Tổ dân phố 17, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983543,
+   "lon": 105.851142
+  },
+  {
+   "display_name": "Phố Tân Mai, Kẻ Sét, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983511,
+   "lon": 105.855963
+  },
+  {
+   "display_name": "Phố Tân Mai, Tổ dân phố 19, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983496,
+   "lon": 105.852879
+  }
+ ],
+ "Phố Tân Mai, Hà Nội": [
+  {
+   "display_name": "Phố Tân Mai, Tổ dân phố 16, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.980996,
+   "lon": 105.849803
+  },
+  {
+   "display_name": "Phố Tân Mai, Tổ dân phố 17, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983543,
+   "lon": 105.851142
+  },
+  {
+   "display_name": "Phố Tân Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983675,
+   "lon": 105.851154
+  },
+  {
+   "display_name": "Phố Tân Mai, Kẻ Sét, Phường Hoàng Mai, Hà Nội, 11720, Việt Nam",
+   "lat": 20.983511,
+   "lon": 105.855963
+  },
+  {
+   "display_name": "Phố Tân Mai, Thôn Đông, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983646,
+   "lon": 105.856142
+  }
+ ],
+ "Phố Tân Mai, Phường Tân Mai, Hà Nội": [
+  {
+   "display_name": "Phố Tân Khai, Tân Khai, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.987916,
+   "lon": 105.870824
+  },
+  {
+   "display_name": "Phở Việt 317 Lê Trọng Tấn, 317, Ngõ 192 Phố Lê Trọng Tấn, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.988054,
+   "lon": 105.826167
+  }
+ ],
+ "Phố Tô Hiệu, Hà Nội": [
+  {
+   "display_name": "Phố Tô Hiệu, Làng Nghĩa Đô, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.042192,
+   "lon": 105.795586
+  },
+  {
+   "display_name": "Phố Tô Hiệu, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.963068,
+   "lon": 105.772915
+  },
+  {
+   "display_name": "Phố Tô Hiệu, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.963797,
+   "lon": 105.773741
+  },
+  {
+   "display_name": "Phố Tô Hiệu, Làng Nghĩa Đô, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.044472,
+   "lon": 105.796635
+  }
+ ],
+ "Phố Tô Hiệu, Phường Hà Cầu, Hà Nội": [],
+ "Phố Tô Hiệu, Phường Nghĩa Tân, Hà Nội": [],
+ "Phố Tôn Đức Thắng, Hà Nội": [
+  {
+   "display_name": "Phố Tôn Đức Thắng, Thanh Giám, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.028487,
+   "lon": 105.834743
+  },
+  {
+   "display_name": "Phố Tôn Đức Thắng, Quan Thổ, Tổ dân phố 15, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.021497,
+   "lon": 105.831351
+  },
+  {
+   "display_name": "Phố Tôn Đức Thắng, Tổ dân phố 4, Phường Ô Chợ Dừa, Hà Nội, 11511, Việt Nam",
+   "lat": 21.027712,
+   "lon": 105.834114
+  }
+ ],
+ "Phố Tôn Đức Thắng, Phường Hàng Bột, Hà Nội": [],
+ "Phố Tôn Đức Thắng, Đống Đa, Hà Nội": [
+  {
+   "display_name": "Phố Tôn Đức Thắng, Quan Thổ, Tổ dân phố 2, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
+   "lat": 21.018175,
+   "lon": 105.829785
+  },
+  {
+   "display_name": "Phố Tôn Đức Thắng, Tổ dân phố 18, Phường Ô Chợ Dừa, Hà Nội, 11511, Việt Nam",
+   "lat": 21.01832,
+   "lon": 105.829643
+  }
+ ],
+ "Phố Tông Đản, Hoàn Kiếm, Hà Nội": [
+  {
+   "display_name": "Phố Tông Đản, Tổ dân phố Tràng Tiền, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.028335,
+   "lon": 105.857151
+  },
+  {
+   "display_name": "Phố Tông Đản, Tổ dân phố Lý Thái Tổ 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.029415,
+   "lon": 105.85682
+  }
+ ],
+ "Phố Vân Hồ, Phường Lê Đại Hành, Hà Nội": [
+  {
+   "display_name": "Phố Hoa Lư, Vân Hồ, Tổ dân phố Lê Đại Hành 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.010107,
+   "lon": 105.847804
+  },
+  {
+   "display_name": "Ngõ 8 Phố Hoa Lư, Vân Hồ, Tổ dân phố Lê Đại Hành 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.009872,
+   "lon": 105.847012
+  },
+  {
+   "display_name": "Phố Vân Hồ 3, Vân Hồ, Tổ dân phố Lê Đại Hành 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.010193,
+   "lon": 105.845991
+  },
+  {
+   "display_name": "Ngõ 4 Phố Hoa Lư, Vân Hồ, Tổ dân phố Lê Đại Hành 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.010006,
+   "lon": 105.847284
+  },
+  {
+   "display_name": "Ngõ 3 Phố Vân Hồ 3, Vân Hồ, Tổ dân phố Lê Đại Hành 2, Phường Hai Bà Trưng, Hà Nội, 11626, Việt Nam",
+   "lat": 21.010316,
+   "lon": 105.846344
+  }
+ ],
+ "Phố Vũ Trọng Phụng, Hà Nội": [
+  {
+   "display_name": "Ngách 64/39 Phố Vũ Trọng Phụng, Tổ dân phố 22, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.000931,
+   "lon": 105.80891
+  },
+  {
+   "display_name": "Ngõ 53 Phố Vũ Trọng Phụng, Tổ dân phố 29, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.997583,
+   "lon": 105.808318
+  },
+  {
+   "display_name": "Ngõ 63 Phố Vũ Trọng Phụng, Tổ dân phố 29, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.998946,
+   "lon": 105.808211
+  },
+  {
+   "display_name": "Ngõ 104 Phố Vũ Trọng Phụng, Tổ dân phố 23, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.00104,
+   "lon": 105.807635
+  },
+  {
+   "display_name": "Ngõ 78 Phố Vũ Trọng Phụng, Tổ dân phố 22, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.000456,
+   "lon": 105.808004
+  }
+ ],
+ "Phố Vũ Trọng Phụng, Phường Thanh Xuân Trung, Hà Nội": [],
+ "Phố Vũ Trọng Phụng, Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Ngõ 53 Phố Vũ Trọng Phụng, Tổ dân phố 29, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.9981,
+   "lon": 105.808509
+  },
+  {
+   "display_name": "Ngõ 63 Phố Vũ Trọng Phụng, Tổ dân phố 29, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.998946,
+   "lon": 105.808211
+  },
+  {
+   "display_name": "Ngõ 92 Phố Vũ Trọng Phụng, Tổ dân phố 22, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.000675,
+   "lon": 105.807686
+  },
+  {
+   "display_name": "Ngõ 54 Phố Vũ Trọng Phụng, Tổ dân phố 22, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.998681,
+   "lon": 105.809197
+  },
+  {
+   "display_name": "Ngõ 69 Phố Vũ Trọng Phụng, Tổ dân phố 28, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.999681,
+   "lon": 105.807767
+  }
+ ],
+ "Phố Vũ Xuân Thiều, Phường Phúc Lợi, Hà Nội": [
+  {
+   "display_name": "Phố Vũ Xuân Thiều, Tổ dân phố 7, Phường Phúc Lợi, Hà Nội, 11817, Việt Nam",
+   "lat": 21.033023,
+   "lon": 105.916955
+  },
+  {
+   "display_name": "Phố Vũ Xuân Thiều, Vinhomes Riverside, Tổ dân phố 20, Phường Phúc Lợi, Hà Nội, 11817, Việt Nam",
+   "lat": 21.038459,
+   "lon": 105.922461
+  },
+  {
+   "display_name": "Phố Vũ Xuân Thiều, Thượng Đồng, Tổ dân phố 2, Phường Phúc Lợi, Hà Nội, 11817, Việt Nam",
+   "lat": 21.041135,
+   "lon": 105.924846
+  },
+  {
+   "display_name": "Phố Vũ Xuân Thiều, Tổ dân phố 5, Phường Phúc Lợi, Hà Nội, 11817, Việt Nam",
+   "lat": 21.036116,
+   "lon": 105.920342
+  },
+  {
+   "display_name": "Phố Vũ Xuân Thiều, Tổ dân phố 20, Phường Phúc Lợi, Hà Nội, 11817, Việt Nam",
+   "lat": 21.040128,
+   "lon": 105.923899
+  }
+ ],
+ "Phố Vương Thừa Vũ, Phường Khương Trung, Hà Nội": [
+  {
+   "display_name": "Phố Vương Thừa Vũ, Khương Trung, Phương Liệt, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 21.001255,
+   "lon": 105.822476
+  },
+  {
+   "display_name": "Phố Vương Thừa Vũ, Khương Trung, Phường Khương Đình, Phường Phương Liệt, Hà Nội, 11412, Việt Nam",
+   "lat": 20.995463,
+   "lon": 105.822097
+  }
+ ],
+ "Phố Xốm, Hà Nội": [
+  {
+   "display_name": "Phố Xốm, Phường Phú Lương, Hà Nội, 12120, Việt Nam",
+   "lat": 20.942057,
+   "lon": 105.75678
+  }
+ ],
+ "Phố Đàm Quang Trung, Phường Long Biên, Hà Nội": [
+  {
+   "display_name": "Phố Đàm Quang Trung, Tổ dân phố Nha 1, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.023536,
+   "lon": 105.894561
+  },
+  {
+   "display_name": "Phố Đàm Quang Trung, Cự Đồng, Tổ dân phố Cự Đồng, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.030345,
+   "lon": 105.899339
+  },
+  {
+   "display_name": "Phố Đàm Quang Trung, Tổ dân phố Trạm 2, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.023421,
+   "lon": 105.893964
+  },
+  {
+   "display_name": "Phố Đàm Quang Trung, Tổ dân phố Trạm 2, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.026009,
+   "lon": 105.895627
+  },
+  {
+   "display_name": "Phố Đàm Quang Trung, Tổ dân phố Nha 1, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.025797,
+   "lon": 105.895829
+  }
+ ],
+ "Phố Định Công, Phường Định Công, Hà Nội": [
+  {
+   "display_name": "Phố Định Công, Định Công Hạ, Định Công, Phường Định Công, Hà Nội, 11717, Việt Nam",
+   "lat": 20.981987,
+   "lon": 105.83216
+  }
+ ],
+ "Phố Đội Cấn, Phường Đội Cấn, Hà Nội": [
+  {
+   "display_name": "TNGo - Văn phòng TNGo Hà Nội, Phố Đội Cấn, Cống Vị, Phường Ngọc Hà, Hà Nội, 11119, Việt Nam",
+   "lat": 21.037688,
+   "lon": 105.80949
+  },
+  {
+   "display_name": "Trạm biến áp Đội Cấn 2 - Số nhà 47 phố Đội Cấn, Phố Đội Cấn, Xuân Biểu, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.034504,
+   "lon": 105.830521
+  }
+ ],
+ "Quang Trung và Trần Quốc Toản, Hà Nội": [],
+ "Quang Trung, Hà Nội": [
+  {
+   "display_name": "Quang Trung, Hà Nội, 13130, Việt Nam",
+   "lat": 21.020814,
+   "lon": 105.609177
+  },
+  {
+   "display_name": "Quang Trung, Xã Thuận An, Hà Nội, 12429, Việt Nam",
+   "lat": 21.005399,
+   "lon": 105.979534
+  },
+  {
+   "display_name": "Quang Trung, 159, Đường tỉnh 427, Xóm 3, Xã Thường Tín, Hà Nội, 13606, Việt Nam",
+   "lat": 20.868653,
+   "lon": 105.841364
+  }
+ ],
+ "Thành công, Hà Nội": [
+  {
+   "display_name": "Thành Công, Phố Láng Hạ, Tổ dân phố 16, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.013744,
+   "lon": 105.813221
+  }
+ ],
+ "Thợ Nhuộm, Hà Nội": [
+  {
+   "display_name": "Phố Thợ Nhuộm, Tổ dân phố Dã Tượng, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.023508,
+   "lon": 105.847828
+  },
+  {
+   "display_name": "Phố Thợ Nhuộm, Tổ dân phố Quán Sứ, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.025231,
+   "lon": 105.845867
+  },
+  {
+   "display_name": "Phố Thợ Nhuộm, Tổ dân phố Hàng Bài, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
+   "lat": 21.022299,
+   "lon": 105.849321
+  }
+ ],
+ "Trương Định, Hà Nội": [
+  {
+   "display_name": "Quảng trường Ba Đình, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.036987,
+   "lon": 105.835792
+  },
+  {
+   "display_name": "Khu tập thể Trương Định, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.987096,
+   "lon": 105.84568
+  },
+  {
+   "display_name": "Trương Định Complex, 121, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.991569,
+   "lon": 105.85121
+  },
+  {
+   "display_name": "Chung cư 141 Trương Định, 141, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.991346,
+   "lon": 105.849788
+  },
+  {
+   "display_name": "Phường Trương Định, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.994587,
+   "lon": 105.848416
+  }
+ ],
+ "Trần Cung, Hà Nội": [
+  {
+   "display_name": "Phố Trần Cung, Phường Nghĩa Đô, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.056089,
+   "lon": 105.784786
+  },
+  {
+   "display_name": "Ngõ 562 Phố Trần Cung, Tổ dân phố Hoàng, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.059068,
+   "lon": 105.784295
+  },
+  {
+   "display_name": "Ngách 562/17 Phố Trần Cung, Tổ dân phố Hoàng, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.059229,
+   "lon": 105.784101
+  },
+  {
+   "display_name": "Ngõ 284 đường Trần Cung, Cổ Nhuế Hoàng, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.054086,
+   "lon": 105.789255
+  },
+  {
+   "display_name": "Ngõ 354 Phố Trần Cung, Phường Nghĩa Đô, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.056615,
+   "lon": 105.787046
+  }
+ ],
+ "Tây Hồ Tây, Hà Nội": [
+  {
+   "display_name": "Hồ Tây, Hà Nội, 11214, Việt Nam",
+   "lat": 21.058042,
+   "lon": 105.813965
+  },
+  {
+   "display_name": "Quận Tây Hồ, Hà Nội, Việt Nam",
+   "lat": 21.06827,
+   "lon": 105.823961
+  },
+  {
+   "display_name": "Phủ Tây Hồ, 52, Ngõ 50 Phố Đặng Thai Mai, Tây Hồ, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.055728,
+   "lon": 105.819642
+  },
+  {
+   "display_name": "Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.06278,
+   "lon": 105.818464
+  }
+ ],
+ "Tây Sơn và Thái Hà, Hà Nội": [
+  {
+   "display_name": "Phố Tây Sơn, Thái Hà Ấp, Tổ dân phố 20, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
+   "lat": 21.005232,
+   "lon": 105.822272
+  }
+ ],
+ "Tông Đản và Đinh Tiên Hoàng, Hà Nội": [],
+ "Tông Đản, Phường Tràng Tiền, Hà Nội": [
+  {
+   "display_name": "Phố Tông Đản, Tổ dân phố Tràng Tiền, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.028335,
+   "lon": 105.857151
+  }
+ ],
+ "Tú Mỡ và Phạm Hùng, Hà Nội": [],
+ "Tú Mỡ, phường Yên Hòa, Hà Nội": [
+  {
+   "display_name": "Phố Tú Mỡ, Trung Kính Hạ, Tổ dân phố 24, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.011315,
+   "lon": 105.795151
+  },
+  {
+   "display_name": "Phố Tú Mỡ, Tổ dân phố 26, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.008929,
+   "lon": 105.791859
+  }
+ ],
+ "Tạ Hiện và Lương Ngọc Quyến, Hà Nội": [],
+ "Tạ Hiện, Hà Nội": [
+  {
+   "display_name": "Phố Tạ Hiện, Tổ dân phố Hàng Buồm 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.035304,
+   "lon": 105.851985
+  },
+  {
+   "display_name": "Phố Tạ Hiện, Khu phố cổ, Tổ dân phố Hàng Buồm 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.03419,
+   "lon": 105.852079
+  },
+  {
+   "display_name": "Cà Phê 39 Tạ Hiển, 39, Phố Tạ Hiện, Khu phố cổ, Tổ dân phố Hàng Buồm 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.034218,
+   "lon": 105.852172
+  }
+ ],
+ "Tống Duy Tân và Điện Biên Phủ, Hà Nội": [],
+ "Tống Duy Tân, Hà Nội": [
+  {
+   "display_name": "Phố Tống Duy Tân, Tổ dân phố Cửa Đông 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.029392,
+   "lon": 105.843695
+  },
+  {
+   "display_name": "RedDoorz @ Tong Duy Tan, 9, Phố Tống Duy Tân, Tổ dân phố Hàng Bông 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.029287,
+   "lon": 105.84367
+  },
+  {
+   "display_name": "Qua ngã tư Duy Tân - Trần Thái Tông 200m, Phố Trần Thái Tông, Dịch Vọng Hậu, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.029643,
+   "lon": 105.787748
+  }
+ ],
+ "Tổ dân phố số 1+4 Phường Yên Nghĩa, Hà Nội": [],
+ "khu vực Bến xe Yên Nghĩa, Hà Nội": [],
+ "khu vực dọc Đại lộ Thăng Long, Hà Nội": [],
+ "khu vực quanh sân vận động Mỹ Đình, Hà Nội": [],
+ "khu đô thị Resco, Hà Nội": [],
+ "phố Cao Bá Quát, Ba Đình, Hà Nội": [
+  {
+   "display_name": "Phố Cao Bá Quát, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029962,
+   "lon": 105.840108
+  }
+ ],
+ "phố Cầu Cốc, Hà Nội": [
+  {
+   "display_name": "Phố Cầu Cốc, Vinhomes Smart City, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.001688,
+   "lon": 105.74116
+  },
+  {
+   "display_name": "Phố Cầu Cốc, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.005915,
+   "lon": 105.746432
+  }
+ ],
+ "phố Kẻ Vẽ, Bắc Từ Liêm, Hà Nội": [],
+ "phố Kẻ Vẽ, Hà Nội": [
+  {
+   "display_name": "Phố Kẻ Vẽ, Đông Ngạc, Phường Đông Ngạc, Võng La, Hà Nội, 11909, Việt Nam",
+   "lat": 21.089093,
+   "lon": 105.781355
+  }
+ ],
+ "phố Miêu Nha, Hà Nội": [
+  {
+   "display_name": "Phố Miêu Nha, Miêu Nha, Phường Xuân Phương, Hà Nội, 12008, Việt Nam",
+   "lat": 21.018153,
+   "lon": 105.744501
+  },
+  {
+   "display_name": "Phố Miêu Nha, Miêu Nha, Phường Xuân Phương, Hà Nội, 12008, Việt Nam",
+   "lat": 21.016824,
+   "lon": 105.744823
+  }
+ ],
+ "quốc lộ 3, Đông Anh, Hà Nội": [
+  {
+   "display_name": "Quốc lộ 3, Xã Phúc Thịnh, Hà Nội, 12331, Việt Nam",
+   "lat": 21.183895,
+   "lon": 105.847245
+  }
+ ],
+ "tuyến đường sau Aeonmall, Hà Nội": [],
+ "Đinh Liệt và Tạ Hiện, Hà Nội": [],
+ "Đinh Liệt, Phường Hàng Bạc, Hà Nội": [
+  {
+   "display_name": "Phố Đinh Liệt, Tổ dân phố Hàng Bạc 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.033476,
+   "lon": 105.851973
+  }
+ ],
+ "Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội": [
+  {
+   "display_name": "Phố Đinh Tiên Hoàng, Tổ dân phố Tràng Tiền, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.027202,
+   "lon": 105.853549
+  },
+  {
+   "display_name": "Phố Đinh Tiên Hoàng, Tổ dân phố Lý Thái Tổ 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031016,
+   "lon": 105.853481
+  },
+  {
+   "display_name": "Phố Đinh Tiên Hoàng, Tổ dân phố Hàng Bạc 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031722,
+   "lon": 105.852438
+  },
+  {
+   "display_name": "Phố Đinh Tiên Hoàng, Tổ dân phố Hàng Trống 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031809,
+   "lon": 105.851409
+  }
+ ],
+ "Điện Biên Phủ và Nguyễn Tri Phương, Hà Nội": [],
+ "Điện Biên Phủ, Hà Nội": [
+  {
+   "display_name": "Đường Điện Biên Phủ, Tổ dân phố Phan Bội Châu, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.029141,
+   "lon": 105.842528
+  },
+  {
+   "display_name": "Đường Điện Biên Phủ, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.032135,
+   "lon": 105.839675
+  },
+  {
+   "display_name": "Đường Điện Biên Phủ, Phường Ba Đình, Hà Nội, 11120, Việt Nam",
+   "lat": 21.030043,
+   "lon": 105.841707
+  }
+ ],
+ "Đoàn ngoại giao, Hà Nội": [
+  {
+   "display_name": "Phố Doãn Khuê, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 6, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.06512,
+   "lon": 105.793824
+  },
+  {
+   "display_name": "Phố Doãn Khuê, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 7, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.06325,
+   "lon": 105.79381
+  },
+  {
+   "display_name": "Đối diện Công viên Ngoại giao Đoàn, Đường Xuân Tảo, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 3, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.064769,
+   "lon": 105.797831
+  },
+  {
+   "display_name": "N03T7 Ngoại Giao Đoàn, Phố Minh Tảo, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 8, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.065102,
+   "lon": 105.800554
+  },
+  {
+   "display_name": "Ka coffee ( Ngoại Giao Đoàn ), Đường Xuân Tảo, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 3, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.065283,
+   "lon": 105.798069
+  }
+ ],
+ "Đường 2,5 Đền Lừ, Hà Nội": [
+  {
+   "display_name": "Cầu Kim Ngưu - Đền Lừ, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983774,
+   "lon": 105.863407
+  },
+  {
+   "display_name": "Ngách 299/2 Đường Hoàng Mai, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.98677,
+   "lon": 105.861148
+  },
+  {
+   "display_name": "Ngách 281/2 Đường Tam Trinh, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.987874,
+   "lon": 105.86379
+  },
+  {
+   "display_name": "Phố Vĩnh Hoàng, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983789,
+   "lon": 105.867339
+  },
+  {
+   "display_name": "Phố Tân Mai, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983686,
+   "lon": 105.859661
+  }
+ ],
+ "Đường 23B, Xã Hải Bối, Hà Nội": [
+  {
+   "display_name": "Đường 23B, Xã Vĩnh Thanh, Hà Nội, 12333, Việt Nam",
+   "lat": 21.109136,
+   "lon": 105.789262
+  }
+ ],
+ "Đường Chiến Thắng, Phường Văn Quán, Hà Nội": [
+  {
+   "display_name": "Đường Chiến Thắng, Khu đô thị Văn Quán, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.976116,
+   "lon": 105.79551
+  }
+ ],
+ "Đường Cầu Diễn, Phường Phú Diễn, Hà Nội": [
+  {
+   "display_name": "Đường Cầu Diễn, Đình Quán, Kẻ Diễn, Phường Phú Diễn, Hà Nội, 11916, Việt Nam",
+   "lat": 21.045785,
+   "lon": 105.750765
+  },
+  {
+   "display_name": "Đường Cầu Diễn, Kẻ Diễn, Phường Phú Diễn, Hà Nội, 11916, Việt Nam",
+   "lat": 21.044226,
+   "lon": 105.754768
+  },
+  {
+   "display_name": "Đường Cầu Diễn, Nguyên Xá, Phường Tây Tựu, Hà Nội, 11914, Việt Nam",
+   "lat": 21.048313,
+   "lon": 105.74424
+  }
+ ],
+ "Đường Cổ Linh, Phường Long Biên, Hà Nội": [
+  {
+   "display_name": "Đường Cổ Linh, Nha, Tổ dân phố Nha 2, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.024509,
+   "lon": 105.901916
+  },
+  {
+   "display_name": "Đường Cổ Linh, Ngọc Trì 1, Tổ dân phố Ngọc Trì 1, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.022172,
+   "lon": 105.907925
+  },
+  {
+   "display_name": "Đường Cổ Linh, Tư Đình, Tổ dân phố Tư Đình 1, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.029144,
+   "lon": 105.885463
+  },
+  {
+   "display_name": "Đường Cổ Linh, Cự Đồng, Tổ dân phố Cự Đồng, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.02449,
+   "lon": 105.902261
+  },
+  {
+   "display_name": "Đường Cổ Linh, Tổ dân phố 918, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.030624,
+   "lon": 105.880476
+  }
+ ],
+ "Đường Giải Phóng, Phường Giáp Bát, Hà Nội": [
+  {
+   "display_name": "Đường Giải Phóng, Giáp Bát, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.987563,
+   "lon": 105.841229
+  },
+  {
+   "display_name": "Đường Giải Phóng, Giáp Bát, Tổ dân phố 1, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.98368,
+   "lon": 105.841169
+  }
+ ],
+ "Đường Hoàng Mai, Hoàng Mai, Hà Nội": [
+  {
+   "display_name": "Đường Hoàng Mai, Hoàng Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.99271,
+   "lon": 105.851963
+  },
+  {
+   "display_name": "Đường Hoàng Mai, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.983698,
+   "lon": 105.863351
+  }
+ ],
+ "Đường Hoàng Mai, Hà Nội": [
+  {
+   "display_name": "Đường Hoàng Mai, Hoàng Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.99271,
+   "lon": 105.851963
+  },
+  {
+   "display_name": "Đường Hoàng Mai, Thôn Đông, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.989017,
+   "lon": 105.854858
+  },
+  {
+   "display_name": "Đường Hoàng Mai, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.986036,
+   "lon": 105.861602
+  },
+  {
+   "display_name": "Đường Hoàng Mai, Thôn Đông, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.987232,
+   "lon": 105.859839
+  },
+  {
+   "display_name": "Đường Hoàng Mai, Khu Đô Thị Đền Lừ I, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.984766,
+   "lon": 105.863238
+  }
+ ],
+ "Đường Hoàng Quốc Việt, Phường Nghĩa Đô, Hà Nội": [
+  {
+   "display_name": "Đường Hoàng Quốc Việt, Vạn Long, Làng Nghĩa Đô, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.046133,
+   "lon": 105.802004
+  },
+  {
+   "display_name": "Đường Hoàng Quốc Việt, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.046237,
+   "lon": 105.782644
+  },
+  {
+   "display_name": "Đường Hoàng Quốc Việt, Xóm Đồng Xa, Phường Phú Diễn, Hà Nội, 11916, Việt Nam",
+   "lat": 21.046239,
+   "lon": 105.781283
+  }
+ ],
+ "Đường Hồ Tùng Mậu, Phường Mai Dịch, Hà Nội": [
+  {
+   "display_name": "Đường Hồ Tùng Mậu, Mai Dịch, Phường Phú Diễn, Hà Nội, 11916, Việt Nam",
+   "lat": 21.037237,
+   "lon": 105.776056
+  }
+ ],
+ "Đường Lê Trọng Tấn, Phường Dương Nội, Hà Nội": [
+  {
+   "display_name": "Đường Lê Trọng Tấn, Tổ dân phố 7, Phường Dương Nội, Hà Nội, 12114, Việt Nam",
+   "lat": 20.964153,
+   "lon": 105.761636
+  }
+ ],
+ "Đường Lý Sơn, Phường Thượng Thanh, Hà Nội": [
+  {
+   "display_name": "Đường Lý Sơn, Thượng Cát, Phường Việt Hưng, Hà Nội, 11806, Việt Nam",
+   "lat": 21.057196,
+   "lon": 105.886024
+  },
+  {
+   "display_name": "Đường Lý Sơn, Thượng Cát, Phường Việt Hưng, Đông Hội, Hà Nội, 11806, Việt Nam",
+   "lat": 21.064491,
+   "lon": 105.881702
+  },
+  {
+   "display_name": "Đường Lý Sơn, Thượng Cát, Phường Việt Hưng, Lại Đà, Hà Nội, 11806, Việt Nam",
+   "lat": 21.06363,
+   "lon": 105.881984
+  }
+ ],
+ "Đường Lĩnh Nam, Phường Vĩnh Hưng, Hà Nội": [
+  {
+   "display_name": "Đường Lĩnh Nam, Trung Lập, Tổ dân phố 30, Phường Hoàng Mai, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.980462,
+   "lon": 105.883329
+  },
+  {
+   "display_name": "Đường Lĩnh Nam, Tân Khai, Tổ dân phố 28, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.983068,
+   "lon": 105.876829
+  },
+  {
+   "display_name": "Đường Lĩnh Nam, Tân Khai, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.984921,
+   "lon": 105.872029
+  },
+  {
+   "display_name": "Đường Lĩnh Nam, Trung Lập, Tổ dân phố 30, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.979607,
+   "lon": 105.889217
+  },
+  {
+   "display_name": "Đường Lĩnh Nam, Trung Lập, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.979722,
+   "lon": 105.888436
+  }
+ ],
+ "Đường Mễ Trì, Phường Mễ Trì, Hà Nội": [
+  {
+   "display_name": "Đường Mễ Trì, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.011708,
+   "lon": 105.77411
+  },
+  {
+   "display_name": "Đường Mễ Trì, Xuân Phong, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.010995,
+   "lon": 105.772648
+  },
+  {
+   "display_name": "Đường Mễ Trì, Mễ Trì Hạ, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.013026,
+   "lon": 105.77553
+  }
+ ],
+ "Đường Nguyễn Hoàng, Hà Nội": [
+  {
+   "display_name": "Đường Nguyễn Hoàng Tôn, Đông Khu, Tổ dân phố Xuân Tảo 1, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.07219,
+   "lon": 105.804151
+  },
+  {
+   "display_name": "Đường Nguyễn Hoàng Tôn, Quan La Sở, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.069759,
+   "lon": 105.810501
+  },
+  {
+   "display_name": "Đường Nguyễn Hoàng Tôn, Quan La Sở, Phường Tây Hồ, Hà Nội, 11214, Việt Nam",
+   "lat": 21.069229,
+   "lon": 105.812123
+  },
+  {
+   "display_name": "Ngõ 46 Đường Nguyễn Hoàng Tôn, Quan La, Phường Phú Thượng, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.071819,
+   "lon": 105.80669
+  },
+  {
+   "display_name": "Ngõ 589 Đường Nguyễn Hoàng Tôn, Tổ dân phố Xuân Trung, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.076216,
+   "lon": 105.793392
+  }
+ ],
+ "Đường Nguyễn Hoàng, Nam Từ Liêm, Hà Nội": [],
+ "Đường Nguyễn Hoàng, Phường Mỹ Đình 2, Hà Nội": [],
+ "Đường Nguyễn Trãi, Phường Thanh Xuân Trung, Hà Nội": [],
+ "Đường Nguyễn Trãi, Thanh Xuân, Hà Nội": [
+  {
+   "display_name": "Đường Nguyễn Trãi, Tổ dân phố 51, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.990116,
+   "lon": 105.800997
+  },
+  {
+   "display_name": "Đường Nguyễn Trãi, Phùng Khoang, Tổ dân phố 51, Phường Đại Mỗ, Hà Nội, 12010, Việt Nam",
+   "lat": 20.986618,
+   "lon": 105.796118
+  },
+  {
+   "display_name": "Đường Nguyễn Trãi, Tổ dân phố 8, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 21.000924,
+   "lon": 105.81677
+  },
+  {
+   "display_name": "Đường Nguyễn Trãi, Tổ dân phố 9, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.999709,
+   "lon": 105.814985
+  },
+  {
+   "display_name": "Đường Nguyễn Trãi, Tổ dân phố 43, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
+   "lat": 20.991258,
+   "lon": 105.802597
+  }
+ ],
+ "Đường Nguyễn Văn Cừ, Phường Gia Thụy, Hà Nội": [
+  {
+   "display_name": "Ngõ 640 Đường Nguyễn Văn Cừ, Gia Thuỵ, Tổ dân phố 17, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.050565,
+   "lon": 105.887503
+  },
+  {
+   "display_name": "Ngõ 564 Đường Nguyễn Văn Cừ, Gia Thuỵ, Tổ dân phố 17, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.050009,
+   "lon": 105.885988
+  },
+  {
+   "display_name": "Ngách 564/37 Đường Nguyễn Văn Cừ, Gia Thuỵ, Tổ dân phố 17, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.05007,
+   "lon": 105.88695
+  },
+  {
+   "display_name": "Hẻm 564/55/14 Đường Nguyễn Văn Cừ, Gia Thuỵ, Tổ dân phố 17, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.048601,
+   "lon": 105.88762
+  },
+  {
+   "display_name": "Hẻm 564/32/9 Đường Nguyễn Văn Cừ, Gia Thuỵ, Tổ dân phố 17, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.048362,
+   "lon": 105.888055
+  }
+ ],
+ "Đường Nguyễn Xiển, Phường Hạ Đình, Hà Nội": [
+  {
+   "display_name": "Đường Nguyễn Xiển, Phường Khương Đình, Hà Nội, 11410, Việt Nam",
+   "lat": 20.987967,
+   "lon": 105.806151
+  },
+  {
+   "display_name": "Đường Nguyễn Xiển, Kim Giang, Kẻ Lủ, Phường Thanh Liệt, Phường Định Công, Hà Nội, 11717, Việt Nam",
+   "lat": 20.985449,
+   "lon": 105.807581
+  },
+  {
+   "display_name": "Đường Nguyễn Xiển, Kim Giang, Kẻ Lủ, Định Công, Phường Định Công, Hà Nội, 11717, Việt Nam",
+   "lat": 20.978832,
+   "lon": 105.812855
+  }
+ ],
+ "Đường Ngọc Lâm, Phường Ngọc Lâm, Hà Nội": [
+  {
+   "display_name": "Ngõ 544 Đường Nguyễn Văn Cừ, Ngọc Lâm, Tổ dân phố 14, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.048007,
+   "lon": 105.881546
+  },
+  {
+   "display_name": "Đường Nguyễn Văn Cừ, Ngọc Lâm, Tổ dân phố 14, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.046887,
+   "lon": 105.878422
+  },
+  {
+   "display_name": "Ngõ 418 Đường Nguyễn Văn Cừ, Ngọc Lâm, Tổ dân phố 14, Phường Bồ Đề, Hà Nội, 11813, Việt Nam",
+   "lat": 21.04674,
+   "lon": 105.878878
+  }
+ ],
+ "Đường Phùng Hưng, Phường Phúc La, Hà Nội": [
+  {
+   "display_name": "Đường Phùng Hưng, Yên Phúc, Phường Hà Đông, Hữu Lê, Hà Nội, 12123, Việt Nam",
+   "lat": 20.969754,
+   "lon": 105.784782
+  },
+  {
+   "display_name": "Đường Phùng Hưng, Xa La, Phường Hà Đông, Hữu Lê, Hà Nội, 12123, Việt Nam",
+   "lat": 20.967467,
+   "lon": 105.788579
+  }
+ ],
+ "Đường Phạm Hùng, Hà Nội": [
+  {
+   "display_name": "Đường Phạm Hùng, Tổ dân phố 26, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.007037,
+   "lon": 105.791005
+  },
+  {
+   "display_name": "Đường Phạm Hùng, Tổ dân phố 17, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.011052,
+   "lon": 105.787754
+  },
+  {
+   "display_name": "Đường Phạm Hùng, Tổ dân phố 16, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.013768,
+   "lon": 105.785555
+  },
+  {
+   "display_name": "Đường Phạm Hùng, Dịch Vọng Sở, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.031165,
+   "lon": 105.779474
+  },
+  {
+   "display_name": "Đường Phạm Hùng, Tổ dân phố 9, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.014253,
+   "lon": 105.785169
+  }
+ ],
+ "Đường Phạm Hùng, Phường Mỹ Đình 2, Hà Nội": [
+  {
+   "display_name": "TND Group - Giải pháp Thương Mại Điện Tử Toàn Diện, 2, Ngõ 18 Đường Phạm Hùng, Dịch Vọng Sở, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.030992,
+   "lon": 105.778765
+  }
+ ],
+ "Đường Quang Trung, Hà Nội": [
+  {
+   "display_name": "Đường Quang Trung, Phường Yên Nghĩa, Hà Nội, 13400, Việt Nam",
+   "lat": 20.939807,
+   "lon": 105.733271
+  },
+  {
+   "display_name": "Đường Quang Trung, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.964752,
+   "lon": 105.767791
+  },
+  {
+   "display_name": "Đường Quang Trung, Phường Yên Nghĩa, Hà Nội, 12116, Việt Nam",
+   "lat": 20.953759,
+   "lon": 105.753546
+  },
+  {
+   "display_name": "Đường Quang Trung, Tổ dân phố 7, Phường Dương Nội, Hà Nội, 12114, Việt Nam",
+   "lat": 20.961054,
+   "lon": 105.763051
+  },
+  {
+   "display_name": "Đường Quang Trung, Phường Dương Nội, Hà Nội, 12114, Việt Nam",
+   "lat": 20.95607,
+   "lon": 105.756672
+  }
+ ],
+ "Đường Quang Trung, Phường La Khê, Hà Nội": [],
+ "Đường Quyết Thắng, Phường Yên Nghĩa, Hà Nội": [
+  {
+   "display_name": "Đường Quyết Thắng, Phường Yên Nghĩa, Hà Nội, 12116, Việt Nam",
+   "lat": 20.957276,
+   "lon": 105.744631
+  },
+  {
+   "display_name": "Đường Quyết Thắng, Phường Yên Nghĩa, Hà Nội, 10189, Việt Nam",
+   "lat": 20.953643,
+   "lon": 105.737334
+  }
+ ],
+ "Đường Tam Trinh, Phường Mai Động, Hà Nội": [
+  {
+   "display_name": "Đường Tam Trinh, Mai Động, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.993444,
+   "lon": 105.86232
+  },
+  {
+   "display_name": "Đường Tam Trinh, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
+   "lat": 20.99029,
+   "lon": 105.863156
+  }
+ ],
+ "Đường Thành và Bát Đàn, Hà Nội": [],
+ "Đường Thành và Hàng Nón, Hà Nội": [],
+ "Đường Thành, Hà Nội": [
+  {
+   "display_name": "Đường xe máy Cầu Thanh Trì, Đông Dư Thượng, Thôn 1, Xã Bát Tràng, Hà Nội, 12423, Việt Nam",
+   "lat": 20.994096,
+   "lon": 105.902361
+  },
+  {
+   "display_name": "Đường xe máy Cầu Thanh Trì, Tổ dân phố Độc Lập, Phường Long Biên, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.994284,
+   "lon": 105.902116
+  },
+  {
+   "display_name": "Đường xe máy Cầu Thanh Trì, Xuân Đỗ Hạ, Tổ dân phố Xuân Đỗ Hạ, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.005515,
+   "lon": 105.912126
+  },
+  {
+   "display_name": "Đường xe máy Cầu Thanh Trì, Vĩnh Hưng, Phường Vĩnh Hưng, Hà Nội, 11712, Việt Nam",
+   "lat": 20.983236,
+   "lon": 105.89201
+  },
+  {
+   "display_name": "Đường xe máy Cầu Thanh Trì, Thúy Lĩnh, Phường Lĩnh Nam, Hà Nội, 11709, Việt Nam",
+   "lat": 20.983188,
+   "lon": 105.892646
+  }
+ ],
+ "Đường Thành, Phường Cửa Đông, Hà Nội": [
+  {
+   "display_name": "Phố Đường Thành, Tổ dân phố Cửa Đông 3, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.032794,
+   "lon": 105.846322
+  },
+  {
+   "display_name": "Vòng xoay Đường Thành - Hàng Da, Tổ dân phố Cửa Đông 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031537,
+   "lon": 105.846703
+  },
+  {
+   "display_name": "Phố Đường Thành, Tổ dân phố Cửa Đông 1, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031823,
+   "lon": 105.846767
+  },
+  {
+   "display_name": "Vòng xoay Đường Thành - Hàng Da, Tổ dân phố Hàng Gai 2, Phường Hoàn Kiếm, Hà Nội, 11024, Việt Nam",
+   "lat": 21.031614,
+   "lon": 105.846886
+  }
+ ],
+ "Đường Trần Duy Hưng, Phường Trung Hòa, Hà Nội": [
+  {
+   "display_name": "Đường Trần Duy Hưng, Trung Kính Hạ, Tổ dân phố 24, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.008261,
+   "lon": 105.796346
+  },
+  {
+   "display_name": "Đường Trần Duy Hưng, Kẻ Giàn, Tổ dân phố 29, Phường Yên Hòa, Hà Nội, 11312, Việt Nam",
+   "lat": 21.012141,
+   "lon": 105.801404
+  }
+ ],
+ "Đường Trần Phú, Phường Mộ Lao, Hà Nội": [
+  {
+   "display_name": "Đường Trần Phú, Mộ Lao, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.981007,
+   "lon": 105.788647
+  }
+ ],
+ "Đường Tây Sơn, Hà Nội": [
+  {
+   "display_name": "Đường Tây Sơn, Xã Liên Minh, Hà Nội, 13023, Việt Nam",
+   "lat": 21.12329,
+   "lon": 105.636669
+  }
+ ],
+ "Đường Tây Sơn, Phường Trung Liệt, Hà Nội": [],
+ "Đường Tố Hữu, Hà Nội": [
+  {
+   "display_name": "Nhóm nhà ở Đông Nam đường Tố Hữu, Phường Đại Mỗ, Hà Nội, 12010, Việt Nam",
+   "lat": 20.989473,
+   "lon": 105.783629
+  },
+  {
+   "display_name": "Đường Galaxy Tố Hữu, Vạn Phúc, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.985166,
+   "lon": 105.775873
+  },
+  {
+   "display_name": "Điểm xén hè gần đường vào KĐT Dương Nội - Tố Hữu, Phố Nguyễn Thanh Bình, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.978379,
+   "lon": 105.764791
+  }
+ ],
+ "Đường Tố Hữu, Nam Từ Liêm, Hà Nội": [],
+ "Đường Tố Hữu, Phường Trung Văn, Hà Nội": [],
+ "Đường Võ Chí Công, Phường Phú Thượng, Hà Nội": [
+  {
+   "display_name": "Đường Võ Chí Công, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.075926,
+   "lon": 105.811158
+  },
+  {
+   "display_name": "Đường Võ Chí Công, Phường Phú Thượng, Hà Nội, 11210, Việt Nam",
+   "lat": 21.071053,
+   "lon": 105.809085
+  }
+ ],
+ "Đường Văn Phú, Hà Nội": [
+  {
+   "display_name": "Đường sắt đô thị 2A Hà Nội (Phân đoạn Cát Linh - Hà Đông), Đường Tiếp Giáp DV 3, Khu đô thị Văn Phú, Phường Kiến Hưng, Hà Nội, 12121, Việt Nam",
+   "lat": 20.970651,
+   "lon": 105.775496
+  },
+  {
+   "display_name": "Đường cao tốc vành đai 4 vùng thủ đô Hà Nội, Phường Yên Nghĩa, Xã An Khánh, Hà Nội, 13219, Việt Nam",
+   "lat": 20.959219,
+   "lon": 105.739124
+  }
+ ],
+ "Đường Văn Phú, Hà Đông, Hà Nội": [
+  {
+   "display_name": "Trường Đại học Kiến trúc Hà Nội, Km10, Ngõ 129 Đường Trần Phú, Khu đô thị Văn Quán, Phường Hà Đông, Hà Nội, 12123, Việt Nam",
+   "lat": 20.980394,
+   "lon": 105.789636
+  }
+ ],
+ "Đường Văn Phú, Phường Phú La, Hà Nội": [],
+ "Đường Xuân Thủy, Hà Nội": [
+  {
+   "display_name": "Đường Xuân Thủy, Hoài Đức Phủ, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.036462,
+   "lon": 105.787246
+  },
+  {
+   "display_name": "Đường Xuân Thủy, Tổ dân phố 15, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.036585,
+   "lon": 105.783527
+  }
+ ],
+ "Đường Xuân Thủy, Phường Dịch Vọng Hậu, Hà Nội": [
+  {
+   "display_name": "Đại học Quốc gia Hà Nội, 144, Đường Xuân Thủy, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.03881,
+   "lon": 105.78189
+  },
+  {
+   "display_name": "Trường Đại học Sư phạm Hà Nội, 136, Đường Xuân Thủy, Dịch Vọng Hậu, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.039004,
+   "lon": 105.784262
+  },
+  {
+   "display_name": "Trung Tâm Sejong Hà Nội, 144, Đường Xuân Thủy, Dịch Vọng Hậu, Dịch Vọng, Phường Cầu Giấy, Hà Nội, 11314, Việt Nam",
+   "lat": 21.03987,
+   "lon": 105.783052
+  }
+ ],
+ "Đường Xuân Tảo, Phường Xuân Tảo, Hà Nội": [
+  {
+   "display_name": "Đường Xuân Tảo, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 3, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.065073,
+   "lon": 105.797748
+  },
+  {
+   "display_name": "Đường Xuân Tảo, Khu Ngoại giao đoàn, Tổ dân phố Xuân Tảo 6, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.065073,
+   "lon": 105.797588
+  },
+  {
+   "display_name": "Đường Xuân Tảo, Phường Nghĩa Đô, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.050164,
+   "lon": 105.797536
+  },
+  {
+   "display_name": "Đường Xuân Tảo, Tổ dân phố Xuân Tảo 3, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.06832,
+   "lon": 105.797781
+  },
+  {
+   "display_name": "Đường Xuân Tảo, Khu đô thị mới Tây Hồ Tây, Tổ dân phố Xuân Tảo 9, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.053276,
+   "lon": 105.797736
+  }
+ ],
+ "Đường Yên Nghĩa, Phường Yên Nghĩa, Hà Nội": [
+  {
+   "display_name": "Đường Yên Nghĩa, Phường Yên Nghĩa, Hà Nội, 13400, Việt Nam",
+   "lat": 20.954783,
+   "lon": 105.731631
+  },
+  {
+   "display_name": "Đường Yên Nghĩa, Phường Yên Nghĩa, Hà Nội, 10189, Việt Nam",
+   "lat": 20.952299,
+   "lon": 105.737961
+  }
+ ],
+ "Đường gom Đại lộ Thăng Long, Hà Nội": [],
+ "Đường gom Đại lộ Thăng Long, Phường Tây Mỗ, Hà Nội": [],
+ "Đại lộ Thăng Long, Hà Nội": [
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Xã Quốc Oai, Hà Nội, 01234, Việt Nam",
+   "lat": 21.003257,
+   "lon": 105.645065
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Xã Hạ Bằng, Hà Nội, 13117, Việt Nam",
+   "lat": 20.989469,
+   "lon": 105.566482
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Phường Đại Mỗ, Hà Nội, 12010, Việt Nam",
+   "lat": 21.002164,
+   "lon": 105.782125
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Xã An Khánh, Hà Nội, Việt Nam",
+   "lat": 21.008567,
+   "lon": 105.705503
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Yên Lũng, Xã An Khánh, Hà Nội, Việt Nam",
+   "lat": 21.010703,
+   "lon": 105.715648
+  }
+ ],
+ "Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [
+  {
+   "display_name": "Bệnh viện Hữu nghị Quốc tế Hà Nội, 68, Mở rộng tỉnh lộ 70 đường Tây Mỗ, Đại Mỗ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.004043,
+   "lon": 105.749635
+  }
+ ],
+ "Đại lộ Thăng Long, Phường Mễ Trì, Hà Nội": [
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Mễ Trì Thượng, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.002511,
+   "lon": 105.781984
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.004331,
+   "lon": 105.773326
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Xuân Phong, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.005461,
+   "lon": 105.767954
+  },
+  {
+   "display_name": "Đại lộ Thăng Long, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.002763,
+   "lon": 105.787033
+  },
+  {
+   "display_name": "Đại lộ Thăng Long, Mễ Trì Thượng, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.002927,
+   "lon": 105.781449
+  }
+ ],
+ "Đại lộ Thăng Long, Phường Phú Đô, Hà Nội": [
+  {
+   "display_name": "Đại Lộ Thăng Long, Đường cao tốc vành đai 4 vùng thủ đô Hà Nội, Phường Phú Lương, Xã An Khánh, Hà Nội, 13219, Việt Nam",
+   "lat": 20.995707,
+   "lon": 105.693286
+  },
+  {
+   "display_name": "Đại Lộ Thăng Long, Đường cao tốc vành đai 4 vùng thủ đô Hà Nội, Phường Phú Lương, Xã Sơn Đồng, Hà Nội, 13219, Việt Nam",
+   "lat": 21.01208,
+   "lon": 105.689598
+  }
+ ],
+ "Đại lộ Thăng Long, Phường Tây Mỗ, Hà Nội": [
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.008984,
+   "lon": 105.749395
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Phú Thứ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.006237,
+   "lon": 105.762705
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Tây Mỗ, Phường Tây Mỗ, Hà Nội, 12008, Việt Nam",
+   "lat": 21.009989,
+   "lon": 105.73634
+  },
+  {
+   "display_name": "Đại lộ Thăng Long (Láng - Hoà Lạc), Phú Vinh, Xã An Khánh, Hà Nội, 13219, Việt Nam",
+   "lat": 21.010569,
+   "lon": 105.727155
+  }
+ ],
+ "Đầu Băng, Hà Nội": [
+  {
+   "display_name": "Khu đấu giá A33, Cổ Bi, Xã Gia Lâm, Hà Nội, 12428, Việt Nam",
+   "lat": 21.021335,
+   "lon": 105.940587
+  },
+  {
+   "display_name": "Cửa hàng xăng dầu Hạ Bằng, Đường N05, Khu Công nghệ cao Hòa Lạc, Xã Hạ Bằng, Hà Nội, 13117, Việt Nam",
+   "lat": 21.004412,
+   "lon": 105.557114
+  }
+ ],
+ "Đỗ Đức Dục, Hà Nội": [
+  {
+   "display_name": "Phố Đỗ Đức Dục, Mễ Trì Hạ, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.010279,
+   "lon": 105.784798
+  },
+  {
+   "display_name": "Phố Đỗ Đức Dục, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.010757,
+   "lon": 105.785478
+  },
+  {
+   "display_name": "Phố Đỗ Đức Dục, Mễ Trì Thượng, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.008334,
+   "lon": 105.782099
+  }
+ ],
+ "Đỗ Đức Dục, Nam Từ Liêm, Hà Nội": [
+  {
+   "display_name": "Khách sạn JW Marriott Hà Nội, 8, Phố Đỗ Đức Dục, Mễ Trì Thượng, Mễ Trì, Phường Từ Liêm, Hà Nội, 12016, Việt Nam",
+   "lat": 21.007588,
+   "lon": 105.782453
+  }
+ ],
+ "đường Cầu Bươu, Hà Nội": [
+  {
+   "display_name": "Đường Cầu Bươu, Yên Xá, Phường Thanh Liệt, Hữu Lê, Hà Nội, 12510, Việt Nam",
+   "lat": 20.96093,
+   "lon": 105.800697
+  }
+ ],
+ "đường Tây Mỗ, Hà Nội": [
+  {
+   "display_name": "Đường Tây Mỗ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.002961,
+   "lon": 105.75015
+  },
+  {
+   "display_name": "Đường Tây Mỗ, Đại Mỗ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 12008, Việt Nam",
+   "lat": 20.997991,
+   "lon": 105.751804
+  },
+  {
+   "display_name": "Đường Tây Mỗ, Vinhomes Smart City, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.005948,
+   "lon": 105.748975
+  }
+ ],
+ "đường Tây Mỗ, Nam Từ Liêm, Hà Nội": [
+  {
+   "display_name": "Trường Trung cấp Kinh tế Kỹ thuật Thương mại Hà Nội, 9, Ngõ 15 Đường Tây Mỗ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.00319,
+   "lon": 105.750821
+  },
+  {
+   "display_name": "Bệnh viện Hữu nghị Quốc tế Hà Nội, 68, Mở rộng tỉnh lộ 70 đường Tây Mỗ, Đại Mỗ, Tây Mỗ, Phường Tây Mỗ, Hà Nội, 11209, Việt Nam",
+   "lat": 21.004043,
+   "lon": 105.749635
+  }
+ ],
+ "đường tỉnh 421B, Hà Nội": [
+  {
+   "display_name": "Đường tỉnh 421B, Xã Kiều Phú, Hà Nội, 13327, Việt Nam",
+   "lat": 20.953481,
+   "lon": 105.616136
+  },
+  {
+   "display_name": "Đường tỉnh 421B, Xã Xuân Mai, Hà Nội, 13417, Việt Nam",
+   "lat": 20.909291,
+   "lon": 105.590506
+  },
+  {
+   "display_name": "Đường tỉnh 421B, Xã Phú Cát, Hà Nội, 13314, Việt Nam",
+   "lat": 20.942056,
+   "lon": 105.606959
+  },
+  {
+   "display_name": "Đường tỉnh 421B, Xã Hát Môn, Hà Nội, 12810, Việt Nam",
+   "lat": 21.085313,
+   "lon": 105.627515
+  }
+ ],
+ "đường tỉnh 422, Hà Nội": [
+  {
+   "display_name": "Đường tỉnh 422, Xã Ô Diên, Hà Nội, 13022, Việt Nam",
+   "lat": 21.092731,
+   "lon": 105.708205
+  },
+  {
+   "display_name": "Đường tỉnh 422, Xã Dương Hòa, Hà Nội, 13227, Việt Nam",
+   "lat": 21.039505,
+   "lon": 105.656142
+  },
+  {
+   "display_name": "Đường tỉnh 422, Xã Quốc Oai, Hà Nội, 13306, Việt Nam",
+   "lat": 21.035993,
+   "lon": 105.64909
+  },
+  {
+   "display_name": "Đường tỉnh 422, Xã Hoài Đức, Hà Nội, 13226, Việt Nam",
+   "lat": 21.068245,
+   "lon": 105.707464
+  }
+ ],
+ "đường tỉnh 423, Hà Nội": [
+  {
+   "display_name": "423, Đường Lý Thường Kiệt, Song Tháp, Phường Phù Khê, Xã Thư Lâm, Từ Sơn, Thành phố Bắc Ninh, 10165, Việt Nam",
+   "lat": 21.122743,
+   "lon": 105.922191
+  }
+ ]
+}

@@ -7,6 +7,10 @@ import { BINS, binOf, fieldSize, renderField, type FieldExtent } from './field';
 import {
   DayStore,
   FRAMES,
+  Frames as FramesTable,
+  dayPath,
+  SEASON_DAYS,
+  SEASON_START_UTC,
   buildWards,
   eventTimeline,
   filterNews,
@@ -31,7 +35,23 @@ import {
   type Thr,
   type Timeline,
   type Ward,
+  type DayFile,
 } from './data';
+import {
+  LEVEL_TEXT,
+  TRIGGER_TEXT,
+  alertSlots,
+  isAlert,
+  isMapped,
+  sourceCounts,
+  levelsAt,
+  nearbyAlerts,
+  type FloodPoint,
+  type FloodPointRecord,
+  type FloodPointsDoc,
+  type FloodRules,
+  type PointLevel,
+} from './floodpoints';
 import * as T from './text';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -62,6 +82,7 @@ const state = {
   playing: false,
   bannerOpen: false,
   explainOpen: false,
+  fp: true,
 };
 
 let manifest: Manifest;
@@ -77,6 +98,12 @@ let mapReady = false;
 let renderSeq = 0;
 let playTimer: number | undefined;
 let pendingT: number | null = null;
+let fpPoints: FloodPoint[] = []; // điểm có toạ độ (vẽ được)
+let fpAll: FloodPointRecord[] = []; // mọi điểm, kể cả unresolved (tab Nguồn dữ liệu)
+let fpRules: FloodRules | null = null;
+let fpLevels = new Map<string, PointLevel | null>();
+let fpPopup: maplibregl.Popup | undefined;
+let fpPopupId: string | null = null;
 
 // ---------- khởi động ----------
 
@@ -107,6 +134,7 @@ async function boot() {
       north: Math.max(...lats) + 0.05,
       step: 0.004,
     };
+    await loadFloodPoints();
     renderBanner();
     renderStatic();
     if (state.timeline.id !== 'season') await enterEvent(state.timeline.id, false);
@@ -117,6 +145,29 @@ async function boot() {
     showStatus(`Lỗi tải dữ liệu: ${(e as Error).message}`);
     throw e;
   }
+}
+
+async function loadFloodPoints() {
+  try {
+    const [d, r] = await Promise.all([httpFetcher('flood_points.json'), httpFetcher('flood_points_rules.json')]);
+    fpAll = (d as FloodPointsDoc).points;
+    fpPoints = fpAll.filter(isMapped);
+    fpRules = r as FloodRules;
+  } catch (e) {
+    console.warn('Không tải được lớp điểm úng ngập:', (e as Error).message);
+    fpPoints = [];
+    fpAll = [];
+    fpRules = null;
+  }
+}
+
+const fpOn = () => state.fp && fpRules !== null && fpPoints.length > 0;
+
+let statusTimer: number | undefined;
+function flashStatus(msg: string) {
+  showStatus(msg);
+  window.clearTimeout(statusTimer);
+  statusTimer = window.setTimeout(() => showStatus(null), 2500);
 }
 
 function showStatus(msg: string | null) {
@@ -156,6 +207,40 @@ function drawIcon(kind: 'possible' | 'high' | 'imerg'): ImageData {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText('!', s / 2, s / 2 + 1);
+  return g.getImageData(0, 0, s, s);
+}
+
+/** Icon điểm úng ngập: giọt nước có "!" (nhỏ hơn icon ô) hoặc chấm xám cho điểm không cảnh báo. */
+function drawFpIcon(kind: 'possible' | 'high' | 'dot'): ImageData {
+  const s = kind === 'dot' ? 20 : 34;
+  const c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d')!;
+  if (kind === 'dot') {
+    g.beginPath();
+    g.arc(s / 2, s / 2, 6.5, 0, Math.PI * 2);
+    g.fillStyle = '#475569';
+    g.fill();
+    g.lineWidth = 2.5;
+    g.strokeStyle = '#ffffff';
+    g.stroke();
+    return g.getImageData(0, 0, s, s);
+  }
+  // giọt nước (đầu nhọn hướng lên), cùng hình với logo trang
+  g.translate(1, 1);
+  g.scale((s - 2) / 16, (s - 2) / 16);
+  const drop = new Path2D('M8 1C5 6 3 8.5 3 10.5a5 5 0 0 0 10 0C13 8.5 11 6 8 1z');
+  g.fillStyle = kind === 'high' ? '#dc2626' : '#eab308';
+  g.fill(drop);
+  g.lineWidth = 1.3;
+  g.strokeStyle = '#ffffff';
+  g.stroke(drop);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = kind === 'high' ? '#ffffff' : '#422006';
+  g.font = `bold ${Math.round(s * 0.42)}px system-ui, sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('!', s / 2, s * 0.64);
   return g.getImageData(0, 0, s, s);
 }
 
@@ -278,6 +363,7 @@ async function initMap(boundary: GeoFeature[], wardFc: { features: GeoFeature[] 
         'icon-offset': ['literal', [10, 0]],
       },
     });
+    addFloodPointsLayer();
     map.addSource('center', { type: 'geojson', data: emptyFc() });
     map.addLayer({
       id: 'center',
@@ -291,7 +377,14 @@ async function initMap(boundary: GeoFeature[], wardFc: { features: GeoFeature[] 
     if (state.sel) map.jumpTo({ center: [state.sel.lon, state.sel.lat] });
     update();
   });
+  map.on('click', 'flood-points', (e) => {
+    const id = e.features?.[0]?.properties?.id as string | undefined;
+    if (id) openFpPopup(id);
+  });
+  map.on('mouseenter', 'flood-points', () => (map.getCanvas().style.cursor = 'pointer'));
+  map.on('mouseleave', 'flood-points', () => (map.getCanvas().style.cursor = ''));
   map.on('click', (e: MapMouseEvent) => {
+    if (map.getLayer('flood-points') && map.queryRenderedFeatures(e.point, { layers: ['flood-points'] }).length) return;
     select({ lat: e.lngLat.lat, lon: e.lngLat.lng, name: `${e.lngLat.lat.toFixed(3)} N, ${e.lngLat.lng.toFixed(3)} E` }, false);
   });
 }
@@ -351,6 +444,291 @@ function drawIcons(f: Frames | null, slot: number) {
     }
   }
   (map.getSource('icons') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
+}
+
+// ---------- điểm có nguy cơ úng ngập ----------
+
+const FP_RANK: Record<string, number> = { high: 0, possible: 1 };
+
+function addFloodPointsLayer() {
+  for (const k of ['possible', 'high', 'dot'] as const) map.addImage(`fp-${k}`, drawFpIcon(k), { pixelRatio: 2 });
+  map.addSource('flood-points', { type: 'geojson', data: emptyFc() });
+  const style = map.getStyle();
+  // nhãn tên chỉ khi bản đồ nền có glyphs; dùng font của lớp chữ sẵn có
+  const font = style.layers.map((l) => (l.type === 'symbol' ? l.layout?.['text-font'] : undefined)).find((f) => Array.isArray(f)) as
+    | string[]
+    | undefined;
+  const alertImg: maplibregl.ExpressionSpecification = ['match', ['get', 'level'], 'high', 'fp-high', 'possible', 'fp-possible', ''];
+  const allImg: maplibregl.ExpressionSpecification = ['match', ['get', 'level'], 'high', 'fp-high', 'possible', 'fp-possible', 'fp-dot'];
+  const layout: maplibregl.SymbolLayerSpecification['layout'] = {
+    'icon-image': ['step', ['zoom'], alertImg, 12, allImg],
+    'icon-allow-overlap': false,
+    'icon-padding': 1,
+    'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.8, 13, 1.1],
+    'symbol-sort-key': ['get', 'rank'],
+    visibility: state.fp ? 'visible' : 'none',
+  };
+  if (style.glyphs && font) {
+    Object.assign(layout, {
+      'text-field': ['step', ['zoom'], '', 13, ['get', 'name']],
+      'text-font': font,
+      'text-size': 11,
+      'text-offset': [0, 0.9],
+      'text-anchor': 'top',
+      'text-optional': true,
+      'text-allow-overlap': false,
+      'text-max-width': 9,
+    });
+  }
+  map.addLayer({
+    id: 'flood-points',
+    type: 'symbol',
+    source: 'flood-points',
+    layout,
+    paint: {
+      'icon-opacity': ['case', ['<', ['get', 'rank'], 2], 1, 0.6],
+      'text-color': '#334155',
+      'text-halo-color': '#ffffff',
+      'text-halo-width': 1.2,
+    },
+  });
+}
+
+function drawFloodPoints(f: Frames | null, slot: number) {
+  fpLevels = f && slot >= 0 && fpRules ? levelsAt(f, slot, fpPoints, fpRules, state.compare) : new Map();
+  if (f && fpRules) recordAlerts(state.timeline.locate(state.i).path, f);
+  if (!mapReady || !map.getSource('flood-points')) return;
+  map.setLayoutProperty('flood-points', 'visibility', fpOn() ? 'visible' : 'none');
+  const feats: GeoJSON.Feature[] = [];
+  for (const p of fpPoints) {
+    const level = fpLevels.get(p.id);
+    if (level === null || level === undefined) continue; // không có dữ liệu -> không vẽ
+    const props = { id: p.id, name: p.name, level, rank: isAlert(level) ? FP_RANK[level] : 2 };
+    feats.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
+  }
+  (map.getSource('flood-points') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
+  if (fpPopupId) fpPopup?.setHTML(fpPopupHtml(fpPopupId));
+}
+
+const dmy = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '—');
+const hostOf = (u: string) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, '');
+  } catch {
+    return u;
+  }
+};
+/** Đoạn cuối đường dẫn (bỏ đuôi, gạch nối -> khoảng trắng), để phân biệt các bài cùng một trang. */
+const slugOf = (u: string) => {
+  try {
+    const seg = new URL(u).pathname.split('/').filter(Boolean).pop() ?? '';
+    const t = decodeURIComponent(seg).replace(/\.[a-z]+$/i, '').replace(/[-_]+/g, ' ').trim();
+    return t.length > 60 ? `${t.slice(0, 57)}…` : t;
+  } catch {
+    return '';
+  }
+};
+const safeUrl = (u: string) => /^https?:\/\//i.test(u);
+
+const FP_MAX_LINKS = 3;
+
+function fpPopupHtml(id: string): string {
+  const p = fpPoints.find((x) => x.id === id);
+  if (!p) return '';
+  const level = fpLevels.get(p.id) ?? null;
+  const mode = state.compare ? fpRules!.hindsight.label : fpRules!.operational.label;
+  const place = [p.ward, p.district_old ? `quận cũ ${p.district_old}` : ''].filter(Boolean).join(' · ') || 'Phường/xã: chưa rõ';
+  const trig = `${TRIGGER_TEXT[p.trigger_class] ?? p.trigger_class}${p.trigger_verified ? '' : ' (chưa kiểm)'}`;
+  const dates = p.observed_dates.length ? ` (${p.observed_dates.map(dmy).join(', ')})` : '';
+  const links = p.source_specific
+    ? p.sources
+        .filter(safeUrl)
+        .slice(0, FP_MAX_LINKS)
+        .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(u))}</a>`)
+        .join(', ')
+    : '';
+  return `<div class="fp-pop">
+      <b class="fp-name">${esc(p.name)}</b>
+      <div class="fp-sub">${esc(place)} · ${esc(T.FP_KIND_TEXT[p.kind] ?? p.kind)}</div>
+      <div class="fp-lvl ${esc(level ?? 'nodata')}">Mức hiện tại · ${esc(mode)}: <b>${esc(LEVEL_TEXT[String(level)])}</b></div>
+      <dl>
+        <dt>Cấp mưa kích hoạt</dt><dd>${esc(trig)}</dd>
+        <dt>Số lần đã ghi nhận</dt><dd>${p.n_events}${esc(dates)}</dd>
+      </dl>
+      ${links ? `<div class="fp-src">Nguồn: ${links}${p.sources.length > FP_MAX_LINKS ? ` <span class="muted">+${p.sources.length - FP_MAX_LINKS}</span>` : ''}</div>` : ''}
+      ${p.verified ? '' : `<div class="fp-unv">${esc(T.FP_UNVERIFIED)}</div>`}
+      ${p.geom_note && p.geom_note !== 'manual' && p.geom_note !== 'intersection' ? `<div class="fp-unv">${esc(T.FP_GEOM_NOTE[p.geom_note] ?? '')}</div>` : ''}
+      <div class="fp-note">${esc(T.FP_NOTE)}</div>
+    </div>`;
+}
+
+function openFpPopup(id: string) {
+  const p = fpPoints.find((x) => x.id === id);
+  if (!p) return;
+  fpPopup?.remove();
+  fpPopupId = id;
+  fpPopup = new maplibregl.Popup({ closeButton: true, maxWidth: '290px', className: 'fp-popup', offset: 10 })
+    .setLngLat([p.lon, p.lat])
+    .setHTML(fpPopupHtml(id))
+    .addTo(map);
+  fpPopup.on('close', () => {
+    if (fpPopupId === id) fpPopupId = null;
+  });
+}
+
+// --- các mốc có ≥ 1 điểm cảnh báo (thanh thời gian) ---
+
+/** Theo tệp (ngày/sự kiện): mốc nào có ít nhất một điểm cảnh báo, cho cả hai chế độ. */
+const alertCache = new Map<string, { times: number[]; op: boolean[]; hs: boolean[] }>();
+
+function recordAlerts(path: string, f: Frames) {
+  if (alertCache.has(path) || !fpRules) return;
+  const n = f.times.length;
+  alertCache.set(path, {
+    times: f.times,
+    op: alertSlots(f, n, fpPoints, fpRules, false),
+    hs: alertSlots(f, n, fpPoints, fpRules, true),
+  });
+  scheduleMarks();
+}
+
+/** Chỉ số trên dòng thời gian hiện tại của các mốc có cảnh báo (theo chế độ đang xem). */
+function alertIndices(): number[] {
+  const tl = state.timeline;
+  const out: number[] = [];
+  const pick = (e: { op: boolean[]; hs: boolean[] }) => (state.compare ? e.hs : e.op);
+  if (tl.kind === 'event') {
+    const e = alertCache.get(tl.locate(0).path);
+    if (e) pick(e).forEach((a, k) => a && out.push(k));
+    return out;
+  }
+  for (const [path, e] of alertCache) {
+    if (!path.startsWith('days/')) continue;
+    pick(e).forEach((a, k) => {
+      if (!a) return;
+      const i = seasonIndexOf(e.times[k]);
+      if (i >= 0 && i < tl.steps) out.push(i);
+    });
+  }
+  return out.sort((a, b) => a - b);
+}
+
+let marksQueued = false;
+function scheduleMarks() {
+  if (marksQueued) return;
+  marksQueued = true;
+  requestAnimationFrame(() => {
+    marksQueued = false;
+    renderMarks();
+  });
+}
+
+function renderMarks() {
+  const el = document.getElementById('ck-marks');
+  if (!el) return;
+  const nb = document.getElementById('ck-nextalert');
+  if (nb) nb.hidden = !fpOn();
+  if (!fpOn()) {
+    el.innerHTML = '';
+    return;
+  }
+  const tl = state.timeline;
+  const max = Math.max(1, tl.steps - 1);
+  const idx = alertIndices();
+  const runs: [number, number][] = [];
+  for (const i of idx) {
+    const last = runs[runs.length - 1];
+    if (last && i <= last[1] + 1) last[1] = i;
+    else runs.push([i, i]);
+  }
+  el.innerHTML = runs
+    .map(([a, b]) => `<i style="--a:${(a / max).toFixed(5)};--w:${((b - a) / max).toFixed(5)}"></i>`)
+    .join('');
+  const scanned = tl.kind === 'season' ? [...alertCache.keys()].filter((k) => k.startsWith('days/')).length : 1;
+  el.title =
+    tl.kind === 'season'
+      ? `Vạch đỏ: mốc có ≥ 1 điểm cảnh báo (đã quét ${scanned}/${SEASON_DAYS} ngày)`
+      : 'Vạch đỏ: mốc có ≥ 1 điểm cảnh báo';
+}
+
+/** Quét nền các tệp ngày của mùa (lần lượt, từ ngày đang xem trở đi) để đánh dấu thanh thời gian. */
+let scanning = false;
+async function scanSeason() {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (scanning || !fpRules || !fpPoints.length || conn?.saveData) return;
+  scanning = true;
+  const start = Math.max(0, Math.floor((seasonTimeline.timeAt(state.i) - SEASON_START_UTC) / 86400000));
+  for (let k = 0; k < SEASON_DAYS; k++) {
+    const path = dayPath(SEASON_START_UTC + ((start + k) % SEASON_DAYS) * 86400000);
+    if (alertCache.has(path)) continue;
+    if (!state.fp) break;
+    try {
+      const f = store.has(path) ? await store.get(path) : new FramesTable((await httpFetcher(path)) as DayFile);
+      recordAlerts(path, f);
+    } catch {
+      /* ngày thiếu tệp: bỏ qua */
+    }
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  scanning = false;
+}
+
+async function loadAlerts(path: string): Promise<{ times: number[]; op: boolean[]; hs: boolean[] } | null> {
+  let e = alertCache.get(path);
+  if (e) return e;
+  try {
+    recordAlerts(path, await store.get(path));
+  } catch {
+    return null;
+  }
+  e = alertCache.get(path);
+  return e ?? null;
+}
+
+let seeking = false;
+let marksKey = '';
+let scanStarted = false;
+async function gotoNextAlert() {
+  if (seeking || !fpOn()) return;
+  seeking = true;
+  const btn = document.getElementById('ck-nextalert') as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  const tl = state.timeline;
+  const hs = state.compare;
+  let found = -1;
+  try {
+    if (tl.kind === 'event') {
+      const e = await loadAlerts(tl.locate(0).path);
+      if (e) found = (hs ? e.hs : e.op).findIndex((a, k) => a && k > state.i);
+    } else {
+      showStatus('Đang tìm mốc có cảnh báo…');
+      let i = state.i + 1;
+      while (i < tl.steps && found < 0) {
+        const ms = tl.timeAt(i);
+        const e = await loadAlerts(dayPath(ms));
+        const dayEnd = seasonIndexOf(Date.parse(`${new Date(ms).toISOString().slice(0, 10)}T00:00:00Z`) + 86400000);
+        if (e) {
+          const arr = hs ? e.hs : e.op;
+          for (let k = 0; k < arr.length; k++) {
+            const si = seasonIndexOf(e.times[k]);
+            if (arr[k] && si >= i) {
+              found = si;
+              break;
+            }
+          }
+        }
+        i = dayEnd;
+      }
+      showStatus(null);
+    }
+  } finally {
+    seeking = false;
+    if (btn) btn.disabled = false;
+  }
+  if (found >= 0 && found < tl.steps) {
+    state.i = found;
+    update();
+  } else flashStatus('Không còn mốc nào có điểm cảnh báo phía sau.');
 }
 
 let rLabel: maplibregl.Marker | undefined;
@@ -445,6 +823,15 @@ async function update() {
   store.prefetch(tl.neighbours(state.i));
   drawField(cur?.f ?? null, cur?.slot ?? -1);
   drawIcons(cur?.f ?? null, cur?.slot ?? -1);
+  drawFloodPoints(cur?.f ?? null, cur?.slot ?? -1);
+  if (marksKey !== `${state.timeline.id}|${state.compare}|${fpOn()}`) {
+    marksKey = `${state.timeline.id}|${state.compare}|${fpOn()}`;
+    scheduleMarks();
+  }
+  if (fpOn() && state.timeline.kind === 'season' && !scanStarted) {
+    scanStarted = true;
+    window.setTimeout(scanSeason, 1500);
+  }
   const area = cur ? areaStats(cur, [cur, n30, n60]) : null;
   drawSelection(area?.frames[FRAMES.indexOf(state.frame)].p25 ?? null);
   renderTabs(area);
@@ -598,7 +985,7 @@ function renderStatic() {
 
 let controlsKey = '';
 function renderControls() {
-  const key = `${state.frame}|${state.thr}|${state.compare}|${state.r}`;
+  const key = `${state.frame}|${state.thr}|${state.compare}|${state.r}|${state.fp}`;
   if (key === controlsKey) return;
   controlsKey = key;
   const chips = FRAMES.map(
@@ -617,6 +1004,7 @@ function renderControls() {
       </div>
     </div>
     <label class="ctl-row switch"><span>So với thực tế (IMERG, hậu kiểm)</span><input type="checkbox" role="switch" id="cmp" ${state.compare ? 'checked' : ''}/></label>
+    <label class="ctl-row switch fp-switch"><span><span class="ic fp possible" aria-hidden="true"></span>${esc(T.FP_LAYER_LABEL)}</span><input type="checkbox" role="switch" id="fp" ${state.fp ? 'checked' : ''} ${fpRules ? '' : 'disabled'}/></label>
     <label class="ctl-row rad"><span>Bán kính</span><input id="rad" type="range" min="1" max="5" step="0.5" value="${state.r}"/><b>${String(state.r).replace('.', ',')} km</b></label>`;
   $('mapctl').querySelectorAll<HTMLButtonElement>('[data-frame]').forEach((b) => {
     b.onclick = () => {
@@ -634,6 +1022,14 @@ function renderControls() {
     state.compare = (e.target as HTMLInputElement).checked;
     update();
   };
+  $<HTMLInputElement>('fp').onchange = (e) => {
+    state.fp = (e.target as HTMLInputElement).checked;
+    if (!state.fp) {
+      fpPopup?.remove();
+      fpPopupId = null;
+    } else if (state.timeline.kind === 'season') scanSeason();
+    update();
+  };
   $<HTMLInputElement>('rad').onchange = (e) => {
     state.r = Number((e.target as HTMLInputElement).value);
     updateWeights();
@@ -643,7 +1039,7 @@ function renderControls() {
 
 let legendKey = '';
 function renderLegend() {
-  const key = `${state.frame}|${state.thr}|${state.compare}|${state.model}`;
+  const key = `${state.frame}|${state.thr}|${state.compare}|${state.model}|${fpOn()}`;
   if (key === legendKey) return;
   legendKey = key;
   const model = state.model === 'v1' ? 'v1 (chính thức)' : 'p4h (ứng viên)';
@@ -662,7 +1058,16 @@ function renderLegend() {
     <div class="lg-icons">
       <span><span class="ic gc">!</span> Icon GC</span>
       ${state.compare ? '<span><span class="ic im"><span>!</span></span> Icon IMERG</span>' : ''}
-    </div>`;
+    </div>
+    ${
+      fpOn()
+        ? `<div class="lg-icons lg-fp">
+      <span><span class="ic fp possible" aria-hidden="true"></span> Điểm: có thể</span>
+      <span><span class="ic fp high" aria-hidden="true"></span> Điểm: cao</span>
+    </div>`
+        : ''
+    }
+    <div class="lg-fpnote">${esc(T.FP_NOTE)}</div>`;
 }
 
 let clockKey = '';
@@ -711,6 +1116,7 @@ function renderClock() {
     <div class="ck-top">
       <div class="ck-time"><span id="ck-now" aria-live="polite">${esc(formatLocal(ms))}</span><span class="ck-range">${range}</span></div>
       ${tl.kind === 'event' ? '<button id="ck-season" class="link">← Về mùa 2025</button>' : ''}
+      <button id="ck-nextalert" class="ck-alert" title="${esc(T.FP_NEXT_LABEL)}" ${fpOn() ? '' : 'hidden'}><span class="ic fp high" aria-hidden="true"></span>${esc(T.FP_NEXT_LABEL)}</button>
       <select id="ck-ev" aria-label="Lối tắt đợt mưa">
         <option value="">Lối tắt đợt mưa…</option>${shortcuts.join('')}
       </select>
@@ -720,6 +1126,7 @@ function renderClock() {
       <button id="ck-play" class="ck-btn" aria-label="${state.playing ? 'Tạm dừng' : 'Chạy'}">${state.playing ? ICON_PAUSE : ICON_PLAY}</button>
       <button id="ck-next" class="ck-btn" aria-label="Tiến 30 phút" title="Tiến 30 phút">${ICON_NEXT}</button>
       <div class="ck-track">
+        <div id="ck-marks" aria-hidden="true"></div>
         <input id="ck-slider" type="range" min="0" max="${tl.steps - 1}" value="${state.i}" aria-label="Thời điểm" />
         <div class="ck-ends"><span>${esc(end(0))}</span><span>${esc(end(tl.steps - 1))}</span></div>
       </div>
@@ -727,6 +1134,8 @@ function renderClock() {
   $('ck-prev').onclick = () => step(-1);
   $('ck-next').onclick = () => step(1);
   $('ck-play').onclick = () => togglePlay();
+  $('ck-nextalert').onclick = () => gotoNextAlert();
+  scheduleMarks();
   const sl = $<HTMLInputElement>('ck-slider');
   sliderFill(sl);
   sl.oninput = () => {
@@ -833,6 +1242,14 @@ function renderTabs(area: AreaStats | null) {
     body.innerHTML = areaHtml(area);
     const det = body.querySelector<HTMLDetailsElement>('details.explain');
     if (det) det.ontoggle = () => (state.explainOpen = det.open);
+    body.querySelectorAll<HTMLButtonElement>('[data-fp]').forEach((b) => {
+      b.onclick = () => {
+        const p = fpPoints.find((x) => x.id === b.dataset.fp);
+        if (!p || !mapReady) return;
+        map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 13), speed: 1.4 });
+        openFpPopup(p.id);
+      };
+    });
   } else if (state.tab === 'news') body.innerHTML = newsHtml(area);
   else if (body.dataset.key !== srcKey) {
     body.dataset.key = srcKey;
@@ -928,7 +1345,27 @@ function areaHtml(a: AreaStats | null): string {
     <div class="sec-head"><h3>Xác suất mưa ${esc(thr)}</h3>${trendHtml(a)}</div>
     <div class="frames">${cards}</div>
     <div class="sec-head"><h3>Mưa tích lũy quan trắc</h3></div>
-    ${status}${explain}`;
+    ${status}${fpAreaHtml(sel)}${explain}`;
+}
+
+function fpAreaHtml(sel: Sel): string {
+  if (!fpOn()) return '';
+  const s = nearbyAlerts(fpPoints, fpLevels, sel.lat, sel.lon, state.r, 5);
+  const mode = state.compare ? fpRules!.hindsight.label : fpRules!.operational.label;
+  const list = s.nearest.length
+    ? `<ul class="fp-list">${s.nearest
+        .map(
+          ({ p, level, km: d }) =>
+            `<li><button class="fp-item" data-fp="${esc(p.id)}"><span class="ic fp ${level}" aria-hidden="true"></span><span class="fp-n">${esc(p.name)}</span><span class="fp-d">${d.toFixed(1).replace('.', ',')} km</span></button></li>`,
+        )
+        .join('')}</ul>`
+    : '';
+  return `<div class="fp-card ${s.high ? 'high' : s.possible ? 'alert' : ''}">
+      <div class="st-head"><span class="ic fp ${s.high ? 'high' : 'possible'}" aria-hidden="true"></span><b>${esc(T.FP_LAYER_LABEL)}</b></div>
+      <p class="fp-count">Điểm có nguy cơ úng ngập trong bán kính ${km()} km: <b class="y">${s.possible} vàng</b> / <b class="r">${s.high} đỏ</b> <span class="muted">· ${esc(mode)}</span></p>
+      ${list}
+      <p class="st-note">${esc(T.FP_NOTE)}</p>
+    </div>`;
 }
 
 const CONF_TEXT: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
@@ -979,6 +1416,27 @@ function newsHtml(a: AreaStats | null): string {
   return `${note}${head}<ul class="newslist">${items}</ul>`;
 }
 
+function fpSourcesHtml(): string {
+  if (!fpAll.length) return '';
+  const unresolved = fpAll.filter((p) => !isMapped(p));
+  const srcs = sourceCounts(fpAll)
+    .filter((x) => safeUrl(x.url))
+    .map(
+      ({ url, n }) =>
+        `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(url))}</a> <span class="muted">${esc(slugOf(url))} — <b>${n} điểm</b></span></li>`,
+    )
+    .join('');
+  return `
+    <h2>${esc(T.FP_LAYER_LABEL)}</h2>
+    <p class="note">${fpAll.length} điểm trong danh sách; ${fpPoints.length} điểm có toạ độ được vẽ. Toạ độ phần lớn là gần đúng (theo tên phố/khu, Nominatim). ${esc(T.FP_NOTE)}</p>
+    <h3>Văn bản / bài nguồn (${sourceCounts(fpAll).length})</h3>
+    <ul class="attr fp-srclist">${srcs}</ul>
+    <details class="explain fp-unres">
+      <summary>Chưa xác định được toạ độ: ${unresolved.length} điểm (không vẽ trên bản đồ)</summary>
+      <div class="body"><ul>${unresolved.map((p) => `<li>${esc(p.name)}${p.ward ? ` <span class="muted">(${esc(p.ward)})</span>` : ''}</li>`).join('')}</ul></div>
+    </details>`;
+}
+
 function sourcesHtml(): string {
   const at = manifest.attribution;
   return `
@@ -993,7 +1451,9 @@ function sourcesHtml(): string {
       <li>Ranh giới phường/xã: ${esc(at.wards)}</li>
       <li>Ranh giới thành phố: ${esc(at.boundary)}</li>
       <li>Bản đồ nền: OpenFreeMap — © OpenStreetMap contributors (ODbL), OpenMapTiles</li>
+      <li>${esc(T.FP_ATTRIBUTION)}${fpRules ? ` · luật cảnh báo điểm: ${esc(fpRules.status === 'provisional' ? 'ngưỡng tạm thời' : fpRules.status)}` : ''}</li>
     </ul>
+    ${fpSourcesHtml()}
     <h2>Lưu ý dữ liệu</h2>
     <p>${esc(manifest.banner.vi)}</p>
     <ul>${T.BANNER_NOTES.map((n) => `<li>${esc(n.text)}</li>`).join('')}</ul>
@@ -1012,6 +1472,7 @@ function writeHash() {
   if (state.sel) p.set('at', `${state.sel.lat.toFixed(4)},${state.sel.lon.toFixed(4)}`);
   p.set('f', String(state.frame));
   if (state.model !== 'v1') p.set('m', state.model);
+  if (!state.fp) p.set('fp', '0');
   history.replaceState(null, '', `#${p.toString()}`);
 }
 
@@ -1035,6 +1496,7 @@ function readHash() {
   const f = Number(p.get('f'));
   if (f === 0 || f === 30 || f === 60) state.frame = f;
   if (p.get('m') === 'p4h') state.model = 'p4h';
+  if (p.get('fp') === '0') state.fp = false;
 }
 
 boot();
