@@ -1,6 +1,8 @@
 """Danh sách điểm có nguy cơ úng ngập -> web/public/data/flood_points.json (schema flood-points-v1).
 
-Nguồn: web/data_src/flood_points.csv (UTF-8), đã làm sạch và gộp trùng sẵn — script KHÔNG gộp lại.
+Nguồn: web/data_src/flood_points.csv (UTF-8), đã làm sạch. Script gộp thêm các dòng trùng chỉ khác cách viết
+("Ngã 3" = "Ngã ba", "Ngã 4" = "Ngã tư", "Ngã 5" = "Ngã năm", "P." = "phường", dấu/hoa thường): giữ id nhỏ nhất,
+hợp nhất sources / observed_dates (merge_duplicates). Dòng bị gộp giữ nguyên trong CSV, geom_status = "merged".
 Điểm thiếu lat/lon được geocode bằng Nominatim công khai (tối đa 1 request/giây, cache
 web/data_src/geocode_cache.json). Không tìm được -> geom_status=unresolved, lat/lon trống, KHÔNG đoán toạ độ.
 Chỉ thư viện chuẩn + requests.
@@ -15,7 +17,9 @@ Kết quả Nominatim chỉ được nhận khi display_name chứa đúng tên 
 chỉ được nhận khi display_name chứa phường hoặc quận cũ của điểm (nếu điểm có ghi).
 
 Toạ độ sửa tay: web/data_src/geocode_overrides.csv (point_id,lat,lon,status,note) được ưu tiên hơn lat/lon
-trong CSV và hơn geocode_cache. status=ok cần lat/lon; status=unresolved buộc điểm thành unresolved (không geocode).
+trong CSV và hơn geocode_cache. status=ok cần lat/lon; status=unresolved buộc điểm thành unresolved (không geocode);
+status=ok_edge như ok nhưng bỏ kiểm tra (b) — chỉ dùng cho toạ độ đã kiểm tay của điểm ở rìa một quận/huyện cũ kéo dài
+(vd. Triều Khúc thuộc Thanh Trì cũ nhưng sát Thanh Xuân); note phải ghi nguồn.
 Từ đầu tiên của note (trước " | ") là geom_note nếu thuộc GEOM_NOTES, ngược lại geom_note = "manual".
 
 Kiểm tra hợp lệ (mọi điểm đã có toạ độ, kể cả override): (a) nằm trong bbox và trong 137 ô của pixels.json;
@@ -82,7 +86,7 @@ LIST_COLS = ("trigger_classes_seen", "observed_dates")  # tách bởi "|"
 KINDS = ("point", "segment", "underpass", "area")
 TRIGGERS = ("50-70", "70-100", ">100", "unknown")
 GEOM_NOTES = ("manual", "intersection", "approx_street", "approx_area")
-OVERRIDE_STATUSES = ("ok", "unresolved")
+OVERRIDE_STATUSES = ("ok", "ok_edge", "unresolved")
 MAX_DISTRICT_KM = 6.0  # ngưỡng tối thiểu
 DISTRICT_RADIUS_FACTOR = 1.5  # ngưỡng = max(6 km, 1,5 × bán kính tương đương √(diện tích/π))
 
@@ -441,13 +445,94 @@ def read_overrides(path: Path) -> dict[str, dict]:
                 raise SystemExit(f"{path}:{i}: point_id rỗng hoặc status '{status}' không thuộc {OVERRIDE_STATUSES}")
             if pid in out:
                 raise SystemExit(f"{path}:{i}: {pid} lặp lại")
-            if status == "ok" and (lat is None or lon is None):
-                raise SystemExit(f"{path}:{i}: {pid} status=ok nhưng thiếu lat/lon")
+            has = status != "unresolved"
+            if has and (lat is None or lon is None):
+                raise SystemExit(f"{path}:{i}: {pid} status={status} nhưng thiếu lat/lon")
             note = " ".join((r["note"] or "").split())
+            if status == "ok_edge" and not note:
+                raise SystemExit(f"{path}:{i}: {pid} status=ok_edge phải ghi nguồn trong note")
             head = note.split(" | ", 1)[0].strip()
-            out[pid] = {"status": status, "lat": lat if status == "ok" else None, "lon": lon if status == "ok" else None,
-                        "geom_note": head if head in GEOM_NOTES else "manual", "note": note}
+            out[pid] = {"status": "ok" if has else status, "lat": lat if has else None, "lon": lon if has else None,
+                        "geom_note": head if head in GEOM_NOTES else "manual", "note": note,
+                        "skip_district": status == "ok_edge"}
     return out
+
+
+# ---------- gộp trùng ----------
+
+DUP_SUBS = [
+    (re.compile(r"\bnga 3\b"), "nga ba"),
+    (re.compile(r"\bnga 4\b"), "nga tu"),
+    (re.compile(r"\bnga 5\b"), "nga nam"),
+    (re.compile(r"(?:^|(?<=[\s,(]))p\.\s*"), "phuong "),
+]
+
+
+def dup_key(s: str) -> str:
+    """Khoá so trùng: bỏ dấu/hoa thường; 'Ngã 3'='Ngã ba', 'Ngã 4'='Ngã tư', 'Ngã 5'='Ngã năm', 'P.'='phường';
+    bỏ dấu câu thừa."""
+    k = fold(s)
+    for rx, sub in DUP_SUBS:
+        k = rx.sub(sub, k)
+    k = re.sub(r"[,;.]", " ", k)
+    k = re.sub(r"\s*-\s*", " - ", k)
+    return " ".join(k.split())
+
+
+def _union(a: list[str], b: list[str]) -> list[str]:
+    return list(dict.fromkeys([*a, *b]))
+
+
+def merge_rows(keep: dict, other: dict) -> dict:
+    """Hợp nhất `other` vào `keep` (giữ point_id của `keep`): sources / observed_dates / trigger_classes_seen hợp lại,
+    first_seen nhỏ nhất, last_seen lớn nhất, cờ boolean OR, trường rỗng lấy từ dòng kia."""
+    m = dict(keep)
+    src = _union(split_sources(keep["sources"]), split_sources(other["sources"]))
+    m["sources"] = " | ".join(src)
+    m["n_sources"] = str(len(src))
+    dates = sorted(set(split_bar(keep["observed_dates"])) | set(split_bar(other["observed_dates"])))
+    m["observed_dates"] = "|".join(dates)
+    m["n_events"] = str(max(len(dates), parse_int(keep["n_events"]), parse_int(other["n_events"])))
+    m["trigger_classes_seen"] = "|".join(_union(split_bar(keep["trigger_classes_seen"]),
+                                                split_bar(other["trigger_classes_seen"])))
+    for c, f in (("first_seen", min), ("last_seen", max)):
+        vals = [x for x in (keep[c].strip(), other[c].strip()) if x]
+        m[c] = f(vals) if vals else ""
+    for c in BOOL_COLS:
+        m[c] = "true" if parse_bool(keep[c]) or parse_bool(other[c]) else "false"
+    if keep["trigger_class"].strip() in ("", "unknown") and other["trigger_class"].strip() not in ("", "unknown"):
+        for c in ("trigger_class", "trigger_source"):
+            m[c] = other[c]
+    for c in ("ward", "district_old", "district_old_src", "evidence", "lat", "lon"):
+        if not (m.get(c) or "").strip() and (other.get(c) or "").strip():
+            m[c] = other[c]
+    return m
+
+
+def merge_duplicates(rows: list[dict]) -> tuple[list[dict], dict[str, list[str]]]:
+    """Gộp các dòng có cùng dup_key(name) và cùng quận cũ (hoặc một bên để trống). Trả (dòng sau gộp theo thứ tự id
+    giữ lại, {id giữ: [id bị gộp]}). Không sửa `rows`."""
+    by_key: dict[str, list[dict]] = {}
+    for r in rows:
+        by_key.setdefault(dup_key(r["name"]), []).append(r)
+    merged: dict[str, list[str]] = {}
+    drop: set[str] = set()
+    out: dict[str, dict] = {}
+    for group in by_key.values():
+        group = sorted(group, key=lambda r: r["point_id"].strip())
+        while group:
+            keep, rest = group[0], []
+            for o in group[1:]:
+                dk, do = district_key(keep["district_old"]), district_key(o["district_old"])
+                if dk and do and dk != do:
+                    rest.append(o)
+                    continue
+                keep = merge_rows(keep, o)
+                merged.setdefault(keep["point_id"].strip(), []).append(o["point_id"].strip())
+                drop.add(o["point_id"].strip())
+            out[keep["point_id"].strip()] = keep
+            group = rest
+    return [out[r["point_id"].strip()] for r in rows if r["point_id"].strip() not in drop], merged
 
 
 def check_location(lat: float, lon: float, district_old: str, pixel_ids: set[int]) -> list[str]:
@@ -572,14 +657,16 @@ def to_point(r: dict) -> dict:
 
 
 def build(rows: list[dict], pixel_ids: set[int], geocoder: Geocoder,
-          overrides: dict[str, dict] | None = None) -> tuple[list[dict], dict]:
-    """Mỗi dòng CSV -> một điểm (không gộp). Điểm unresolved / unresolved_suspect vẫn xuất (lat/lon/pixel_id = null,
+          overrides: dict[str, dict] | None = None, merged: dict[str, list[str]] | None = None
+          ) -> tuple[list[dict], dict]:
+    """Mỗi dòng (đã qua merge_duplicates) -> một điểm. Điểm unresolved / unresolved_suspect vẫn xuất (lat/lon/pixel_id = null,
     không vẽ). Thứ tự nguồn toạ độ: geocode_overrides.csv > lat/lon trong CSV > geocode (cache/Nominatim)."""
     overrides = overrides or {}
+    merged = merged or {}
     st = {"rows": len(rows), "resolved": 0, "unresolved": 0, "suspect": 0, "manual": 0, "geocoded": 0,
           "override": 0, "override_unresolved": [], "outside_bbox": [], "outside_pixels": [], "far_district": [],
           "suspect_lines": [], "unknown_district": set(), "unresolved_names": [], "geom_note": Counter()}
-    ids = {r["point_id"].strip() for r in rows}
+    ids = {r["point_id"].strip() for r in rows} | {x for v in merged.values() for x in v}
     st["unused_overrides"] = sorted(set(overrides) - ids)
     points: list[dict] = []
 
@@ -589,6 +676,8 @@ def build(rows: list[dict], pixel_ids: set[int], geocoder: Geocoder,
 
     for r in rows:
         p = to_point(r)
+        if merged.get(p["id"]):
+            p["merged_ids"] = merged[p["id"]]
         if not p["id"] or not p["name"]:
             log(f"bỏ dòng thiếu point_id/name: {r}")
             continue
@@ -620,7 +709,8 @@ def build(rows: list[dict], pixel_ids: set[int], geocoder: Geocoder,
         lat, lon = round(lat, 5), round(lon, 5)  # làm tròn trước để pixel_id khớp toạ độ xuất ra
         if p["district_old"] and district_centroid(p["district_old"]) is None:
             st["unknown_district"].add(p["district_old"])
-        why = check_location(lat, lon, p["district_old"], pixel_ids)
+        skip = ov is not None and ov.get("skip_district")
+        why = check_location(lat, lon, "" if skip else p["district_old"], pixel_ids)
         if why:
             for w, key in (("ngoài bbox", "outside_bbox"), ("137 ô", "outside_pixels"), ("tâm", "far_district")):
                 if any(w in x for x in why):
@@ -703,11 +793,20 @@ def main(argv: list[str] | None = None) -> int:
     overrides = read_overrides(a.overrides)
     pixel_ids = {p["id"] for p in json.loads(PIXELS_PATH.read_text(encoding="utf-8"))["pixels"]}
     geo = Geocoder(CACHE_PATH, offline=a.offline)
+    use, merged = merge_duplicates(rows)
     try:
-        points, st = build(rows, pixel_ids, geo, overrides)
+        points, st = build(use, pixel_ids, geo, overrides, merged)
     finally:
         geo.save()
-    write_csv(a.csv, rows)  # ghi lại geom_status (ok/unresolved/unresolved_suspect)
+    # ghi lại geom_status (ok/unresolved/unresolved_suspect/merged) vào CSV gốc; dòng gộp giữ nguyên dữ liệu
+    status = {r["point_id"].strip(): r.get("geom_status", "") for r in use}
+    gone = {x for v in merged.values() for x in v}
+    for r in rows:
+        pid = r["point_id"].strip()
+        r["geom_status"] = "merged" if pid in gone else status.get(pid, r.get("geom_status", ""))
+    write_csv(a.csv, rows)
+    for k, v in merged.items():
+        print(f"  gộp trùng: {k} <- {v}")
     size = write_json(a.out, output_doc(points))
     print(f"{a.out.name}: {len(points)} điểm ({size} B); {geo.requests} request Nominatim mới")
     print(summary_table(points, st))

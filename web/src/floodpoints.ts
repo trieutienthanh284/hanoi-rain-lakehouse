@@ -65,6 +65,8 @@ export interface ModeRules {
   high_a6h_factor: number;
   high_a24h_mm: number;
   possible_prob_any: { col: string; min: number }[];
+  /** Số mốc (30 phút) icon được giữ ở mức cao nhất đã đạt sau khi điểm ngừng thoả điều kiện; 0/thiếu = không giữ. */
+  hold_steps?: number;
 }
 
 export interface FloodRules {
@@ -139,6 +141,104 @@ export function levelsAt(
 
 export function isAlert(l: PointLevel | null | undefined): l is 'possible' | 'high' {
   return l === 'possible' || l === 'high';
+}
+
+// --- giữ icon (hold_steps) ---
+
+/** Bước thời gian của dữ liệu (30 phút). */
+export const STEP_MS = 30 * 60000;
+
+/** Bảng có trục thời gian (Frames trong data.ts thoả giao diện này). */
+export interface TimedTable extends ValueTable {
+  slotOf(ms: number): number;
+}
+
+/** Mốc dữ liệu k bước trước mốc đang xem (k = 0: chính nó); null = không có dữ liệu cho mốc đó. */
+export type Lookback = (k: number) => { f: ValueTable; slot: number } | null;
+
+/** Lookback theo thời gian qua một dãy bảng (vd. [ngày đang xem, ngày hôm trước]): bảng đầu tiên có mốc đó thắng. */
+export function timeLookback(ms: number, tables: (TimedTable | null | undefined)[]): Lookback {
+  return (k) => {
+    const t = ms - k * STEP_MS;
+    for (const f of tables) {
+      if (!f) continue;
+      const slot = f.slotOf(t);
+      if (slot >= 0) return { f, slot };
+    }
+    return null;
+  };
+}
+
+export function holdSteps(rules: FloodRules, hindsight: boolean): number {
+  return Math.max(0, Math.floor(modeRules(rules, hindsight).hold_steps ?? 0));
+}
+
+const RANK: Record<string, number> = { none: 0, possible: 1, high: 2 };
+
+export interface HeldLevel {
+  level: PointLevel | null;
+  /** true = mức hiện ra là mức đã đạt trong hold_steps mốc trước, mốc hiện tại thấp hơn (mưa đã giảm). */
+  held: boolean;
+}
+
+/**
+ * Mức hiển thị có giữ: mức cao nhất trong {mốc hiện tại, hold_steps mốc trước}.
+ * Mốc hiện tại không có dữ liệu (null) -> null, không giữ. Mốc trước thiếu dữ liệu -> bỏ qua mốc đó.
+ */
+export function heldPointLevel(
+  rules: FloodRules,
+  trigger: string,
+  hindsight: boolean,
+  pixel: number,
+  back: Lookback,
+): HeldLevel {
+  const getAt = (k: number): ColValue | null => {
+    const r = back(k);
+    return r ? (c: string) => r.f.value(c, r.slot, pixel) : null;
+  };
+  const g0 = getAt(0);
+  const cur = g0 ? pointLevel(rules, trigger, hindsight, g0) : null;
+  if (cur === null || cur === 'high') return { level: cur, held: false };
+  let best: PointLevel = cur;
+  const n = holdSteps(rules, hindsight);
+  for (let k = 1; k <= n && best !== 'high'; k++) {
+    const g = getAt(k);
+    if (!g) continue;
+    const l = pointLevel(rules, trigger, hindsight, g);
+    if (l !== null && RANK[l] > RANK[best]) best = l;
+  }
+  return { level: best, held: best !== cur };
+}
+
+/** Như levelsAt nhưng có giữ icon; trả mức theo điểm và tập id đang giữ. */
+export function heldLevelsAt(
+  back: Lookback,
+  points: FloodPoint[],
+  rules: FloodRules,
+  hindsight: boolean,
+): { levels: Map<string, PointLevel | null>; held: Set<string> } {
+  const levels = new Map<string, PointLevel | null>();
+  const held = new Set<string>();
+  // gom theo (ô, lớp kích hoạt): cùng kết quả
+  const memo = new Map<string, HeldLevel>();
+  for (const p of points) {
+    const key = `${p.pixel_id}|${p.trigger_class}`;
+    let h = memo.get(key);
+    if (!h) {
+      h = heldPointLevel(rules, p.trigger_class, hindsight, p.pixel_id, back);
+      memo.set(key, h);
+    }
+    levels.set(p.id, h.level);
+    if (h.held) held.add(p.id);
+  }
+  return { levels, held };
+}
+
+/** Mở rộng các mốc có cảnh báo thêm `n` mốc phía sau (vạch đỏ trên thanh thời gian khi có giữ icon). */
+export function extendHeld(indices: number[], n: number, max: number): number[] {
+  const out = new Set<number>();
+  for (const i of indices) for (let k = 0; k <= n && i + k < max; k++) out.add(i + k);
+  return [...out].sort((a, b) => a - b);
 }
 
 /** Các mốc (chỉ số trong tệp) có ít nhất một điểm cảnh báo. */

@@ -20,7 +20,6 @@ import {
   polygonsOf,
   probCol,
   reasonKey,
-  searchWards,
   seasonIndexOf,
   seasonTimeline,
   parseUtc,
@@ -40,18 +39,23 @@ import {
 import {
   LEVEL_TEXT,
   TRIGGER_TEXT,
+  STEP_MS,
   alertSlots,
+  extendHeld,
+  heldLevelsAt,
+  holdSteps,
   isAlert,
   isMapped,
   sourceCounts,
-  levelsAt,
   nearbyAlerts,
+  timeLookback,
   type FloodPoint,
   type FloodPointRecord,
   type FloodPointsDoc,
   type FloodRules,
   type PointLevel,
 } from './floodpoints';
+import { buildIndex, searchPlaces, type Place, type SearchIndex, type Street, type StreetsDoc } from './search';
 import * as T from './text';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -102,6 +106,7 @@ let fpPoints: FloodPoint[] = []; // điểm có toạ độ (vẽ được)
 let fpAll: FloodPointRecord[] = []; // mọi điểm, kể cả unresolved (tab Nguồn dữ liệu)
 let fpRules: FloodRules | null = null;
 let fpLevels = new Map<string, PointLevel | null>();
+let fpHeld = new Set<string>(); // điểm đang giữ icon (mưa đã giảm)
 let fpPopup: maplibregl.Popup | undefined;
 let fpPopupId: string | null = null;
 
@@ -494,8 +499,16 @@ function addFloodPointsLayer() {
   });
 }
 
-function drawFloodPoints(f: Frames | null, slot: number) {
-  fpLevels = f && slot >= 0 && fpRules ? levelsAt(f, slot, fpPoints, fpRules, state.compare) : new Map();
+/** `earlier`: tệp chứa mốc hold_steps trước (ngày hôm trước khi gần 00:00), để giữ icon qua ranh giới ngày. */
+function drawFloodPoints(f: Frames | null, slot: number, earlier: Frames | null = null) {
+  if (f && slot >= 0 && fpRules) {
+    const r = heldLevelsAt(timeLookback(f.times[slot], [f, earlier]), fpPoints, fpRules, state.compare);
+    fpLevels = r.levels;
+    fpHeld = r.held;
+  } else {
+    fpLevels = new Map();
+    fpHeld = new Set();
+  }
   if (f && fpRules) recordAlerts(state.timeline.locate(state.i).path, f);
   if (!mapReady || !map.getSource('flood-points')) return;
   map.setLayoutProperty('flood-points', 'visibility', fpOn() ? 'visible' : 'none');
@@ -503,7 +516,7 @@ function drawFloodPoints(f: Frames | null, slot: number) {
   for (const p of fpPoints) {
     const level = fpLevels.get(p.id);
     if (level === null || level === undefined) continue; // không có dữ liệu -> không vẽ
-    const props = { id: p.id, name: p.name, level, rank: isAlert(level) ? FP_RANK[level] : 2 };
+    const props = { id: p.id, name: p.name, level, held: fpHeld.has(p.id), rank: isAlert(level) ? FP_RANK[level] : 2 };
     feats.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
   }
   (map.getSource('flood-points') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats });
@@ -550,7 +563,9 @@ function fpPopupHtml(id: string): string {
   return `<div class="fp-pop">
       <b class="fp-name">${esc(p.name)}</b>
       <div class="fp-sub">${esc(place)} · ${esc(T.FP_KIND_TEXT[p.kind] ?? p.kind)}</div>
-      <div class="fp-lvl ${esc(level ?? 'nodata')}">Mức hiện tại · ${esc(mode)}: <b>${esc(LEVEL_TEXT[String(level)])}</b></div>
+      <div class="fp-lvl ${esc(level ?? 'nodata')}">Mức hiện tại · ${esc(mode)}: <b>${esc(LEVEL_TEXT[String(level)])}</b>${
+        fpHeld.has(p.id) ? ` <span class="fp-held">${esc(T.FP_HELD)}</span>` : ''
+      }</div>
       <dl>
         <dt>Cấp mưa kích hoạt</dt><dd>${esc(trig)}</dd>
         <dt>Số lần đã ghi nhận</dt><dd>${p.n_events}${esc(dates)}</dd>
@@ -597,10 +612,11 @@ function alertIndices(): number[] {
   const tl = state.timeline;
   const out: number[] = [];
   const pick = (e: { op: boolean[]; hs: boolean[] }) => (state.compare ? e.hs : e.op);
+  const hold = fpRules ? holdSteps(fpRules, state.compare) : 0;
   if (tl.kind === 'event') {
     const e = alertCache.get(tl.locate(0).path);
     if (e) pick(e).forEach((a, k) => a && out.push(k));
-    return out;
+    return extendHeld(out, hold, tl.steps);
   }
   for (const [path, e] of alertCache) {
     if (!path.startsWith('days/')) continue;
@@ -610,7 +626,7 @@ function alertIndices(): number[] {
       if (i >= 0 && i < tl.steps) out.push(i);
     });
   }
-  return out.sort((a, b) => a - b);
+  return extendHeld(out, hold, tl.steps);
 }
 
 let marksQueued = false;
@@ -817,13 +833,20 @@ async function update() {
   const ms = tl.timeAt(state.i);
   const loading = !store.has(tl.locate(state.i).path);
   if (loading) showStatus('Đang tải dữ liệu…');
-  const [cur, n30, n60] = await Promise.all([framesAt(ms), framesAt(ms + 30 * 60000), framesAt(ms + 60 * 60000)]);
+  const hold = fpRules ? holdSteps(fpRules, state.compare) : 0;
+  const [cur, n30, n60, earlier] = await Promise.all([
+    framesAt(ms),
+    framesAt(ms + 30 * 60000),
+    framesAt(ms + 60 * 60000),
+    // mốc xa nhất cần cho giữ icon; khác tệp (ngày hôm trước) thì tải thêm
+    hold && fpOn() ? framesAt(ms - hold * STEP_MS) : Promise.resolve(null),
+  ]);
   if (seq !== renderSeq) return;
   showStatus(cur ? null : 'Không có dữ liệu ở mốc này.');
   store.prefetch(tl.neighbours(state.i));
   drawField(cur?.f ?? null, cur?.slot ?? -1);
   drawIcons(cur?.f ?? null, cur?.slot ?? -1);
-  drawFloodPoints(cur?.f ?? null, cur?.slot ?? -1);
+  drawFloodPoints(cur?.f ?? null, cur?.slot ?? -1, earlier && earlier.f !== cur?.f ? earlier.f : null);
   if (marksKey !== `${state.timeline.id}|${state.compare}|${fpOn()}`) {
     marksKey = `${state.timeline.id}|${state.compare}|${fpOn()}`;
     scheduleMarks();
@@ -952,32 +975,65 @@ function renderBanner() {
 }
 
 function renderStatic() {
-  // ô tìm phường/xã
+  // ô tìm: phường/xã, đường/phố (streets.json, tải khi cần) và điểm ngập
   $('search').innerHTML = `
-    <label for="q" class="sr">Tìm phường/xã</label>
-    <input id="q" type="search" autocomplete="off" placeholder="Tìm phường/xã (gõ không dấu được)" />
+    <label for="q" class="sr">${esc(T.SEARCH_LABEL)}</label>
+    <input id="q" type="search" autocomplete="off" placeholder="${esc(T.SEARCH_PLACEHOLDER)}" />
     <ul id="q-res" role="listbox" hidden></ul>`;
   const q = $<HTMLInputElement>('q');
   const res = $('q-res');
-  let hits: Ward[] = [];
-  const pick = (w: Ward) => {
-    q.value = w.name;
+  let hits: Place[] = [];
+  let streets: Street[] = [];
+  let ix: SearchIndex = buildIndex(wards, streets, fpAll);
+  let streetsReq: Promise<void> | null = null;
+  const loadStreets = () =>
+    (streetsReq ??= httpFetcher('streets.json')
+      .then((d) => {
+        streets = (d as StreetsDoc).streets;
+        ix = buildIndex(wards, streets, fpAll);
+        if (q.value.trim()) run();
+      })
+      .catch((e) => console.warn('Không tải được danh mục đường/phố:', (e as Error).message)));
+  const pick = (h: Place) => {
+    q.value = h.name;
     res.hidden = true;
-    select({ lat: w.lat, lon: w.lon, name: w.name }, true);
+    select({ lat: h.lat, lon: h.lon, name: h.name }, h.kind === 'ward');
+    if (h.kind === 'street' && mapReady) {
+      const [w, s, e, n] = h.bbox;
+      map.fitBounds([[w, s], [e, n]], { padding: 80, maxZoom: 15, minZoom: 12, speed: 1.4 });
+    }
+    if (h.kind === 'fp') {
+      if (mapReady) map.flyTo({ center: [h.lon, h.lat], zoom: Math.max(map.getZoom(), 14), speed: 1.4 });
+      openFpPopup(h.id);
+    }
   };
-  q.oninput = () => {
-    hits = searchWards(wards, q.value);
+  const group: Record<Place['kind'], string> = { ward: 'Phường/xã', street: 'Đường/phố', fp: 'Điểm ngập' };
+  const run = () => {
+    hits = searchPlaces(ix, q.value);
+    let last = '';
     res.innerHTML = hits.length
-      ? hits.map((w, k) => `<li role="option" data-k="${k}">${esc(w.name)}</li>`).join('')
-      : '<li class="muted">Không tìm thấy phường/xã (tên theo ranh giới hiện hành)</li>';
+      ? hits
+          .map((h, k) => {
+            const head = h.kind !== last ? `<li class="q-grp" aria-hidden="true">${esc(group[h.kind])}</li>` : '';
+            last = h.kind;
+            const sub = h.kind === 'ward' ? '' : ` <span class="q-sub">${esc(h.sub)}</span>`;
+            return `${head}<li role="option" data-k="${k}" class="q-${h.kind}">${esc(h.name)}${sub}</li>`;
+          })
+          .join('')
+      : `<li class="muted">${esc(streetsReq && !streets.length ? T.SEARCH_LOADING : T.SEARCH_NONE)}</li>`;
     res.hidden = q.value.trim() === '';
+  };
+  q.onfocus = () => void loadStreets();
+  q.oninput = () => {
+    void loadStreets();
+    run();
   };
   q.onkeydown = (e) => {
     if (e.key === 'Enter' && hits[0]) pick(hits[0]);
     if (e.key === 'Escape') res.hidden = true;
   };
   res.onclick = (e) => {
-    const k = (e.target as HTMLElement).dataset.k;
+    const k = (e.target as HTMLElement).closest<HTMLElement>('[data-k]')?.dataset.k;
     if (k !== undefined) pick(hits[Number(k)]);
   };
   $('drawer-handle').onclick = () => $('panel').classList.toggle('open');
@@ -1220,7 +1276,7 @@ function leaveEvent(doUpdate = true) {
 function renderTabs(area: AreaStats | null) {
   const tabs: [Tab, string][] = [
     ['area', 'Khu vực của bạn'],
-    ['news', 'Bản tin (U1)'],
+    ['news', 'Bản tin'],
     ['sources', 'Nguồn dữ liệu'],
   ];
   if ($('tabs').dataset.tab !== state.tab) {
@@ -1368,8 +1424,8 @@ function fpAreaHtml(sel: Sel): string {
     </div>`;
 }
 
-const CONF_TEXT: Record<string, string> = { high: 'High', medium: 'Medium', low: 'Low' };
-const REVIEW_TEXT: Record<string, string> = { auto_checked: 'Auto-checked', ai_reviewed: 'AI-reviewed' };
+const CONF_TEXT: Record<string, string> = { high: 'Tin cậy cao', medium: 'Tin cậy vừa', low: 'Tin cậy thấp' };
+const REVIEW_TEXT: Record<string, string> = { auto_checked: 'đã kiểm tự động', ai_reviewed: 'AI đã duyệt' };
 
 function newsHtml(a: AreaStats | null): string {
   const note = `<p class="note strong">${esc(T.NEWS_NOTE)}.</p>`;
@@ -1407,7 +1463,7 @@ function newsHtml(a: AreaStats | null): string {
         </div>
         ${bits.length ? `<div class="nw-meta">${bits.join(' · ')}</div>` : ''}
         <div class="nw-foot">
-          <span class="pill ${esc(it.confidence)}" title="độ tin cậy ${esc(it.confidence)} · ${esc(it.review_effective)}">${esc(conf)} · ${esc(rev)}</span>
+          <span class="pill ${esc(it.confidence)}">${esc(conf)} · ${esc(rev)}</span>
           <span>Nguồn: <a href="${esc(it.source_uri)}" target="_blank" rel="noopener noreferrer">${esc(it.source_name)}</a> (${esc(host)})</span>
         </div>
       </li>`;
@@ -1451,7 +1507,7 @@ function sourcesHtml(): string {
       <li>Ranh giới phường/xã: ${esc(at.wards)}</li>
       <li>Ranh giới thành phố: ${esc(at.boundary)}</li>
       <li>Bản đồ nền: OpenFreeMap — © OpenStreetMap contributors (ODbL), OpenMapTiles</li>
-      <li>${esc(T.FP_ATTRIBUTION)}${fpRules ? ` · luật cảnh báo điểm: ${esc(fpRules.status === 'provisional' ? 'ngưỡng tạm thời' : fpRules.status)}` : ''}</li>
+      <li>${esc(T.FP_ATTRIBUTION)}${fpRules ? ` · luật cảnh báo điểm: ${esc(fpRules.status.startsWith('provisional') ? `ngưỡng tạm thời${fpRules.status === 'provisional' ? '' : ` (${fpRules.status.slice(12)})`}` : fpRules.status)}` : ''}</li>
     </ul>
     ${fpSourcesHtml()}
     <h2>Lưu ý dữ liệu</h2>

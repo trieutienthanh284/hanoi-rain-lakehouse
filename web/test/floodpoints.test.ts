@@ -5,7 +5,12 @@ import { cellOf } from '../src/grid';
 import {
   a6hThreshold,
   alertSlots,
+  extendHeld,
   haversineKm,
+  heldLevelsAt,
+  heldPointLevel,
+  STEP_MS,
+  timeLookback,
   levelsAt,
   isMapped,
   nearbyAlerts,
@@ -34,15 +39,17 @@ const rec = (id: string, tr: FloodPoint['trigger_class'] = 'unknown', sources: s
 const vals = (o: Record<string, number | null>) => (c: string) => (c in o ? o[c] : null);
 
 describe('flood_points_rules.json', () => {
-  it('tạm thời, đủ hằng số theo đặc tả', () => {
-    expect(rules.status).toBe('provisional');
+  it('tạm thời v2 (O2), đủ hằng số theo đặc tả, ngưỡng số không đổi', () => {
+    expect(rules.status).toBe('provisional-v2');
+    expect(rules.note).toBe('Luật chọn sau khi xem số liệu 2025; replay 2025 chỉ minh hoạ, không phải đánh giá.');
     expect(rules.a6h_threshold_mm).toEqual({ '50-70': 60, '70-100': 85, '>100': 110, unknown: 110 });
     expect(rules.operational.high_a6h_factor).toBe(1.5);
     expect(rules.operational.high_a24h_mm).toBe(270);
-    expect(rules.operational.possible_prob_any).toEqual([
-      { col: 'p_v1_7p6_F30', min: 0.25 },
-      { col: 'p_v1_2p5_F30', min: 0.6 },
-    ]);
+    expect(rules.operational.threshold_scale).toBe(1);
+    expect(rules.operational.possible_prob_any).toEqual([]);
+    expect(rules.operational.hold_steps).toBe(6);
+    expect(rules.hindsight.hold_steps).toBe(6);
+    expect(rules.hindsight.high_a6h_factor).toBe(1.5);
     expect(rules.hindsight.threshold_scale).toBe(0.45);
     expect(rules.hindsight.high_a24h_mm).toBe(150);
     expect(rules.hindsight.possible_prob_any).toEqual([]);
@@ -57,19 +64,33 @@ describe('flood_points_rules.json', () => {
 
 describe('pointLevel — vận hành (GC)', () => {
   const L = (o: Record<string, number | null>, tr = '50-70') => pointLevel(rules, tr, false, vals(o));
-  it('đúng ngưỡng vàng (A6h = T, xác suất đúng biên) -> possible', () => {
+  it('đúng ngưỡng vàng (A6h = T) -> possible', () => {
     expect(L({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 25, p_v1_2p5_F30: 0 })).toBe('possible');
-    expect(L({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 0, p_v1_2p5_F30: 60 })).toBe('possible');
+    expect(L({ a6h_mm: 60, a24h_mm: 60 })).toBe('possible');
   });
-  it('dưới ngưỡng xác suất -> none', () => {
-    expect(L({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 24, p_v1_2p5_F30: 59 })).toBe('none');
+  it('(1) A6h ≥ T, xác suất thấp -> vẫn possible (O2: bỏ điều kiện xác suất)', () => {
+    expect(L({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 0, p_v1_2p5_F30: 0 })).toBe('possible');
+    expect(L({ a6h_mm: 70, a24h_mm: 70, p_v1_7p6_F30: 3, p_v1_2p5_F30: 10 })).toBe('possible');
+    // xác suất rỗng (ngoài 47 ô của v1) không còn chặn
+    expect(L({ a6h_mm: 70, a24h_mm: 70, p_v1_7p6_F30: null, p_v1_2p5_F30: null })).toBe('possible');
+  });
+  it('cơ chế điều kiện xác suất (nếu cấu hình có) vẫn hoạt động', () => {
+    const r1: FloodRules = {
+      ...rules,
+      operational: { ...rules.operational, possible_prob_any: [{ col: 'p_v1_7p6_F30', min: 0.25 }, { col: 'p_v1_2p5_F30', min: 0.6 }] },
+    };
+    const L1 = (o: Record<string, number | null>) => pointLevel(r1, '50-70', false, vals(o));
+    expect(L1({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 25, p_v1_2p5_F30: 0 })).toBe('possible');
+    expect(L1({ a6h_mm: 60, a24h_mm: 60, p_v1_7p6_F30: 24, p_v1_2p5_F30: 59 })).toBe('none');
+    expect(L1({ a6h_mm: 70, a24h_mm: 70 })).toBeNull();
+    expect(L1({ a6h_mm: 70, a24h_mm: 70, p_v1_2p5_F30: 61 })).toBe('possible');
   });
   it('dưới ngưỡng A6h -> none dù xác suất cao', () => {
     expect(L({ a6h_mm: 59.9, a24h_mm: 100, p_v1_7p6_F30: 90, p_v1_2p5_F30: 100 })).toBe('none');
   });
   it('đỏ: A6h = 1,5 × T hoặc A24h = 270 (không cần xác suất)', () => {
     expect(L({ a6h_mm: 90, a24h_mm: 90 })).toBe('high');
-    expect(L({ a6h_mm: 89.9, a24h_mm: 100, p_v1_7p6_F30: 0, p_v1_2p5_F30: 0 })).toBe('none');
+    expect(L({ a6h_mm: 89.9, a24h_mm: 100, p_v1_7p6_F30: 0, p_v1_2p5_F30: 0 })).toBe('possible'); // dưới đỏ, trên vàng
     expect(L({ a6h_mm: 0, a24h_mm: 270 })).toBe('high');
     expect(L({ a6h_mm: 0, a24h_mm: 269.9, p_v1_7p6_F30: 0, p_v1_2p5_F30: 0 })).toBe('none');
     expect(L({ a6h_mm: 165, a24h_mm: 0 }, 'unknown')).toBe('high');
@@ -77,11 +98,6 @@ describe('pointLevel — vận hành (GC)', () => {
   });
   it('null', () => {
     expect(L({ a6h_mm: null, a24h_mm: 500, p_v1_7p6_F30: 90 })).toBeNull();
-    // đạt vàng nhưng mọi xác suất rỗng (ví dụ ngoài 47 ô của v1) -> không quyết định được
-    expect(L({ a6h_mm: 70, a24h_mm: 70 })).toBeNull();
-    // một xác suất rỗng, cái kia có -> dùng cái có
-    expect(L({ a6h_mm: 70, a24h_mm: 70, p_v1_2p5_F30: 61 })).toBe('possible');
-    expect(L({ a6h_mm: 70, a24h_mm: 70, p_v1_2p5_F30: 10 })).toBe('none');
     // A24h rỗng không chặn nhánh A6h
     expect(L({ a6h_mm: 95, a24h_mm: null })).toBe('high');
     // dưới ngưỡng A6h: không cần xác suất
@@ -142,6 +158,73 @@ describe('levelsAt / alertSlots / nearbyAlerts trên bảng giả', () => {
   });
 });
 
+describe('giữ icon (hold_steps = 6, bước 30 phút)', () => {
+  const pt = (id: string, lat: number, lon: number, tr: FloodPoint['trigger_class'] = '50-70'): FloodPoint => ({
+    ...rec(id, tr), lat, lon, pixel_id: cellOf(lat, lon), geom_status: 'ok',
+  });
+  const a = pt('a', 21.03, 105.85); // T = 60, đỏ khi A6h ≥ 90
+  /** Bảng giả theo thời gian: a6h_mm theo mốc (ms bắt đầu t0, bước 30 phút); ô khác -> null. */
+  const table = (t0: number, a6h: (number | null)[], col = 'a6h_mm') => ({
+    times: a6h.map((_, k) => t0 + k * STEP_MS),
+    slotOf(ms: number) {
+      return this.times.indexOf(ms);
+    },
+    value(c: string, t: number, id: number) {
+      if (id !== a.pixel_id) return null;
+      if (c === col) return a6h[t];
+      return 0;
+    },
+  });
+  const at = (f: ReturnType<typeof table>, slot: number, prev: ReturnType<typeof table> | null = null, hs = false) =>
+    heldPointLevel(rules, a.trigger_class, hs, a.pixel_id, timeLookback(f.times[slot], [f, prev]));
+
+  it('(2) giữ mức cao nhất trong 6 bước rồi tắt ở bước 7', () => {
+    const t0 = Date.UTC(2025, 8, 30, 0, 0);
+    // mốc 0: vàng; mốc 1: đỏ; sau đó mưa giảm về 0
+    const f = table(t0, [70, 95, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(at(f, 0)).toEqual({ level: 'possible', held: false });
+    expect(at(f, 1)).toEqual({ level: 'high', held: false });
+    for (let s = 2; s <= 7; s++) expect(at(f, s), `mốc ${s}`).toEqual({ level: 'high', held: true });
+    expect(at(f, 8)).toEqual({ level: 'none', held: false }); // bước 7 sau mốc đỏ cuối -> tắt
+    // mốc hiện tại vàng nhưng đỏ trong 6 bước trước -> giữ đỏ
+    const g = table(t0, [95, 70]);
+    expect(at(g, 1)).toEqual({ level: 'high', held: true });
+    // mốc hiện tại không có dữ liệu -> không giữ
+    const h = table(t0, [95, null]);
+    expect(at(h, 1)).toEqual({ level: null, held: false });
+  });
+
+  it('(3) giữ qua ranh giới ngày (dùng tệp ngày trước)', () => {
+    const day1 = Date.UTC(2025, 8, 29, 0, 0);
+    const prev = table(day1, Array.from({ length: 48 }, (_, k) => (k === 45 ? 100 : 0))); // 22:30Z đỏ
+    const cur = table(day1 + 86400000, Array.from({ length: 48 }, () => 0));
+    // 00:00Z hôm sau = 3 bước sau 22:30Z; 01:30Z = 6 bước; 02:00Z = 7 bước
+    expect(at(cur, 0, prev)).toEqual({ level: 'high', held: true });
+    expect(at(cur, 3, prev)).toEqual({ level: 'high', held: true });
+    expect(at(cur, 4, prev)).toEqual({ level: 'none', held: false });
+    // không có tệp ngày trước -> không giữ được
+    expect(at(cur, 0, null)).toEqual({ level: 'none', held: false });
+  });
+
+  it('hậu kiểm cũng giữ 6 bước; heldLevelsAt trả tập điểm đang giữ', () => {
+    const t0 = Date.UTC(2025, 8, 30, 0, 0);
+    const f = table(t0, [30, 0, 0, 0, 0, 0, 0, 0], 'a6h_mm_hindsight'); // T hậu kiểm = 27
+    expect(at(f, 6, null, true)).toEqual({ level: 'possible', held: true });
+    expect(at(f, 7, null, true)).toEqual({ level: 'none', held: false });
+    const b = pt('b', 21.2, 105.85);
+    const r = heldLevelsAt(timeLookback(f.times[3], [f]), [a, b], rules, true);
+    expect(r.levels.get('a')).toBe('possible');
+    expect(r.levels.get('b')).toBeNull();
+    expect([...r.held]).toEqual(['a']);
+  });
+
+  it('extendHeld kéo dài vạch đỏ thêm n mốc, không vượt cuối', () => {
+    expect(extendHeld([2, 3], 2, 10)).toEqual([2, 3, 4, 5]);
+    expect(extendHeld([8], 6, 10)).toEqual([8, 9]);
+    expect(extendHeld([], 6, 10)).toEqual([]);
+  });
+});
+
 describe('nguồn / điểm unresolved', () => {
   it('sourceCounts đếm mỗi điểm một lần cho mỗi nguồn', () => {
     const pts = [rec('a', 'unknown', ['u1', 'u2']), rec('b', 'unknown', ['u1', 'u1']), rec('c')];
@@ -181,5 +264,15 @@ describe('flood_points.json', () => {
     const slots = alertSlots(f, f.times.length, doc.points.filter(isMapped), rules, false);
     expect(slots.length).toBe(48);
     expect(slots.some(Boolean)).toBe(true);
+  });
+  it('giữ icon trên dữ liệu thật: HN_FP_057, hậu kiểm, 30/09/2025 19:30 giờ VN đang giữ đỏ', () => {
+    const f = new Frames(read('days/2025-09-30.json') as DayFile);
+    const p = doc.points.filter(isMapped).find((x) => x.id === 'HN_FP_057')!;
+    expect(p).toBeDefined();
+    const at = (h: number, m: number) => heldLevelsAt(timeLookback(Date.UTC(2025, 8, 30, h, m), [f]), [p], rules, true);
+    const r = at(12, 30); // 19:30 VN
+    expect([r.levels.get(p.id), r.held.has(p.id)]).toEqual(['high', true]);
+    const off = at(16, 0); // 23:00 VN — hết 6 bước giữ (tool/flood_points_stats.py: sáng tới 23:00)
+    expect(off.levels.get(p.id)).toBe('none');
   });
 });

@@ -20,3 +20,6 @@ audit_runs/
 reports/**/*.parquet
 reports/**/*.h5
 reports/**/*.png
+
+# build_streets.py tile progress (temporary)
+web/data_src/streets_tiles/
