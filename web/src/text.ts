@@ -98,7 +98,14 @@ export const FP_KIND_TEXT: Record<string, string> = {
   area: 'khu vực',
 };
 export const FP_UNVERIFIED = 'Nguồn tổng hợp, chưa kiểm từng văn bản';
+export const FP_HELD = 'đang giữ — mưa đã giảm';
 export const FP_GEOM_NOTE: Record<string, string> = {
   approx_street: 'Vị trí gần đúng: một điểm trên tuyến phố, không phải đúng đoạn ngập.',
   approx_area: 'Vị trí gần đúng của khu vực.',
 };
+
+// Ô tìm kiếm
+export const SEARCH_LABEL = 'Tìm phường/xã, đường/phố hoặc điểm ngập';
+export const SEARCH_PLACEHOLDER = 'Tìm phường/xã, đường, điểm ngập (gõ không dấu được)';
+export const SEARCH_NONE = 'Không tìm thấy phường/xã, đường/phố hay điểm ngập nào';
+export const SEARCH_LOADING = 'Đang tải danh mục đường/phố…';

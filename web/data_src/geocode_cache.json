@@ -48,6 +48,24 @@
    "lon": 105.835849
   }
  ],
+ "54 Triều Khúc, Hà Nội": [
+  {
+   "display_name": "Trường Đại học Công nghệ Giao thông vận tải, 54, Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.984105,
+   "lon": 105.798244
+  },
+  {
+   "display_name": "VinFast, 54, Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.983768,
+   "lon": 105.798944
+  },
+  {
+   "display_name": "Triều Khúc, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.980933,
+   "lon": 105.80292
+  }
+ ],
+ "Ao Đình, Triều Khúc, Hà Nội": [],
  "Bà Triệu, Hà Nội": [
   {
    "display_name": "Tổ dân phố Bà Triệu, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
@@ -389,6 +407,34 @@
  "Hầm chui số 6 Đại lộ Thăng Long, Hà Nội": [],
  "Hầm chui số 6 Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [],
  "Hầm chui số 6 Đại lộ Thăng Long, Phường Tây Mỗ, Hà Nội": [],
+ "Hầm chui Đại lộ Thăng Long, Nam Từ Liêm, Hà Nội": [],
+ "Hồ Vực, Hà Nội": [
+  {
+   "display_name": "Đội Chữa cháy và Cứu nạn cứu hộ khu vực số 20, Đường cao tốc Vành đai 3 TP. Hà Nội, Xã Đông Anh, Hà Nội, 12331, Việt Nam",
+   "lat": 21.149444,
+   "lon": 105.858667
+  },
+  {
+   "display_name": "Đội Chữa cháy và Cứu nạn cứu hộ khu vực số 1, 3, Đường Ngô Gia Tự, Trường Lâm, Phường Việt Hưng, Hà Nội, 11806, Việt Nam",
+   "lat": 21.056505,
+   "lon": 105.888742
+  },
+  {
+   "display_name": "Đội Chữa cháy và Cứu nạn cứu hộ khu vực số 3, Đường Số 3 khu công nghiệp Thăng Long, Khu công nghiệp Bắc Thăng Long, Xã Thiên Lộc, Hà Nội, 12332, Việt Nam",
+   "lat": 21.12126,
+   "lon": 105.773726
+  },
+  {
+   "display_name": "Đội Chữa cháy và Cứu nạn cứu hộ khu vực số 36, Quốc lộ 21B, Xã Ứng Thiên, Hà Nội, 13835, Việt Nam",
+   "lat": 20.76135,
+   "lon": 105.767494
+  },
+  {
+   "display_name": "Đội Chữa cháy và Cứu nạn cứu hộ khu vực số 28, Quốc lộ 6 mở rộng (Ba La - Xuân Mai), Khu công nghiệp Phú Nghĩa, Phường Chương Mỹ, Xã Phú Nghĩa, Hà Nội, 13400, Việt Nam",
+   "lat": 20.933493,
+   "lon": 105.672195
+  }
+ ],
  "Hồng Vân Long Vân, Hoàn Kiếm, Hà Nội": [
   {
    "display_name": "Toa xe Hà Nội, 122, Đường Lê Duẩn, Mỹ Đức, Phường Văn Miếu - Quốc Tử Giám, Hà Nội, 11508, Việt Nam",
@@ -421,7 +467,9 @@
   }
  ],
  "Khu Tổng cục V - Bộ Công An, Hà Nội": [],
+ "Khu tập thể TT18 Phú La, Hà Nội": [],
  "Khu vực chung cư Ecohome 1, Hà Nội": [],
+ "Khu đô thị Resco, Hà Nội": [],
  "Khuất Duy Tiến, Hà Nội": [
   {
    "display_name": "Ngõ 90 Đường Khuất Duy Tiến, Tổ dân phố 38, Phường Thanh Xuân, Hà Nội, 11417, Việt Nam",
@@ -606,6 +654,33 @@
    "display_name": "Phố Lương Định Của, Khu tập thể Phương Mai, Tổ dân phố 26, Phường Kim Liên, Hà Nội, 11520, Việt Nam",
    "lat": 21.001551,
    "lon": 105.836767
+  }
+ ],
+ "Mai Lâm, Đông Anh, Hà Nội": [
+  {
+   "display_name": "Xã Mai Lâm, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.0907,
+   "lon": 105.889829
+  },
+  {
+   "display_name": "Trường Mầm non Mai Lâm, Đường Đê, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.090067,
+   "lon": 105.891247
+  },
+  {
+   "display_name": "Trường Trung học cơ sở Mai Lâm, Đường Đê, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.09034,
+   "lon": 105.892651
+  },
+  {
+   "display_name": "Trường Mầm non Mai Lâm (khu Du Ngoại), Quốc lộ 3, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.089536,
+   "lon": 105.902733
+  },
+  {
+   "display_name": "Trường Mầm non Mai Lâm (khu Lê Xá), 34, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.085134,
+   "lon": 105.879798
   }
  ],
  "Mỹ Đình và Thiên Hiền, Hà Nội": [],
@@ -1266,6 +1341,18 @@
    "lon": 105.8004
   }
  ],
+ "Phố Triều Khúc, Phường Thanh Liệt, Hà Nội": [
+  {
+   "display_name": "Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.98585,
+   "lon": 105.798446
+  },
+  {
+   "display_name": "Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.979154,
+   "lon": 105.8004
+  }
+ ],
  "Phố Triều Khúc, Thanh Trì, Hà Nội": [],
  "Phố Triều Khúc, Xã Tân Triều, Hà Nội": [],
  "Phố Trung Kính, Phường Yên Hòa, Hà Nội": [
@@ -1635,6 +1722,89 @@
    "lon": 105.841364
   }
  ],
+ "Quốc lộ 3, Mai Lâm, Hà Nội": [
+  {
+   "display_name": "Quốc lộ 3, Xã Đông Anh, Hà Nội, 12306, Việt Nam",
+   "lat": 21.092904,
+   "lon": 105.894309
+  }
+ ],
+ "Resco, Cổ Nhuế, Hà Nội": [
+  {
+   "display_name": "Chung Cư OCT3 Resco - Tòa OCT3B, Phố Phạm Tiến Duật, Khu đô thị mới Cổ Nhuế - Xuân Đỉnh, Cổ Nhuế, Phường Đông Ngạc, Hà Nội, 11909, Việt Nam",
+   "lat": 21.067892,
+   "lon": 105.782708
+  },
+  {
+   "display_name": "Chung Cư OCT3 Resco - Tòa OCT3A, Đường Phạm Văn Đồng, Cổ Nhuế, Phường Đông Ngạc, Hà Nội, 11909, Việt Nam",
+   "lat": 21.068068,
+   "lon": 105.7834
+  },
+  {
+   "display_name": "Chung Cư OCT3 Resco - Tòa OCT3D, Phố Phạm Tiến Duật, Khu đô thị mới Cổ Nhuế - Xuân Đỉnh, Cổ Nhuế, Phường Đông Ngạc, Hà Nội, 11909, Việt Nam",
+   "lat": 21.067005,
+   "lon": 105.78346
+  },
+  {
+   "display_name": "Chung Cư OCT3 Resco - Tòa OCT3C, Đường Phạm Văn Đồng, Cổ Nhuế Đống, Cổ Nhuế, Phường Đông Ngạc, Hà Nội, 11909, Việt Nam",
+   "lat": 21.067547,
+   "lon": 105.783466
+  }
+ ],
+ "Starlake, Hà Nội": [
+  {
+   "display_name": "Nhà mẫu KĐT Starlake Tây Hồ Tây, Đường Xuân Tảo, Khu đô thị mới Tây Hồ Tây, Tổ dân phố Xuân Tảo 9, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.060536,
+   "lon": 105.798381
+  },
+  {
+   "display_name": "Công viên Starlake Tây Hồ Tây, Đường Xuân Tảo, Khu đô thị mới Tây Hồ Tây, Tổ dân phố Xuân Tảo 9, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.055123,
+   "lon": 105.797426
+  },
+  {
+   "display_name": "Đối diện Công viên Starlake Tây Hồ Tây, Đường Xuân Tảo, Khu đô thị mới Tây Hồ Tây, Tổ dân phố Xuân Tảo 9, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.054877,
+   "lon": 105.797861
+  },
+  {
+   "display_name": "Chung cư Starlake Tây Hồ Tây, Ngách 208/29 phố Trần Cung, Phường Nghĩa Đô, Hà Nội, 11307, Việt Nam",
+   "lat": 21.052279,
+   "lon": 105.791561
+  },
+  {
+   "display_name": "Khu đô thị mới Tây Hồ Tây, Tổ dân phố Xuân Tảo 9, Phường Xuân Đỉnh, Hà Nội, 11908, Việt Nam",
+   "lat": 21.056531,
+   "lon": 105.797125
+  }
+ ],
+ "TT18, Phú La, Hà Nội": [
+  {
+   "display_name": "Đường La Phù, Cụm công nghiệp La Phù, Xã An Khánh, Hà Nội, 12008, Việt Nam",
+   "lat": 20.985196,
+   "lon": 105.730574
+  },
+  {
+   "display_name": "Ngõ 332 Đường La Phù, La Phù, Xã An Khánh, Hà Nội, 12008, Việt Nam",
+   "lat": 20.979862,
+   "lon": 105.730109
+  },
+  {
+   "display_name": "Ngõ 276 Đường La Phù, La Phù, Xã An Khánh, Hà Nội, 12008, Việt Nam",
+   "lat": 20.982034,
+   "lon": 105.730353
+  },
+  {
+   "display_name": "Ngách 23 Ngõ 332 Đường La Phù, La Phù, Xã An Khánh, Hà Nội, 12008, Việt Nam",
+   "lat": 20.979431,
+   "lon": 105.729654
+  },
+  {
+   "display_name": "Đường La Phù, La Phù, Xã An Khánh, Hà Nội, 12008, Việt Nam",
+   "lat": 20.978922,
+   "lon": 105.731238
+  }
+ ],
  "Thành công, Hà Nội": [
   {
    "display_name": "Thành Công, Phố Láng Hạ, Tổ dân phố 16, Phường Đống Đa, Hà Nội, 11527, Việt Nam",
@@ -1657,6 +1827,13 @@
    "display_name": "Phố Thợ Nhuộm, Tổ dân phố Hàng Bài, Phường Cửa Nam, Hà Nội, 11018, Việt Nam",
    "lat": 21.022299,
    "lon": 105.849321
+  }
+ ],
+ "Triều Khúc, Hà Nội": [
+  {
+   "display_name": "Triều Khúc, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.980933,
+   "lon": 105.80292
   }
  ],
  "Trương Định, Hà Nội": [
@@ -1684,6 +1861,13 @@
    "display_name": "Phường Trương Định, Phường Tương Mai, Hà Nội, 11715, Việt Nam",
    "lat": 20.994587,
    "lon": 105.848416
+  }
+ ],
+ "Trường Đại học Công nghệ Giao thông Vận tải, Hà Nội": [
+  {
+   "display_name": "Trường Đại học Công nghệ Giao thông vận tải, 54, Phố Triều Khúc, Kẻ Đơ, Phường Thanh Liệt, Hà Nội, 12510, Việt Nam",
+   "lat": 20.984105,
+   "lon": 105.798244
   }
  ],
  "Trần Cung, Hà Nội": [
@@ -1763,6 +1947,13 @@
    "lon": 105.791859
   }
  ],
+ "Tư Đình, Long Biên, Hà Nội": [
+  {
+   "display_name": "Tư Đình, Tổ dân phố Tư Đình 1, Phường Long Biên, Hà Nội, 11814, Việt Nam",
+   "lat": 21.027161,
+   "lon": 105.885657
+  }
+ ],
  "Tạ Hiện và Lương Ngọc Quyến, Hà Nội": [],
  "Tạ Hiện, Hà Nội": [
   {
@@ -1800,6 +1991,7 @@
   }
  ],
  "Tổ dân phố số 1+4 Phường Yên Nghĩa, Hà Nội": [],
+ "Tổng cục V Bộ Công an, Hà Nội": [],
  "khu vực Bến xe Yên Nghĩa, Hà Nội": [],
  "khu vực dọc Đại lộ Thăng Long, Hà Nội": [],
  "khu vực quanh sân vận động Mỹ Đình, Hà Nội": [],
@@ -1926,6 +2118,7 @@
    "lon": 105.798069
   }
  ],
+ "Đài phun nước hồ Hoàn Kiếm, Hà Nội": [],
  "Đường 2,5 Đền Lừ, Hà Nội": [
   {
    "display_name": "Cầu Kim Ngưu - Đền Lừ, Thanh Mai, Kẻ Mơ, Phường Tương Mai, Hà Nội, 11715, Việt Nam",

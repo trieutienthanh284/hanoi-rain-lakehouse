@@ -1,7 +1,8 @@
 {
   "schema": "flood-points-rules-v1",
-  "status": "provisional",
-  "note": "Ngưỡng tạm thời cho cảnh báo tại các điểm ngập đã biết; mỗi điểm lấy giá trị của ô 0,1° chứa nó (pixel_id) tại mốc đang xem. Không có icon ≠ không ngập.",
+  "status": "provisional-v2",
+  "note": "Luật chọn sau khi xem số liệu 2025; replay 2025 chỉ minh hoạ, không phải đánh giá.",
+  "description": "Ngưỡng tạm thời cho cảnh báo tại các điểm ngập đã biết; mỗi điểm lấy giá trị của ô 0,1° chứa nó (pixel_id) tại mốc đang xem. Không có icon ≠ không ngập.",
   "prob_data_scale": 100,
   "a6h_threshold_mm": { "50-70": 60, "70-100": 85, ">100": 110, "unknown": 110 },
   "operational": {
@@ -11,10 +12,9 @@
     "threshold_scale": 1.0,
     "high_a6h_factor": 1.5,
     "high_a24h_mm": 270,
-    "possible_prob_any": [
-      { "col": "p_v1_7p6_F30", "min": 0.25 },
-      { "col": "p_v1_2p5_F30", "min": 0.6 }
-    ]
+    "possible_prob_any": [],
+    "possible_prob_any_note": "v2 (phương án O2): bỏ điều kiện xác suất; vàng khi A6h ≥ T",
+    "hold_steps": 6
   },
   "hindsight": {
     "label": "IMERG (hậu kiểm)",
@@ -24,6 +24,8 @@
     "threshold_scale_note": "≈ 50/110, cùng tỉ lệ giữa ngưỡng icon IMERG và icon GC hiện có",
     "high_a6h_factor": 1.5,
     "high_a24h_mm": 150,
-    "possible_prob_any": []
-  }
+    "possible_prob_any": [],
+    "hold_steps": 6
+  },
+  "hold_note": "hold_steps: sau khi điểm ngừng thoả điều kiện, icon giữ mức cao nhất đã đạt trong hold_steps mốc trước (bước 30 phút; 6 = 3 giờ), kể cả sang ngày hôm trước; popup ghi 'đang giữ — mưa đã giảm'."
 }

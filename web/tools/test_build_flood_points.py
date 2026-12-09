@@ -153,12 +153,69 @@ def test_intersection_note(tmp_path):
     assert pts2[0]["geom_note"] == "approx_street"
 
 
-def test_no_merge_of_duplicates(tmp_path):
+def test_dup_key_normalisation():
+    k = bfp.dup_key
+    assert k("Ngã 3 Mỹ Đình - Thiên Hiền") == k("Ngã ba Mỹ Đình – Thiên Hiền") == k("ngã ba my dinh-thien hien")
+    assert k("Ngã 4 Sở") == k("Ngã tư Sở") and k("Ngã 5 Đường Thành") == k("Ngã năm Đường Thành")
+    assert k("Khu TT18, P. Phú La") == k("Khu TT18, phường Phú La") == k("khu tt18 phuong phu la")
+    assert k("Ngã ba Mỹ Đình") != k("Ngã tư Mỹ Đình")
+    assert k("Phố Lê Lợi") != k("Phố Lê Lai")
+
+
+def test_merge_duplicates_keeps_smallest_id():
+    rows = [
+        row(point_id="HN_FP_045", name="Ngã ba Mỹ Đình - Thiên Hiền", kind="point", sources="https://a.vn/1",
+            n_sources=1, observed_dates="2025-09-30", first_seen="2025-09-30", last_seen="2025-09-30"),
+        row(point_id="HN_FP_050", name="Phố Khác"),
+        row(point_id="HN_FP_084", name="Ngã 3 Mỹ Đình - Thiên Hiền", kind="point", trigger_class="70-100",
+            sources="https://b.vn/2 | https://a.vn/1", n_sources=2, observed_dates="2025-10-08",
+            first_seen="2025-10-08", last_seen="2025-10-08", verified="true"),
+        row(point_id="HN_FP_042", name="Khu TT18, phường Phú La", ward="phường Phú La", district_old="Hà Đông",
+            kind="area", observed_dates="2025-09-30", sources="https://c.vn/3"),
+        row(point_id="HN_FP_083", name="Khu TT18, P. Phú La", ward="P. Phú La", district_old="Hà Đông",
+            kind="area", observed_dates="2025-08-26", sources="https://d.vn/4"),
+    ]
+    before = [dict(r) for r in rows]
+    out, merged = bfp.merge_duplicates(rows)
+    assert rows == before  # không sửa đầu vào
+    assert [r["point_id"] for r in out] == ["HN_FP_045", "HN_FP_050", "HN_FP_042"]
+    assert merged == {"HN_FP_045": ["HN_FP_084"], "HN_FP_042": ["HN_FP_083"]}
+    a = out[0]
+    assert a["sources"] == "https://a.vn/1 | https://b.vn/2" and a["n_sources"] == "2"
+    assert a["observed_dates"] == "2025-09-30|2025-10-08" and a["n_events"] == "2"
+    assert (a["first_seen"], a["last_seen"]) == ("2025-09-30", "2025-10-08")
+    assert a["trigger_class"] == "70-100"  # unknown được thay bằng lớp đã biết
+    b = out[2]
+    assert b["observed_dates"] == "2025-08-26|2025-09-30" and b["sources"] == "https://c.vn/3 | https://d.vn/4"
+    assert b["ward"] == "phường Phú La"
+
+
+def test_merge_respects_district():
+    rows = [row(point_id="X1", name="Phố A", district_old="Hoàn Kiếm"),
+            row(point_id="X2", name="Phố A", district_old="Hà Đông"),
+            row(point_id="X3", name="phố a", district_old="")]
+    out, merged = bfp.merge_duplicates(rows)
+    assert [r["point_id"] for r in out] == ["X1", "X2"] and merged == {"X1": ["X3"]}
+
+
+def test_build_records_merged_ids(tmp_path):
     g, _ = geocoder(tmp_path)
     rows = [row(point_id="X1", name="Khu TT18", kind="area", lat=21.0, lon=105.8),
             row(point_id="X2", name="Khu TT18", kind="area", lat=21.0, lon=105.8)]
-    pts, _ = bfp.build(rows, PIXELS, g)
-    assert [p["id"] for p in pts] == ["X1", "X2"]
+    use, merged = bfp.merge_duplicates(rows)
+    pts, _ = bfp.build(use, PIXELS, g, None, merged)
+    assert [p["id"] for p in pts] == ["X1"] and pts[0]["merged_ids"] == ["X2"]
+
+
+def test_committed_duplicates_merged():
+    doc = json.loads(bfp.OUT_PATH.read_text(encoding="utf-8"))
+    by = {p["id"]: p for p in doc["points"]}
+    assert "HN_FP_083" not in by and "HN_FP_084" not in by
+    assert by["HN_FP_042"]["merged_ids"] == ["HN_FP_083"] and by["HN_FP_045"]["merged_ids"] == ["HN_FP_084"]
+    assert set(by["HN_FP_042"]["observed_dates"]) == {"2025-08-26", "2025-09-30"}
+    assert set(by["HN_FP_045"]["observed_dates"]) == {"2025-09-30", "2025-10-08"}
+    keys = [(bfp.dup_key(p["name"]), bfp.district_key(p["district_old"])) for p in doc["points"]]
+    assert len(keys) == len(set(keys))
 
 
 def test_bbox_and_pixel_filter(tmp_path):
@@ -234,7 +291,8 @@ def test_override_beats_cache_and_csv(tmp_path):
         'P3,,,unresolved,chưa chắc vị trí',
     ]))
     assert ov["P1"]["geom_note"] == "intersection" and ov["P2"]["geom_note"] == "manual"
-    assert ov["P3"] == {"status": "unresolved", "lat": None, "lon": None, "geom_note": "manual", "note": "chưa chắc vị trí"}
+    assert ov["P3"] == {"status": "unresolved", "lat": None, "lon": None, "geom_note": "manual", "note": "chưa chắc vị trí",
+                        "skip_district": False}
     rows = [row(point_id="P1"), row(point_id="P2", lat=21.05, lon=105.85), row(point_id="P3", lat=21.03, lon=105.85),
             row(point_id="P4")]
     pts, st = bfp.build(rows, PIXELS, g, ov)
@@ -252,6 +310,25 @@ def test_override_still_validated(tmp_path):
     ov = bfp.read_overrides(write_overrides(tmp_path / "ov.csv", ["P1,21.0208,105.6092,ok,sai quận"]))
     pts, st = bfp.build([row(point_id="P1", district_old="Hoàn Kiếm")], PIXELS, g, ov)
     assert pts[0]["geom_status"] == "unresolved_suspect" and st["far_district"] == ["P1"]
+
+
+def test_override_ok_edge_skips_district_only(tmp_path):
+    g, _ = geocoder(tmp_path)
+    ov = bfp.read_overrides(write_overrides(tmp_path / "ov.csv", [
+        'P1,20.98585,105.798446,ok_edge,"approx_street | rìa huyện, đã kiểm tay"',
+        'P2,20.98585,105.798446,ok,"approx_street | cùng toạ độ nhưng không đánh dấu"',
+        'P3,22.0,105.8,ok_edge,ngoài bbox',
+    ]))
+    assert ov["P1"]["status"] == "ok" and ov["P1"]["skip_district"] and ov["P1"]["geom_note"] == "approx_street"
+    rows = [row(point_id=x, district_old="Thanh Trì") for x in ("P1", "P2", "P3")]
+    pts, st = bfp.build(rows, PIXELS, g, ov)
+    by = {p["id"]: p for p in pts}
+    assert by["P1"]["geom_status"] == "ok"
+    assert by["P2"]["geom_status"] == "unresolved_suspect" and st["far_district"] == ["P2"]
+    assert by["P3"]["geom_status"] == "unresolved_suspect"  # vẫn kiểm bbox / 137 ô
+    assert st["outside_bbox"] == ["P3"]
+    with pytest.raises(SystemExit):
+        bfp.read_overrides(write_overrides(tmp_path / "bad.csv", ["P1,21,105.8,ok_edge,"]))
 
 
 def test_override_file_errors(tmp_path):
@@ -278,6 +355,10 @@ def test_committed_overrides():
         assert bfp.check_location(round(o["lat"], 5), round(o["lon"], 5), "", PIXELS) == []
     for o in ov.values():
         assert o["note"], "mỗi override phải ghi nguồn"
+    # HN_FP_057 Triều Khúc: gần toạ độ tham khảo (trước ĐH Công nghệ GTVT); HN_FP_038 QL3 qua Mai Lâm (Đông Anh)
+    assert ov["HN_FP_057"]["skip_district"] and bfp.haversine_km(
+        (ov["HN_FP_057"]["lat"], ov["HN_FP_057"]["lon"]), (20.9855, 105.7985)) < 0.3
+    assert bfp.haversine_km((ov["HN_FP_038"]["lat"], ov["HN_FP_038"]["lon"]), (21.0907, 105.8898)) < 1.5
 
 
 def test_offline_never_calls_network(tmp_path):
@@ -319,6 +400,7 @@ def test_committed_output_valid():
             assert (by[pid]["lat"], by[pid]["lon"]) == (round(o["lat"], 5), round(o["lon"], 5))
     assert len({p["id"] for p in doc["points"]}) == len(doc["points"])
     assert {p["id"] for p in doc["points"]} <= {r["point_id"] for r in rows}
+    pid_skip = {k: o["skip_district"] for k, o in ov.items()}
     for p in doc["points"]:
         assert p["kind"] in bfp.KINDS
         assert len(p["name"].split()) <= 15
@@ -327,7 +409,8 @@ def test_committed_output_valid():
         if p["geom_status"] == "ok":
             assert p["pixel_id"] in PIXELS and bfp.in_bbox(p["lat"], p["lon"])
             assert p["pixel_id"] == bfp.pixel_id(p["lat"], p["lon"])
-            assert bfp.check_location(p["lat"], p["lon"], p["district_old"], PIXELS) == []
+            skip = pid_skip.get(p["id"], False)
+            assert bfp.check_location(p["lat"], p["lon"], "" if skip else p["district_old"], PIXELS) == []
         else:
             assert p["lat"] is None and p["pixel_id"] is None
 
